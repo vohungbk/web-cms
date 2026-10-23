@@ -5,7 +5,7 @@
 - `main` is protected. No direct pushes. Changes go through a pull request.
 - Use short-lived branches. Merge within a few days.
 - Name: `<type>/<ticket>-<short-name>`, for example `feat/313-app-skeleton`.
-- Types: `feat`, `fix`, `chore`, `docs`, `test`, `ci`.
+- Types: `feat`, `fix`, `hotfix`, `refactor`, `perf`, `test`, `docs`, `chore`, `security`. The checkout hook warns on other names.
 
 ## Commits
 

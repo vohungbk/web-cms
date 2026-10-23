@@ -65,6 +65,15 @@ This repo is set up for Claude Code. A new session loads `CLAUDE.md` and the rul
 - `.githooks/`: branch name warning on checkout; type check, lint, format check and tests before push.
 - `.claude/bin/`: the one-time setup script, run through `make setup`.
 
+Project skills in `.claude/skills/`:
+
+| Skill                        | Use it when                                                                     |
+| ---------------------------- | ------------------------------------------------------------------------------- |
+| `implement-story`            | You want a story ticket built end to end: branch, code, tests, PR, board status |
+| `write-tests-from-scenarios` | You want Vitest and Playwright tests from a ticket's test scenarios             |
+
+Example prompts: "Use implement-story on #314" and "Use write-tests-from-scenarios for #315". Both skills ask before pushing and never switch the GitHub account. Details are in each `SKILL.md`.
+
 One-time setup after cloning:
 
 ```bash
