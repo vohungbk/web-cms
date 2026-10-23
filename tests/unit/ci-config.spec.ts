@@ -37,6 +37,23 @@ describe('CI workflow', () => {
     expect(workflow.permissions).toEqual({ contents: 'read' })
   })
 
+  it('should not write a password in any connection string', () => {
+    const text = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8')
+    const urls = text.match(/postgres(ql)?:\/\/\S+/g) ?? []
+    expect(urls.length).toBeGreaterThan(0)
+    for (const url of urls) {
+      expect(url, url).not.toMatch(/^postgres(ql)?:\/\/[^@/\s]*:[^@/\s]*@/)
+    }
+  })
+
+  it('should use trust auth for the throwaway Postgres service instead of a password', () => {
+    for (const job of ['checks', 'e2e']) {
+      const env = workflow.jobs[job].services.postgres.env
+      expect(env.POSTGRES_HOST_AUTH_METHOD, job).toBe('trust')
+      expect(env, job).not.toHaveProperty('POSTGRES_PASSWORD')
+    }
+  })
+
   it('should not contain a real secret reference', () => {
     const text = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8')
     expect(text).not.toMatch(/secrets\./)
