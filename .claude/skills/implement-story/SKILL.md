@@ -91,22 +91,21 @@ Stop after the plan. Ask: "Approve this plan?"
    - Business logic stays out of React components. Server Components by default.
    - Use design tokens from `globals.css`, not raw hex values.
    - Do not add dependencies the plan did not list. When one is approved, install it with `pnpm add <pkg>@latest`. If it is not compatible, use the newest version that works and record it for the pull request table.
-5. Run `/code-review` on the changes. Fix the findings that are real, or say why you skip one.
-6. Run `/simplify` and apply the fixes.
-7. Verify at the end, after steps 5 and 6, because they change the code. Follow `.claude/rules/definition-of-done.md` and show the exit codes:
+5. Run `/simplify` and apply the fixes.
+6. Verify at the end, after step 5, because it changes the code. Follow `.claude/rules/definition-of-done.md` and show the exit codes:
    - Check `.env` exists with `test -f .env`. Never read it. If it is missing, ask the user to run `cp .env.example .env` and fill it in.
    - `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test`, `pnpm build`.
    - When the change affects pages or the admin: `pnpm test:e2e`. It needs a migrated database. If the database is not reachable, say so and report it as Not run. Use `PORT=3100` if port 3000 is busy.
    - When dependencies changed: `pnpm audit --audit-level critical`, and `pnpm outdated` for the package table.
    - A migration is applied only to the local database from the user's `.env`. If you are not sure which database `DATABASE_URL` points to, ask first.
-8. Right after step 7 is green, start the dev server for the user to review. Do not ask first.
+7. Right after step 6 is green, start the dev server for the user to review. Do not ask first.
    - Check the port first: `lsof -i :3000`. If another process owns it, do not stop that process. Start on another port: `pnpm dev --port 3100`.
    - Run it in the background from the repo root. Remember the port you used.
    - Check the app answers: `curl -s -o /dev/null -w "%{http_code}" http://localhost:<port>/` and `http://localhost:<port>/admin`. The server stops at startup if the database or an environment variable is invalid. If so, report the message.
    - Do not invent a login and do not create admin users. If the feature needs a signed-in admin, tell the user to create the first user at `/admin`. Test API changes with `curl` and tell the user how you called them. Do not hardcode credentials or commit temporary helpers.
    - Give the user the URLs, the pages and endpoints to check, and anything known to be missing (for example a page that 404s because another feature owns it).
    - Tell the user how to stop it: stop the process you started, found with `lsof -ti :<port>` (check it is this repo's `next dev`), then `kill <pid>`. Do not use `pkill` by name, because other projects may run the same command. Keep it running until the user is done. Stop it before `pnpm build`.
-9. Do not commit or push unless the user asks. Wait for the user's review first, unless they already asked to commit and open the PR.
+8. Do not commit or push unless the user asks. Wait for the user's review first, unless they already asked to commit and open the PR.
    - Commit format follows `.claude/rules/git-workflow.md`: short, imperative subject, `Refs #<n>` in the body, no emojis. Put tests in a separate commit from the feature code.
    - To push and open the pull request, use the `create-pr` skill when the user asks. It re-verifies, scans for secrets, captures screenshot evidence, fills `.github/PULL_REQUEST_TEMPLATE.md` (`Closes #<n>`, the AC table with real status, impact assessment, evidence, package table) and moves the board to `In review`. Ask the user before pushing.
    - Do not merge the pull request. The user reviews and merges. After the user merges, set the board to `Done` if the board did not do it by itself.
@@ -124,5 +123,5 @@ Stop after the plan. Ask: "Approve this plan?"
 ## Output
 
 - Report each AC with a status: Pass / Fail / Block / Not run, and the evidence.
-- List which checks from Phase 4 step 7 ran and their exit codes. Say plainly what failed or was skipped.
+- List which checks from Phase 4 step 6 ran and their exit codes. Say plainly what failed or was skipped.
 - End with the dev server URLs and what to check.
