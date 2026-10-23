@@ -7,6 +7,6 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: ['./vitest.setup.ts'],
-    include: ['tests/unit/**/*.spec.{ts,tsx}'],
+    include: ['tests/{unit,integration}/**/*.spec.{ts,tsx}'],
   },
 })
