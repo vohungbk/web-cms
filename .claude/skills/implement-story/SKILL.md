@@ -108,24 +108,18 @@ Stop after the plan. Ask: "Approve this plan?"
    - Tell the user how to stop it: stop the process you started, found with `lsof -ti :<port>` (check it is this repo's `next dev`), then `kill <pid>`. Do not use `pkill` by name, because other projects may run the same command. Keep it running until the user is done. Stop it before `pnpm build`.
 9. Do not commit or push unless the user asks. Wait for the user's review first, unless they already asked to commit and open the PR.
    - Commit format follows `.claude/rules/git-workflow.md`: short, imperative subject, `Refs #<n>` in the body, no emojis. Put tests in a separate commit from the feature code.
-   - Ask the user before pushing. When approved: `git push -u origin <branch>`, then `gh pr create --base main --head <branch> --title "<short title>" --body-file <file>`, then:
-
-     ```bash
-     .claude/skills/implement-story/scripts/set-board-status.sh <n> "In review"
-     ```
-
-   - The PR uses `.github/PULL_REQUEST_TEMPLATE.md`. Fill `Closes #<n>`, the AC table (copied verbatim from the ticket with the real status), the impact assessment and the Evidence section from the results of step 7. When dependencies changed, add the package table: package, installed, latest, status (latest or held back with reason). Evidence must not contain secrets or personal data. Save the body to a temporary file outside the repo.
+   - To push and open the pull request, use the `create-pr` skill when the user asks. It re-verifies, scans for secrets, captures screenshot evidence, fills `.github/PULL_REQUEST_TEMPLATE.md` (`Closes #<n>`, the AC table with real status, impact assessment, evidence, package table) and moves the board to `In review`. Ask the user before pushing.
    - Do not merge the pull request. The user reviews and merges. After the user merges, set the board to `Done` if the board did not do it by itself.
 
 ## Board statuses
 
 `Backlog`, `Ready`, `In progress`, `In review`, `Done`. The helper script validates the name, looks up the board and field IDs by name, and supports `--dry-run`.
 
-| Moment                          | Status        |
-| ------------------------------- | ------------- |
-| User approved the plan          | `In progress` |
-| Pull request opened             | `In review`   |
-| Pull request merged by the user | `Done`        |
+| Moment                            | Status        |
+| --------------------------------- | ------------- |
+| User approved the plan            | `In progress` |
+| Pull request opened (`create-pr`) | `In review`   |
+| Pull request merged by the user   | `Done`        |
 
 ## Output
 

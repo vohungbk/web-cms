@@ -5,7 +5,7 @@ import { parse } from 'yaml'
 import { describe, expect, it } from 'vitest'
 
 const root = process.cwd()
-const skills = ['implement-story', 'write-tests-from-scenarios']
+const skills = ['implement-story', 'create-pr', 'write-tests-from-scenarios']
 
 function readSkill(name: string) {
   const text = readFileSync(join(root, '.claude/skills', name, 'SKILL.md'), 'utf8')
@@ -75,6 +75,46 @@ describe('implement-story', () => {
     for (const status of ['In progress', 'In review', 'Done']) {
       expect(body, status).toContain(status)
     }
+  })
+})
+
+describe('create-pr', () => {
+  const { body } = readSkill('create-pr')
+
+  it('should stop when a verification step fails', () => {
+    expect(body).toContain('If any is not 0, stop. Do not open the PR.')
+  })
+
+  it('should link the ticket and use the PR template', () => {
+    expect(body).toContain('Closes #<number>')
+    expect(body).toContain('.github/PULL_REQUEST_TEMPLATE.md')
+  })
+
+  it('should never merge, enable auto-merge or force push', () => {
+    expect(body).toContain('Never force push')
+    expect(body).toContain('Never enable auto-merge')
+    expect(body).toContain('Never merge the pull request')
+  })
+
+  it('should ask which base to use when the branch is stacked', () => {
+    expect(body).toMatch(/stacked branch/)
+  })
+
+  it('should not block on audit findings already listed in the README', () => {
+    expect(body).toContain('Known audit findings')
+  })
+
+  it('should keep screenshots off the PR branch and out of public repos without asking', () => {
+    expect(body).toContain('Screenshots are never committed to the PR branch')
+    expect(body).toContain('ask the user before uploading any image')
+  })
+
+  it('should stop only its own dev server', () => {
+    expect(body).toContain('Do not use `pkill` by name')
+  })
+
+  it('should move the board to In review', () => {
+    expect(body).toContain('"In review"')
   })
 })
 
