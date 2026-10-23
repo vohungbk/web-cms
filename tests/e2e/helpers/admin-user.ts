@@ -25,3 +25,24 @@ export async function ensureSignInScreen(): Promise<() => Promise<void>> {
     await payload.delete({ collection: 'users', id: user.id })
   }
 }
+
+export type TestAdmin = { email: string; password: string; remove: () => Promise<void> }
+
+/**
+ * Creates a throwaway administrator with a random password so a test can sign in,
+ * even when real users already exist. Only this user is removed afterwards.
+ */
+export async function createTestAdmin(): Promise<TestAdmin> {
+  const payload = await getPayload({ config })
+  const email = `e2e-signin-${randomBytes(4).toString('hex')}@example.test`
+  const password = randomBytes(24).toString('hex')
+  const user = await payload.create({ collection: 'users', data: { email, password } })
+
+  return {
+    email,
+    password,
+    remove: async () => {
+      await payload.delete({ collection: 'users', id: user.id })
+    },
+  }
+}
