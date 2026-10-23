@@ -7,7 +7,7 @@ This repository holds the application code. Product and feature docs live in [vo
 ## Status
 
 - Foundation phase (PLT-F01). The app skeleton, database, CI and tooling are added step by step.
-- The "Getting started" section below is completed when the app skeleton lands (issue #313).
+- Today the app has a static home page and the Payload admin. Content features come later.
 
 ## Stack
 
@@ -22,17 +22,39 @@ This repository holds the application code. Product and feature docs live in [vo
 
 Prerequisites:
 
-- Node.js: the version in `.nvmrc`
-- pnpm: the version in `packageManager` in `package.json`
-- A PostgreSQL database (a Neon branch is recommended)
+- Node.js `24.22.1` (see `.nvmrc`). With nvm: `nvm use`.
+- pnpm `12.15.0`. It is pinned in `packageManager`, so pnpm 10 and newer switch to it by themselves.
+- A PostgreSQL database that you can reach from your machine.
 
-Steps (available after issue #313 and #315):
+Steps:
 
 1. Clone the repository.
 2. Copy `.env.example` to `.env` and fill in the values. Never commit `.env`.
+   - `DATABASE_URL`: your PostgreSQL connection string.
+   - `PAYLOAD_SECRET`: a long random string. Create one with `openssl rand -hex 32`.
 3. Run `pnpm install`.
 4. Run `pnpm dev`.
-5. Open `http://localhost:3000` for the site and `http://localhost:3000/admin` for the admin.
+5. Open `http://localhost:3000` for the site and `http://localhost:3000/admin` for the admin sign-in page.
+   The first visit to the admin asks you to create the first user.
+
+## Commands
+
+| Command               | What it does                                 |
+| --------------------- | -------------------------------------------- |
+| `pnpm dev`            | Start the dev server                         |
+| `pnpm build`          | Production build                             |
+| `pnpm start`          | Run the production build                     |
+| `pnpm typecheck`      | TypeScript check                             |
+| `pnpm lint`           | ESLint                                       |
+| `pnpm format`         | Format with Prettier                         |
+| `pnpm format:check`   | Check formatting                             |
+| `pnpm test`           | Unit tests (Vitest)                          |
+| `pnpm test:e2e`       | End-to-end tests (Playwright)                |
+| `pnpm generate:types` | Generate `src/payload-types.ts` from the CMS |
+
+For the first end-to-end run, install a browser with `pnpm exec playwright install chromium`.
+To use an installed Chrome instead, set `PLAYWRIGHT_CHANNEL=chrome`.
+If port 3000 is busy, set `PORT`, for example `PORT=3100 pnpm test:e2e`.
 
 ## Workflow
 
@@ -42,10 +64,22 @@ Steps (available after issue #313 and #315):
 
 ## Keeping dependencies fresh
 
-- Dependabot opens weekly pull requests. Minor and patch updates are grouped. Major updates get their own pull request.
+- Dependabot opens weekly pull requests. Minor and patch updates are grouped. Each major update gets its own pull request.
 - To check by hand: `pnpm outdated`.
-- Any package held back from its latest version is listed here with the reason.
+- pnpm 12 blocks packages published in the last 24 hours (`minimumReleaseAge`). We keep this supply-chain protection on.
+- Any package held back from its latest version is listed below with the reason. Remove the row when the hold ends.
 
-| Package | Installed | Latest | Reason |
-|---------|-----------|--------|--------|
-| (none yet) | | | |
+| Package                    | Installed | Latest  | Reason                                                                                                             |
+| -------------------------- | --------- | ------- | ------------------------------------------------------------------------------------------------------------------ |
+| `payload`, `@payloadcms/*` | 3.91.0    | 3.92.0  | 3.92.0 was published less than 24 hours ago and is blocked by `minimumReleaseAge`. Update after the window passes. |
+| `eslint`                   | 9.39.5    | 10.13.0 | `eslint-config-next` plugins (import, react, jsx-a11y) support ESLint up to 9.                                     |
+| `typescript`               | 6.0.3     | 7.0.2   | `typescript-eslint` supports TypeScript below 6.1.0.                                                               |
+| `graphql`                  | 16.14.2   | 17.0.2  | Payload requires `graphql` `^16.8.1`.                                                                              |
+| `@types/node`              | 24.19.2   | 26.6.5  | Types must match the Node runtime (24 LTS).                                                                        |
+
+Known audit findings (`pnpm audit`), with no fix available from us:
+
+- `braces` (high, denial of service on deeply nested patterns). It comes from `sass`, used by the Payload admin at build time. No patched version exists.
+- `esbuild` older than 0.25 (moderate, dev server only). It comes from `drizzle-kit` inside `@payloadcms/db-postgres`. It affects local development tooling only.
+
+`dompurify` is overridden to `>=3.4.17` in `pnpm-workspace.yaml` to fix a critical advisory in the Payload admin code editor.
