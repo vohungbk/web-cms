@@ -33,8 +33,9 @@ Steps:
    - `DATABASE_URL`: your PostgreSQL connection string.
    - `PAYLOAD_SECRET`: a long random string. Create one with `openssl rand -hex 32`.
 3. Run `pnpm install`.
-4. Run `pnpm dev`.
-5. Open `http://localhost:3000` for the site and `http://localhost:3000/admin` for the admin sign-in page.
+4. Run `pnpm migrate` to create the database tables.
+5. Run `pnpm dev`.
+6. Open `http://localhost:3000` for the site and `http://localhost:3000/admin` for the admin sign-in page.
    The first visit to the admin asks you to create the first user.
 
 ## Commands
@@ -51,6 +52,24 @@ Steps:
 | `pnpm test`           | Unit tests (Vitest)                          |
 | `pnpm test:e2e`       | End-to-end tests (Playwright)                |
 | `pnpm generate:types` | Generate `src/payload-types.ts` from the CMS |
+
+## Database
+
+- The app connects to PostgreSQL with `DATABASE_URL`. It checks the connection when the server starts.
+- If the database is down, the server stops with a message like `Cannot connect to the database at host:5432/name (ECONNREFUSED)`. The message never shows the user, password or connection string.
+- Schema changes use migrations. Automatic schema push is off.
+
+| Command                      | What it does                                        |
+| ---------------------------- | --------------------------------------------------- |
+| `pnpm migrate:create <name>` | Create a migration from the current CMS schema      |
+| `pnpm migrate`               | Run pending migrations                              |
+| `pnpm migrate:status`        | Show which migrations ran                           |
+| `pnpm migrate:down`          | Roll back the latest batch                          |
+| `pnpm generate:types`        | Generate `src/payload-types.ts` from the CMS schema |
+
+- Commit the migration files in `src/migrations` and the generated `src/payload-types.ts`. Do not edit `src/payload-types.ts` by hand.
+- After you change a collection: run `pnpm migrate:create <name>`, then `pnpm migrate`, then `pnpm generate:types`.
+- Integration tests that need a real database run when `TEST_DATABASE_URL` is set. Use a separate empty database for it.
 
 For the first end-to-end run, install a browser with `pnpm exec playwright install chromium`.
 To use an installed Chrome instead, set `PLAYWRIGHT_CHANNEL=chrome`.

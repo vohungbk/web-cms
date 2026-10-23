@@ -32,6 +32,7 @@ export default defineConfig([
     'test-results/**',
     'next-env.d.ts',
     'src/payload-types.ts',
+    'src/migrations/**',
     'src/app/(payload)/admin/importMap.js',
   ]),
 ])
