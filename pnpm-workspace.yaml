@@ -1,0 +1,12 @@
+packages:
+  - '.'
+allowBuilds:
+  sharp: true
+  esbuild: true
+  unrs-resolver: true
+minimumReleaseAgeExclude:
+  - '@payloadcms/graphql@3.92.0'
+  - '@payloadcms/next@3.92.0'
+  - payload@3.92.0
+overrides:
+  dompurify: '>=3.4.17'
