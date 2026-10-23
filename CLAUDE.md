@@ -73,10 +73,10 @@ Local setup, environment variables and database: see `README.md` and `docs/envir
 
 Both skills live in `.claude/skills/`. Each `SKILL.md` has a "When to use" section.
 
-| Skill                        | Use when                                                                                        | Result                                                                               |
-| ---------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| `implement-story`            | The user gives a story ticket and wants it built: "implement #313"                              | Branch, code, tests, verified checks, PR that links the ticket, board status updated |
-| `write-tests-from-scenarios` | The user wants tests from a ticket's test scenarios, or `implement-story` reaches its test step | Vitest and Playwright tests, a coverage matrix of AC to test                         |
+| Skill                        | Use when                                                                                        | Result                                                                                                                                                            |
+| ---------------------------- | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `implement-story`            | The user gives a story ticket and wants it built: "implement #313"                              | A plan against the AC, then (after you type `approve`) branch, code, tests, verified checks, dev server to review, PR that links the ticket, board status updated |
+| `write-tests-from-scenarios` | The user wants tests from a ticket's test scenarios, or `implement-story` reaches its test step | Vitest and Playwright tests, a coverage matrix of AC to test                                                                                                      |
 
 Board status moves with the work: `In progress` when work starts, `In review` when the PR opens, `Done` after the user merges. The helper is `.claude/skills/implement-story/scripts/set-board-status.sh <issue> "<status>"` (supports `--dry-run`).
 

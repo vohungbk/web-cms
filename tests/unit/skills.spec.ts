@@ -48,6 +48,24 @@ describe('implement-story', () => {
     expect(body).toContain('Closes #<n>')
   })
 
+  it('should plan first and stop at a hard gate until the user types approve', () => {
+    expect(body).toContain('## Phase 3: HARD GATE')
+    expect(body).toContain('No code before the user types `approve`')
+    expect(body).toContain('Do not edit any file in this phase')
+  })
+
+  it('should stop when the working tree has uncommitted changes', () => {
+    expect(body).toMatch(/uncommitted changes, stop and ask the user/)
+  })
+
+  it('should not commit or push unless the user asks', () => {
+    expect(body).toContain('Do not commit or push unless the user asks')
+  })
+
+  it('should not stop other processes by name', () => {
+    expect(body).toContain('Do not use `pkill` by name')
+  })
+
   it('should ask before pushing and never merge', () => {
     expect(body).toMatch(/Ask the user before pushing/)
     expect(body).toMatch(/Do not merge/)

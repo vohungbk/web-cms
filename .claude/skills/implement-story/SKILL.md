@@ -1,134 +1,121 @@
 ---
 name: implement-story
-description: Implement one GitHub story ticket end to end. Use when the user gives a ticket number or URL from vohungbk/web-cms (for example "implement #313") and wants the code written on a branch, verified, and put up as a pull request that links the ticket. Reads the ticket's acceptance criteria and test scenarios, moves the board status, and stops for approval before pushing.
-argument-hint: <issue-number>
+description: Read a GitHub story ticket from vohungbk/web-cms, plan against its acceptance criteria, and implement it after the user types approve. Use when the user gives a ticket number or URL (for example "implement #313"). Plans first and stops at a hard gate, then implements on a branch, verifies, starts the dev server for review, and prepares the pull request. Does not commit or push unless asked.
+argument-hint: <issue-number or issue URL>
+allowed-tools: Bash(gh issue view:*), Bash(git status), Bash(git branch:*), Bash(git switch:*), Bash(git pull:*), Bash(git log:*), Bash(git diff:*), Read, Grep, Glob, Edit, Write, Bash(pnpm install), Bash(pnpm build), Bash(pnpm lint), Bash(pnpm typecheck), Bash(pnpm format), Bash(pnpm format:check), Bash(pnpm test), Bash(pnpm test:e2e), Bash(pnpm dev:*), Bash(pnpm migrate:status), Bash(pnpm generate:types), Bash(pnpm audit:*), Bash(test -f:*), Bash(lsof:*), Bash(curl:*), Bash(kill:*), Bash(.claude/skills/implement-story/scripts/set-board-status.sh:*)
 ---
 
-# Implement Story
+Implement ticket: $ARGUMENTS
 
-Turn one story ticket into a verified branch and a pull request. The ticket is the contract: its acceptance criteria (AC) say what to build, and its test scenarios say how it is checked.
+The ticket already has acceptance criteria (AC). Do not rewrite stories or ACs.
 
 ## When to use
 
 - The user names a story ticket and asks to implement, build or work on it.
-- The ticket has an acceptance criteria table and a test scenarios table.
+- The ticket has an AC table and a test scenarios table.
 
 ## When not to use
 
 - Only tests are needed for a ticket: use `write-tests-from-scenarios`.
-- The ticket has no acceptance criteria, or the request is a bug report or a question. Ask the user first.
-- The work is a parent feature ticket (for example #319). Implement its stories one by one instead.
+- The ticket has no AC, or the request is a question. Ask the user first.
+- The ticket is a parent feature (for example #319). Implement its stories one by one.
 
 ## Rules that always apply
 
-- Use the active `gh` account. Never run `gh auth switch`, `gh auth login` or change git user settings. If a command fails because of the account, stop and ask.
+- Use the active `gh` account. Never run `gh auth switch`, `gh auth login` or change git user settings. If a command fails because of the account (403, 404, "must be a collaborator"), stop and tell the user.
 - One ticket, one branch, one pull request. Never commit or push to `main`.
 - Ask the user before pushing, before opening the pull request, before changing repository settings and before creating cloud resources (Vercel, Neon).
-- Never put real tokens or passwords in files, logs, commits or chat.
-- Follow `CLAUDE.md` and `.claude/rules/*`. Do not build anything outside the ticket's scope.
+- Never put real tokens or passwords in files, logs, commits, chat or `curl` commands. Never read `.env`.
+- Follow `CLAUDE.md` and `.claude/rules/*`. Do not build anything outside the ticket.
 
-## Steps
+## Phase 1: Read the ticket
 
-### 1. Read the ticket
+1. Sync `main` first, before anything else:
+   - Run `git status --short` and `git branch --show-current`.
+   - If the working tree has uncommitted changes, stop and ask the user. Do not stash, discard or carry them over silently.
+   - If the current branch already matches `<type>/<issue>-<slug>` for this issue, skip the sync and continue on it.
+   - Otherwise run `git switch main` then `git pull --ff-only`. If the pull cannot fast-forward, or `main` has no remote yet, stop and tell the user.
+2. Parse the issue number from `$ARGUMENTS`.
+3. Run `gh issue view <number> --repo vohungbk/web-cms`.
+4. Extract: story, every AC (ID and text), assumptions, dependency, test scenarios. Check the dependency story is done (merged, or present on the base branch). If it is not, tell the user and ask which base branch to use.
+5. Check the branch with `git branch --show-current`.
+   - If it already matches `<type>/<issue>-<slug>` for this issue, continue on it.
+   - If it is `main` (synced in step 1), create the branch from it in the current checkout: `git switch -c <type>/<issue>-<slug>`.
+     - `<type>`: `feat` for a Story or Feature, `fix` for a Bug, `chore` for a Task. Use only the allowed types in `.claude/rules/git-workflow.md`.
+     - `<slug>`: short kebab-case from the ticket title, without the ticket code prefix. Example: `PLT-F01-S02: Scaffold Next.js And Payload` becomes `feat/313-scaffold-nextjs-and-payload`.
+   - If it is another unrelated branch, stop and ask the user which branch to use.
+6. Check each AC is testable. If an AC is vague or missing, ask the user. Do not guess.
 
-```bash
-gh issue view <n> --repo vohungbk/web-cms --json number,title,body,labels,milestone,state
-```
+## Phase 2: Explore and plan
 
-- Extract the AC table (IDs like `PLT-F01-S02-AC01`), the test scenarios table, the dependency, and the spec link.
-- If the body links a spec section (`R3`, `E2`), read it in `vohungbk/web-cms-docs` when the AC is unclear.
-- Check the dependency story is done (merged or present on the base branch). If not, tell the user and stop.
-- If the ticket is closed, has no AC, or the AC conflict with each other, stop and ask.
+1. Explore the repo for the code each AC touches. Follow `CLAUDE.md`, `.claude/rules/typescript-standards.md` and `.claude/rules/web-security.md`. Read the Next.js guide in `node_modules/next/dist/docs/` before using a Next.js API (see `AGENTS.md`).
+2. Output a plan with:
+   - AC to task map (one row per AC: files to change, approach, how it is verified)
+   - Test plan (happy path and at least two edge cases per AC; Vitest for logic and components, Playwright for user flows; scenarios from the ticket first)
+   - Data and schema impact: Payload collections or globals, a new migration (`pnpm migrate:create`), regenerated `src/payload-types.ts`, new environment variables (`.env.example` and `src/lib/env.ts`)
+   - Impact surface (what else may break, such as the home page, the `/admin` sign-in, CI, deployment)
+   - Dependencies to add, each at its latest stable version, and any package that may have to be held back
+   - Security notes (per `.claude/rules/web-security.md`: access control on collections and endpoints, Zod validation at the boundary, secrets only through `getEnv()`, nothing sensitive in logs)
+   - Open questions, each with a recommended answer
+3. Do not edit any file in this phase.
 
-### 2. Plan, briefly
+## Phase 3: HARD GATE
 
-Before code, write a short plan in chat:
+Stop after the plan. Ask: "Approve this plan?"
 
-- One line per AC: what will be built or changed, and how it will be verified.
-- Anything unclear, any package that may be held back, any step that needs approval.
+- Running this skill only plans. Never start Phase 4 in the same turn.
+- No code before the user types `approve` in chat. Any reply that approves counts, for example "approve" or "approve, implement theo đề xuất".
+- Treat "implement theo đề xuất" as: answer every open question with the recommended option.
+- If the reply approves and adds small notes, apply the notes and implement.
+- If the reply only asks for a change or asks a question, update the plan, show it again and ask again. Do not implement yet.
 
-Ask clarifying questions only when the ticket cannot be implemented without the answer.
+## Phase 4: Implement (only after the user types approve)
 
-### 3. Move the board to "In progress"
+1. Move the board to `In progress`:
 
-```bash
-.claude/skills/implement-story/scripts/set-board-status.sh <n> "In progress"
-```
+   ```bash
+   .claude/skills/implement-story/scripts/set-board-status.sh <n> "In progress"
+   ```
 
-If the script fails (account, scope, issue not on the board), report it and continue. Do not work around it by switching accounts.
+   If the script fails (account, scope, issue not on the board), report it and continue. Do not work around it by switching accounts.
 
-### 4. Create the branch
+2. Work task by task, following the approved plan. If the plan must change, stop and ask.
+3. Write tests. Test names are meaningful, for example `should return error when email is invalid`.
+   - Vitest for logic and components, Playwright for user flows. Use `write-tests-from-scenarios` to turn the ticket's scenarios into tests.
+   - Every collection or endpoint with access rules needs a test that an unauthorized request is denied.
+   - Use fake values only. Never real secrets or personal data.
+4. Follow the architecture rules:
+   - Read configuration only through `getEnv()` in `src/lib/env.ts`. Add every new variable to `.env.example` (name and purpose only) and to the Zod schema together.
+   - Validate input at the boundary with Zod. Set explicit `access` on every collection and global.
+   - Types come from `pnpm generate:types`. No hand-written duplicates. A schema change needs a new migration. Do not edit existing migrations.
+   - Business logic stays out of React components. Server Components by default.
+   - Use design tokens from `globals.css`, not raw hex values.
+   - Do not add dependencies the plan did not list. When one is approved, install it with `pnpm add <pkg>@latest`. If it is not compatible, use the newest version that works and record it for the pull request table.
+5. Run `/code-review` on the changes. Fix the findings that are real, or say why you skip one.
+6. Run `/simplify` and apply the fixes.
+7. Verify at the end, after steps 5 and 6, because they change the code. Follow `.claude/rules/definition-of-done.md` and show the exit codes:
+   - Check `.env` exists with `test -f .env`. Never read it. If it is missing, ask the user to run `cp .env.example .env` and fill it in.
+   - `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test`, `pnpm build`.
+   - When the change affects pages or the admin: `pnpm test:e2e`. It needs a migrated database. If the database is not reachable, say so and report it as Not run. Use `PORT=3100` if port 3000 is busy.
+   - When dependencies changed: `pnpm audit --audit-level critical`, and `pnpm outdated` for the package table.
+   - A migration is applied only to the local database from the user's `.env`. If you are not sure which database `DATABASE_URL` points to, ask first.
+8. Right after step 7 is green, start the dev server for the user to review. Do not ask first.
+   - Check the port first: `lsof -i :3000`. If another process owns it, do not stop that process. Start on another port: `pnpm dev --port 3100`.
+   - Run it in the background from the repo root. Remember the port you used.
+   - Check the app answers: `curl -s -o /dev/null -w "%{http_code}" http://localhost:<port>/` and `http://localhost:<port>/admin`. The server stops at startup if the database or an environment variable is invalid. If so, report the message.
+   - Do not invent a login and do not create admin users. If the feature needs a signed-in admin, tell the user to create the first user at `/admin`. Test API changes with `curl` and tell the user how you called them. Do not hardcode credentials or commit temporary helpers.
+   - Give the user the URLs, the pages and endpoints to check, and anything known to be missing (for example a page that 404s because another feature owns it).
+   - Tell the user how to stop it: stop the process you started, found with `lsof -ti :<port>` (check it is this repo's `next dev`), then `kill <pid>`. Do not use `pkill` by name, because other projects may run the same command. Keep it running until the user is done. Stop it before `pnpm build`.
+9. Do not commit or push unless the user asks. Wait for the user's review first, unless they already asked to commit and open the PR.
+   - Commit format follows `.claude/rules/git-workflow.md`: short, imperative subject, `Refs #<n>` in the body, no emojis. Put tests in a separate commit from the feature code.
+   - Ask the user before pushing. When approved: `git push -u origin <branch>`, then `gh pr create --base main --head <branch> --title "<short title>" --body-file <file>`, then:
 
-Branch from up-to-date `main`: `<type>/<n>-<slug>`.
+     ```bash
+     .claude/skills/implement-story/scripts/set-board-status.sh <n> "In review"
+     ```
 
-- Types: `feat`, `fix`, `chore`, `docs`, `test`, `refactor`, `perf`, `security`.
-- Example: `feat/313-app-skeleton`.
-
-```bash
-git switch main && git pull --ff-only   # skip the pull if there is no remote main yet
-git switch -c <type>/<n>-<slug>
-```
-
-If the story depends on an unmerged branch, branch from that one and say so in the pull request.
-
-### 5. Implement
-
-- Work AC by AC. Keep commits small and short: `Add env validation`, with `Refs #<n>` in the body.
-- Write tests for new code. Use `write-tests-from-scenarios` to turn the ticket's scenarios into Vitest or Playwright tests, and add edge cases (happy path plus at least two edge cases per behavior).
-- Use the latest stable version of any package you add (`pnpm add <pkg>@latest`). If it is not compatible, use the newest that works and note it for the pull request table.
-- Schema change: add a migration (`pnpm migrate:create`) and run `pnpm generate:types`.
-- New environment variable: add it to `.env.example` and `src/lib/env.ts`.
-
-### 6. Verify
-
-Run, from the repo root, and keep the real output:
-
-```bash
-pnpm typecheck && pnpm lint && pnpm format:check && pnpm test && pnpm build
-```
-
-Add `pnpm test:e2e` when the change affects pages or the admin, and `pnpm audit --audit-level critical`.
-
-- Check each AC against the running result. Mark each: Pass, Fail, Block, Skip or Not run.
-- If something fails or cannot be run, say so. Do not report it as done.
-
-### 7. Prepare the pull request
-
-Fill `.github/PULL_REQUEST_TEMPLATE.md`:
-
-- `Closes #<n>`.
-- The AC table copied from the ticket, with the real status of each AC.
-- Impact assessment, tests added, and the command results.
-- A package table when dependencies changed: package, installed, latest, status (latest or held back with reason).
-
-Save the body to a temporary file outside the repo (for example the scratchpad).
-
-### 8. Ask, then push and open the pull request
-
-Ask the user for approval to push and open the pull request. When approved:
-
-```bash
-git push -u origin <branch>
-gh pr create --base main --head <branch> --title "<short title>" --body-file <file>
-.claude/skills/implement-story/scripts/set-board-status.sh <n> "In review"
-```
-
-The commit and pull request text has no emojis. Do not merge the pull request. The user reviews and merges.
-
-### 9. Report
-
-Give the user:
-
-- The pull request link and the branch.
-- The AC table with status.
-- The real output summary of typecheck, lint, tests and build.
-- Anything held back, failed, skipped or left for a follow-up.
-
-After the user merges, set the board to "Done" if the board did not do it by itself:
-
-```bash
-.claude/skills/implement-story/scripts/set-board-status.sh <n> "Done"
-```
+   - The PR uses `.github/PULL_REQUEST_TEMPLATE.md`. Fill `Closes #<n>`, the AC table (copied verbatim from the ticket with the real status), the impact assessment and the Evidence section from the results of step 7. When dependencies changed, add the package table: package, installed, latest, status (latest or held back with reason). Evidence must not contain secrets or personal data. Save the body to a temporary file outside the repo.
+   - Do not merge the pull request. The user reviews and merges. After the user merges, set the board to `Done` if the board did not do it by itself.
 
 ## Board statuses
 
@@ -136,6 +123,12 @@ After the user merges, set the board to "Done" if the board did not do it by its
 
 | Moment                          | Status        |
 | ------------------------------- | ------------- |
-| Starting work on the ticket     | `In progress` |
+| User approved the plan          | `In progress` |
 | Pull request opened             | `In review`   |
 | Pull request merged by the user | `Done`        |
+
+## Output
+
+- Report each AC with a status: Pass / Fail / Block / Not run, and the evidence.
+- List which checks from Phase 4 step 7 ran and their exit codes. Say plainly what failed or was skipped.
+- End with the dev server URLs and what to check.
