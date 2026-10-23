@@ -87,6 +87,11 @@ If port 3000 is busy, set `PORT`, for example `PORT=3100 pnpm test:e2e`.
 - One pull request per ticket. Link the ticket with `Closes #<number>`.
 - See [CONTRIBUTING.md](CONTRIBUTING.md) for branch, commit and pull request rules.
 
+## CI and deployment
+
+- GitHub Actions runs type check, lint, format check, tests, build and end-to-end tests on every pull request. A failing check blocks the merge once the checks are required on `main`.
+- `main` deploys to staging on Vercel and each pull request gets a preview. Setup steps are in [docs/deployment.md](docs/deployment.md).
+
 ## Keeping dependencies fresh
 
 - Dependabot opens weekly pull requests. Minor and patch updates are grouped. Each major update gets its own pull request.
