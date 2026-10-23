@@ -1,0 +1,40 @@
+# Environments and secrets
+
+Three environments use separate values. No value is ever committed.
+
+| Environment | Where values live                          | `APP_ENV`    | Database                   |
+| ----------- | ------------------------------------------ | ------------ | -------------------------- |
+| local       | `.env` on your machine (ignored by git)    | `local`      | Local or a personal branch |
+| staging     | Vercel project settings (staging scope)    | `staging`    | Its own Neon database      |
+| production  | Vercel project settings (production scope) | `production` | Its own Neon database      |
+
+Rules:
+
+- Do not share a database or a `PAYLOAD_SECRET` between environments.
+- `.env.example` lists names and purpose only. Update it in the same pull request that adds a variable.
+- The schema in `src/lib/env.ts` is the source of truth. A test keeps `.env.example` in step with it.
+- Secrets are server only. Never prefix a secret with `NEXT_PUBLIC_`.
+
+## Variables
+
+| Name                | Required | Purpose                                           |
+| ------------------- | -------- | ------------------------------------------------- |
+| `APP_ENV`           | yes      | `local`, `staging` or `production`                |
+| `DATABASE_URL`      | yes      | PostgreSQL connection string                      |
+| `PAYLOAD_SECRET`    | yes      | Signs sessions and tokens. At least 32 characters |
+| `TEST_DATABASE_URL` | no       | Separate empty database for integration tests     |
+
+## Startup checks
+
+- The server validates the variables before it starts.
+- A missing or invalid variable stops the server with a message that names the variable and the rule. The value is never printed.
+  Example: `Invalid environment variables: PAYLOAD_SECRET is required. See .env.example ...`
+
+## If a secret is committed by mistake
+
+1. Treat it as leaked. Rotate it at once at its source (database password, API token, `PAYLOAD_SECRET`).
+2. Update the new value in Vercel and in your local `.env`.
+3. Remove the secret from git history (for example with `git filter-repo`), force-push the cleaned history, and ask everyone to re-clone.
+4. Tell the team what leaked and when it was rotated.
+
+Rotating a `PAYLOAD_SECRET` signs every user out.

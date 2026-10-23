@@ -30,6 +30,7 @@ Steps:
 
 1. Clone the repository.
 2. Copy `.env.example` to `.env` and fill in the values. Never commit `.env`.
+   - `APP_ENV`: `local`.
    - `DATABASE_URL`: your PostgreSQL connection string.
    - `PAYLOAD_SECRET`: a long random string. Create one with `openssl rand -hex 32`.
 3. Run `pnpm install`.
@@ -52,6 +53,11 @@ Steps:
 | `pnpm test`           | Unit tests (Vitest)                          |
 | `pnpm test:e2e`       | End-to-end tests (Playwright)                |
 | `pnpm generate:types` | Generate `src/payload-types.ts` from the CMS |
+
+## Environment variables
+
+- Names and purpose are in `.env.example`. See [docs/environments.md](docs/environments.md) for local, staging and production values, and what to do if a secret leaks.
+- The server checks the variables at startup. A missing variable stops it with a message that names the variable and never shows a value.
 
 ## Database
 
