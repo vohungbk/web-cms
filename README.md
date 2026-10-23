@@ -54,6 +54,25 @@ Steps:
 | `pnpm test:e2e`       | End-to-end tests (Playwright)                |
 | `pnpm generate:types` | Generate `src/payload-types.ts` from the CMS |
 
+## Claude Code harness
+
+This repo is set up for Claude Code. A new session loads `CLAUDE.md` and the rules it imports.
+
+- `CLAUDE.md`: stack, commands, golden rules.
+- `.claude/rules/`: git workflow, web security, TypeScript standards, definition of done.
+- `.claude/settings.json`: allowed and denied commands, and hooks.
+- `.claude/hooks/`: format and type check after edits; secret scan before `git commit`.
+- `.githooks/`: branch name warning on checkout; type check, lint, format check and tests before push.
+- `.claude/bin/`: the one-time setup script, run through `make setup`.
+
+One-time setup after cloning:
+
+```bash
+make setup
+```
+
+This enables the git hooks and installs dependencies. Hooks use `jq`; install it if missing.
+
 ## Environment variables
 
 - Names and purpose are in `.env.example`. See [docs/environments.md](docs/environments.md) for local, staging and production values, and what to do if a secret leaks.
