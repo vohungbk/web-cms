@@ -26,7 +26,12 @@ export async function ensureSignInScreen(): Promise<() => Promise<void>> {
   }
 }
 
-export type TestAdmin = { email: string; password: string; remove: () => Promise<void> }
+export type TestAdmin = {
+  id: number | string
+  email: string
+  password: string
+  remove: () => Promise<void>
+}
 
 /**
  * Creates a throwaway administrator with a random password so a test can sign in,
@@ -39,6 +44,7 @@ export async function createTestAdmin(): Promise<TestAdmin> {
   const user = await payload.create({ collection: 'users', data: { email, password } })
 
   return {
+    id: user.id,
     email,
     password,
     remove: async () => {
