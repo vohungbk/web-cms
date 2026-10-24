@@ -17,6 +17,8 @@ test.afterAll(async () => {
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/admin/login')
+  // Submitting before the form has hydrated skips the browser-side checks.
+  await expect(page.locator('form[data-form-ready="true"]')).toBeVisible()
 })
 
 function trackLoginRequests(page: Page) {
