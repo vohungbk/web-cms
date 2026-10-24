@@ -1,6 +1,7 @@
 import type { CollectionBeforeOperationHook, CollectionConfig } from 'payload'
 import { ValidationError } from 'payload'
 
+import { isAuthenticated } from '@/access/is-authenticated'
 import { validateSignIn } from '@/lib/validation/sign-in'
 
 // Payload only checks that email and password are present. Check the format too,
@@ -28,6 +29,12 @@ export const Users: CollectionConfig = {
     useAsTitle: 'email',
   },
   auth: true,
+  access: {
+    create: isAuthenticated,
+    read: isAuthenticated,
+    update: isAuthenticated,
+    delete: isAuthenticated,
+  },
   hooks: {
     beforeOperation: [validateLoginInput],
   },
