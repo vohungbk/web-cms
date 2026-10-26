@@ -3,6 +3,7 @@ import { ValidationError } from 'payload'
 
 import { isAuthenticated } from '@/access/is-authenticated'
 import { SESSION_LIFETIME_SECONDS } from '@/lib/session'
+import { MAX_FAILED_SIGN_INS, SIGN_IN_LOCK_MS } from '@/lib/sign-in-limits'
 import { validateSignIn } from '@/lib/validation/sign-in'
 
 // Payload only checks that email and password are present. Check the format too,
@@ -31,6 +32,8 @@ export const Users: CollectionConfig = {
   },
   auth: {
     tokenExpiration: SESSION_LIFETIME_SECONDS,
+    maxLoginAttempts: MAX_FAILED_SIGN_INS,
+    lockTime: SIGN_IN_LOCK_MS,
   },
   access: {
     create: isAuthenticated,
