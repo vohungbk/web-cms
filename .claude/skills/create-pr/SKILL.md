@@ -26,6 +26,7 @@ Run this only because the user asked for it. Pushing is outward-facing.
 - Base branch is `main`. Never force push. Never enable auto-merge. Never merge the pull request.
 - Never read `.env`. Never put secrets, personal data or build output in the diff, the PR body or a screenshot.
 - Screenshots are never committed to the PR branch.
+- **Failure limit.** If the same check, test or command still fails after 2 retries (3 failed runs in total), stop. Do not go on with a loop of probe, fix and rerun. A diagnostic run and a fix attempt each count as one run. Tell the user what failed, the last error, what each run tried, the likely cause and the options (drop or skip the test with a note, change the plan, or ask for help). Then wait. A problem in the environment (database down, wrong `gh` account, server killed) is not retried: stop at the first failure and tell the user.
 
 ## Steps
 
@@ -34,11 +35,11 @@ Run this only because the user asked for it. Pushing is outward-facing.
    - `git ls-remote --heads origin main` must show a `main`. If the remote has no `main` yet, stop: the first commit has to be pushed to `main` by the user first.
    - Look at `git log --oneline main..HEAD`. If it holds commits that belong to other tickets (a stacked branch whose dependency is not merged), stop and ask the user which base to use: `main` (the PR then shows the earlier commits too) or the dependency branch.
 
-2. **Verify**, following `.claude/rules/definition-of-done.md`. Show every exit code. If any is not 0, stop. Do not open the PR.
-   - Check `.env` exists with `test -f .env`. If it is missing, ask the user to run `cp .env.example .env` and fill it in.
-   - `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test`, `pnpm build`.
-   - When the diff touches pages, layouts, the admin or `src/collections/**`: `pnpm test:e2e`. It needs a migrated database. If the database is not reachable, report it as Not run and ask the user before continuing. Use `PORT=3100` if port 3000 is busy.
+2. **Check what was verified.** Do not run the tests again here. They ran in `implement-story` (only the affected ones), the push hook does not run them, and CI runs the full suite. Show every exit code you ran. If any is not 0, stop. Do not open the PR. Do not loop on a failing check: the failure limit above applies.
+   - `git status --short` is clean: everything that was verified is committed.
+   - Nothing changed since the last run of the affected tests (no code or test file edited after it). If something did change, run only the tests that change affects, as in `implement-story` step 6.
    - When the diff touches `src/collections/**`, `src/payload.config.ts` or `src/migrations/**`: check a migration exists for the schema change and `src/payload-types.ts` is regenerated and committed.
+   - `pnpm typecheck`, `pnpm lint` and `pnpm format:check` run in the push hook (step 7). A failure there means the push did not happen.
 
 3. **Run the security scan** from `.claude/rules/web-security.md`:
    - The grep for secrets on the diff: `git diff main...HEAD | grep -nEi "(api_key|secret|password|token)[a-z_]*\s*[:=]\s*['\"][^'\"]{16,}"`. Report file and line only, never the value.
@@ -55,14 +56,14 @@ Run this only because the user asked for it. Pushing is outward-facing.
    - AC table with status (Pass / Fail / Block / Skip / Not run). Each status must match what was really run.
    - Impact assessment from the actual diff (`git diff main...HEAD`).
    - Verification checklist: tick only what was run (typecheck, lint, format, test, build, e2e, secrets, `.env.example`, migration and types, held-back packages).
-   - Evidence section: the test report summary (command, exit code, test counts). For UI changes add the uploaded image links, each named for the AC it supports. For no visible change write `n/a: no visible change`. If something could not be captured write `Not captured: <reason>`.
+   - Evidence section: the test report summary from the run in `implement-story` (command, exit code, how many files and tests ran). Say that only the affected tests ran locally and that CI runs the full suite. For UI changes add the uploaded image links, each named for the AC it supports. For no visible change write `n/a: no visible change`. If something could not be captured write `Not captured: <reason>`.
    - When dependencies changed, add the package table: package, installed, latest (from `pnpm outdated`), status (latest or held back with reason).
    - Note any new migration, new environment variable, or held-back package.
    - Bug Fix Analysis only for `fix` branches.
    - Do not tick "All tests pass in CI" yet.
 
 7. **Push and create the PR.**
-   - `git push -u origin <branch>` (never force push). The `.githooks/pre-push` hook runs typecheck, lint, format check and tests, so a failure there means the push did not happen. Fix and retry.
+   - `git push -u origin <branch>` (never force push). The `.githooks/pre-push` hook runs typecheck, lint and format check (not the tests), so a failure there means the push did not happen. Fix and retry.
    - `gh pr create --base <base> --title "<title>" --body-file <file>`.
    - Title follows `.claude/rules/git-workflow.md`: short, imperative, no emojis, for example `Scaffold Next.js and Payload app`.
    - Write the body file in the scratchpad directory, not in the repo.

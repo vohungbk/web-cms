@@ -39,7 +39,7 @@ Before opening a PR:
 
 - One pull request per ticket. Open it into `main` and link the ticket with `Closes #<number>`.
 - Branch name: `<type>/<ticket>-<description>`, for example `feat/313-app-skeleton`. Use only the allowed types above.
-- `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test` and `pnpm build` all pass. Paste the real result.
+- `pnpm typecheck`, `pnpm lint`, `pnpm format:check` and `pnpm build` pass, and the tests the change affects pass (`pnpm test --changed main`, `pnpm test:e2e --only-changed=main`). CI runs the full suite. Paste the real result.
 - New code has tests. New environment variables are added to `.env.example` and `src/lib/env.ts`.
 - Schema changes include a migration (`pnpm migrate:create`) and regenerated types (`pnpm generate:types`).
 - Fill the pull request template: acceptance criteria table, impact assessment, evidence.
@@ -51,7 +51,7 @@ Run before `git push`:
 
 ```bash
 # Automated by .githooks/pre-push when hooks are enabled (make setup)
-pnpm typecheck && pnpm lint && pnpm test
+pnpm typecheck && pnpm lint && pnpm format:check
 ```
 
 Enable the git hooks once after cloning:

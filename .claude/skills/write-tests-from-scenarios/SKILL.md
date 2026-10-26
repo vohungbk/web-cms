@@ -24,6 +24,7 @@ Convert a ticket's TEST SCENARIOS table into tests that live in the repo and run
 - Never put real tokens or passwords in tests. Use obvious fake values.
 - Do not weaken, skip or delete a test to make a check pass. If a scenario fails, report the failure.
 - No emojis in test names or comments.
+- **Failure limit.** If the same check, test or command still fails after 2 retries (3 failed runs in total), stop. Do not go on with a loop of probe, fix and rerun. A diagnostic run and a fix attempt each count as one run. Tell the user what failed, the last error, what each run tried, the likely cause and the options (drop or skip the test with a note, change the plan, or ask for help). Then wait. A problem in the environment (database down, wrong `gh` account, server killed) is not retried: stop at the first failure and tell the user.
 
 ## Steps
 
@@ -61,8 +62,8 @@ Examples from this repo: `tests/unit/env.spec.ts`, `tests/unit/database.spec.ts`
 ### 4. Run them
 
 ```bash
-pnpm test
-pnpm test:e2e      # when E2E tests were added; needs a migrated database
+pnpm test --changed main
+pnpm test:e2e --only-changed=main      # when E2E tests were added; needs a migrated database
 pnpm typecheck && pnpm lint && pnpm format:check
 ```
 

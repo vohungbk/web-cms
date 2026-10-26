@@ -3,7 +3,7 @@
 
 echo "Running pre-push checks..."
 
-pnpm typecheck && pnpm lint && pnpm format:check && pnpm test
+pnpm typecheck && pnpm lint && pnpm format:check
 
 # If any check failed, prevent push
 if [ $? -ne 0 ]; then

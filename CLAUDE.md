@@ -40,7 +40,7 @@ pnpm generate:types     # regenerate src/payload-types.ts
 pnpm outdated           # dependency freshness
 ```
 
-Before opening a PR run: `pnpm typecheck && pnpm lint && pnpm format:check && pnpm test && pnpm build`.
+Before opening a PR run: `pnpm typecheck && pnpm lint && pnpm format:check && pnpm build`, and only the tests the change affects: `pnpm test --changed main` and `pnpm test:e2e --only-changed=main`. The push hook runs no tests; CI runs the full suite.
 
 Local setup, environment variables and database: see `README.md` and `docs/environments.md`. CI and Vercel: `docs/deployment.md`.
 
