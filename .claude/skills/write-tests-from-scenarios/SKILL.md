@@ -45,7 +45,7 @@ Parse the TEST SCENARIOS table. Columns: No., AC ID, Test case ID, Priority, Tes
 | Documentation review                                               | Vitest file-content test in `tests/unit/` (check the doc or command exists)                 |
 | Cannot be automated here (GitHub or Vercel settings, human review) | Do not fake it. List it as a manual check in the report                                     |
 
-Examples from this repo: `tests/unit/env.spec.ts`, `tests/unit/database.spec.ts`, `tests/unit/ci-config.spec.ts`, `tests/e2e/skeleton.e2e.spec.ts`.
+Examples from this repo: `tests/unit/env.spec.ts`, `tests/unit/database.spec.ts`, `tests/e2e/skeleton.e2e.spec.ts`.
 
 ### 3. Write the tests
 
