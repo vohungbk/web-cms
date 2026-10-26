@@ -28,7 +28,7 @@ pnpm test        # Vitest: unit and integration (integration needs TEST_DATABASE
 pnpm test:e2e    # Playwright: needs a migrated database (pnpm migrate)
 ```
 
-- The tests the change affects must pass. Run them with `pnpm test --changed main` and `pnpm test:e2e --only-changed=main`. Do not run the whole suite on every step: CI runs it.
+- The tests the change affects must pass. Run them once, in `implement-story` step 6, with `pnpm test --changed main` and `pnpm test:e2e --only-changed=main`. Do not run the whole suite on every step: CI runs it.
 - New functionality has tests. Name tests by behavior, for example `should return error when email is invalid`.
 - Cover the happy path and at least two edge cases for each acceptance criterion.
 - Tests come from the ticket's test scenarios. Use the `write-tests-from-scenarios` skill when it exists.

@@ -24,7 +24,6 @@ Convert a ticket's TEST SCENARIOS table into tests that live in the repo and run
 - Never put real tokens or passwords in tests. Use obvious fake values.
 - Do not weaken, skip or delete a test to make a check pass. If a scenario fails, report the failure.
 - No emojis in test names or comments.
-- **Failure limit.** If the same check, test or command still fails after 2 retries (3 failed runs in total), stop. Do not go on with a loop of probe, fix and rerun. A diagnostic run and a fix attempt each count as one run. Tell the user what failed, the last error, what each run tried, the likely cause and the options (drop or skip the test with a note, change the plan, or ask for help). Then wait. A problem in the environment (database down, wrong `gh` account, server killed) is not retried: stop at the first failure and tell the user.
 
 ## Steps
 
@@ -59,15 +58,11 @@ Examples from this repo: `tests/unit/env.spec.ts`, `tests/unit/database.spec.ts`
 - Playwright: use role and label selectors. No fixed sleeps; use web-first assertions. If port 3000 is busy, run with `PORT=3100`.
 - Follow `.claude/rules/typescript-standards.md`. Do not duplicate production logic in the test.
 
-### 4. Run them
+### 4. Do not run them here
 
-```bash
-pnpm test --changed main
-pnpm test:e2e --only-changed=main      # when E2E tests were added; needs a migrated database
-pnpm typecheck && pnpm lint && pnpm format:check
-```
+Do not run any test in this skill. Tests run once, in step 6 of `implement-story`, and nowhere else.
 
-Show the real results. If a new test fails because the feature is not built yet, say that clearly (this is expected in a test-first flow) and do not mark it as passing.
+Run `pnpm typecheck && pnpm lint && pnpm format:check` only if `implement-story` is not the caller. Tell the user that the new tests have not been run yet, and which command runs them (`pnpm test --changed main`, `pnpm test:e2e --only-changed=main`). If a new test is expected to fail because the feature is not built yet (a test-first flow), say that clearly and do not mark it as passing.
 
 ### 5. Report a coverage matrix
 
