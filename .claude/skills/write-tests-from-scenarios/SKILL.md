@@ -45,7 +45,7 @@ Parse the TEST SCENARIOS table. Columns: No., AC ID, Test case ID, Priority, Tes
 | Documentation review                                               | Vitest file-content test in `tests/unit/` (check the doc or command exists)                 |
 | Cannot be automated here (GitHub or Vercel settings, human review) | Do not fake it. List it as a manual check in the report                                     |
 
-Examples from this repo: `tests/unit/env.spec.ts`, `tests/unit/database.spec.ts`, `tests/unit/ci-config.spec.ts`, `tests/e2e/skeleton.e2e.spec.ts`.
+Examples from this repo: `tests/unit/env.spec.ts`, `tests/unit/database.spec.ts`, `tests/e2e/skeleton.e2e.spec.ts`.
 
 ### 3. Write the tests
 
@@ -58,15 +58,11 @@ Examples from this repo: `tests/unit/env.spec.ts`, `tests/unit/database.spec.ts`
 - Playwright: use role and label selectors. No fixed sleeps; use web-first assertions. If port 3000 is busy, run with `PORT=3100`.
 - Follow `.claude/rules/typescript-standards.md`. Do not duplicate production logic in the test.
 
-### 4. Run them
+### 4. Do not run them here
 
-```bash
-pnpm test
-pnpm test:e2e      # when E2E tests were added; needs a migrated database
-pnpm typecheck && pnpm lint && pnpm format:check
-```
+Do not run any test in this skill. Tests run once, in step 6 of `implement-story`, and nowhere else.
 
-Show the real results. If a new test fails because the feature is not built yet, say that clearly (this is expected in a test-first flow) and do not mark it as passing.
+Run `pnpm typecheck && pnpm lint && pnpm format:check` only if `implement-story` is not the caller. Tell the user that the new tests have not been run yet, and which command runs them (`pnpm test --changed main`, `pnpm test:e2e --only-changed=main`). If a new test is expected to fail because the feature is not built yet (a test-first flow), say that clearly and do not mark it as passing.
 
 ### 5. Report a coverage matrix
 

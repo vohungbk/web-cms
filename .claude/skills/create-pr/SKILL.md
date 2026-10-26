@@ -26,6 +26,7 @@ Run this only because the user asked for it. Pushing is outward-facing.
 - Base branch is `main`. Never force push. Never enable auto-merge. Never merge the pull request.
 - Never read `.env`. Never put secrets, personal data or build output in the diff, the PR body or a screenshot.
 - Screenshots are never committed to the PR branch.
+- This skill never edits code.
 
 ## Steps
 
@@ -34,17 +35,17 @@ Run this only because the user asked for it. Pushing is outward-facing.
    - `git ls-remote --heads origin main` must show a `main`. If the remote has no `main` yet, stop: the first commit has to be pushed to `main` by the user first.
    - Look at `git log --oneline main..HEAD`. If it holds commits that belong to other tickets (a stacked branch whose dependency is not merged), stop and ask the user which base to use: `main` (the PR then shows the earlier commits too) or the dependency branch.
 
-2. **Verify**, following `.claude/rules/definition-of-done.md`. Show every exit code. If any is not 0, stop. Do not open the PR.
-   - Check `.env` exists with `test -f .env`. If it is missing, ask the user to run `cp .env.example .env` and fill it in.
-   - `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test`, `pnpm build`.
-   - When the diff touches pages, layouts, the admin or `src/collections/**`: `pnpm test:e2e`. It needs a migrated database. If the database is not reachable, report it as Not run and ask the user before continuing. Use `PORT=3100` if port 3000 is busy.
+2. **Check what was verified.** Show every exit code you ran. If any is not 0, stop. Do not open the PR.
+   - `git status --short` is clean: everything that was verified is committed.
+   - Nothing changed since the verification in `implement-story`. If code changed after it, stop and tell the user, who sends the work back to `implement-story`. Do not edit code here.
    - When the diff touches `src/collections/**`, `src/payload.config.ts` or `src/migrations/**`: check a migration exists for the schema change and `src/payload-types.ts` is regenerated and committed.
+   - `pnpm typecheck`, `pnpm lint` and `pnpm format:check` run in the push hook (step 7). A failure there means the push did not happen.
 
 3. **Run the security scan** from `.claude/rules/web-security.md`:
    - The grep for secrets on the diff: `git diff main...HEAD | grep -nEi "(api_key|secret|password|token)[a-z_]*\s*[:=]\s*['\"][^'\"]{16,}"`. Report file and line only, never the value.
    - `pnpm audit --audit-level critical`. Also run `pnpm audit` and compare the findings with the "Known audit findings" in `README.md`.
    - Stop on any hardcoded secret, any critical finding, or any high finding that is not listed in the README. Findings already listed there are reported but do not block.
-   - Confirm: no `.env` file or build output in `git diff main...HEAD --name-only`; new env variables are in `.env.example` and `src/lib/env.ts`; new collections and endpoints have explicit access control; new external input has a Zod schema; no real personal data in tests, fixtures or screenshots.
+   - Confirm: no `.env` file or build output in `git diff main...HEAD --name-only`; new env variables are in `.env.example` and `src/lib/env.ts`; new collections and endpoints have explicit access control; new external input has a Zod schema; no real personal data in fixtures or screenshots.
 
 4. **Read the ticket**: `gh issue view <number> --repo vohungbk/web-cms`. Copy every AC row verbatim.
 
@@ -54,15 +55,14 @@ Run this only because the user asked for it. Pushing is outward-facing.
    - `Closes #<number>`.
    - AC table with status (Pass / Fail / Block / Skip / Not run). Each status must match what was really run.
    - Impact assessment from the actual diff (`git diff main...HEAD`).
-   - Verification checklist: tick only what was run (typecheck, lint, format, test, build, e2e, secrets, `.env.example`, migration and types, held-back packages).
-   - Evidence section: the test report summary (command, exit code, test counts). For UI changes add the uploaded image links, each named for the AC it supports. For no visible change write `n/a: no visible change`. If something could not be captured write `Not captured: <reason>`.
+   - Verification checklist: tick only what was run (typecheck, lint, format, build, secrets, `.env.example`, migration and types, held-back packages).
+   - Evidence section: copy the command, exit code and counts from `implement-story`. For UI changes add the uploaded image links, each named for the AC it supports. For no visible change write `n/a: no visible change`. If something could not be captured write `Not captured: <reason>`.
    - When dependencies changed, add the package table: package, installed, latest (from `pnpm outdated`), status (latest or held back with reason).
    - Note any new migration, new environment variable, or held-back package.
    - Bug Fix Analysis only for `fix` branches.
-   - Do not tick "All tests pass in CI" yet.
 
 7. **Push and create the PR.**
-   - `git push -u origin <branch>` (never force push). The `.githooks/pre-push` hook runs typecheck, lint, format check and tests, so a failure there means the push did not happen. Fix and retry.
+   - `git push -u origin <branch>` (never force push). The `.githooks/pre-push` hook runs typecheck, lint and format check, so a failure there means the push did not happen. Fix and retry.
    - `gh pr create --base <base> --title "<title>" --body-file <file>`.
    - Title follows `.claude/rules/git-workflow.md`: short, imperative, no emojis, for example `Scaffold Next.js and Payload app`.
    - Write the body file in the scratchpad directory, not in the repo.
@@ -76,11 +76,11 @@ Run this only because the user asked for it. Pushing is outward-facing.
 
    If it fails, report it and continue.
 
-9. **Bind the PR** with the ccd_pr tools if available (`get_status`, then `bind_pr` if the PR is not reported). Report the PR link, the CI checks that will run (`Checks`, `E2E`), and what is not verified yet.
+9. **Bind the PR** with the ccd_pr tools if available (`get_status`, then `bind_pr` if the PR is not reported). Report the PR link, the CI checks that will run, and what is not verified yet.
 
 ## Screenshot evidence
 
-Do this after step 2 is green, and only for a diff that changes UI (`src/app/**`, `globals.css`, components). Docs, test-only, API-only and config-only diffs skip it. For API-only changes put request and response examples (status code and body, fake data) in the Evidence section instead.
+Do this after step 2 is green, and only for a diff that changes UI (`src/app/**`, `globals.css`, components). Docs, API-only and config-only diffs skip it. For API-only changes put request and response examples (status code and body, fake data) in the Evidence section instead.
 
 1. **Pick the screens.** From the diff and the ACs, list the routes and states worth showing (for example home page, empty state, validation error, admin sign-in). At most 6 screenshots, each tied to an AC.
 2. **Start the app.** Check `lsof -i :3000`. If another process owns it, do not stop it; use `pnpm dev --port 3100`. Run `pnpm dev` in the background and confirm `curl` returns HTTP 200 on the root URL. If the page reads data, PostgreSQL must be running and migrated. If not, ask the user.
