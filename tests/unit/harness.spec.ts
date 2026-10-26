@@ -21,6 +21,12 @@ describe('Claude Code harness', () => {
     }
   })
 
+  it('should say that tests run once, in implement-story, and nowhere else', () => {
+    expect(claudeMd).toMatch(/Tests run once, there, and only the tests the change affects/)
+    expect(claudeMd).toMatch(/Nothing else runs tests: not `create-pr`, not the push hook/)
+    expect(read('.claude/rules/git-workflow.md')).toMatch(/Do not run tests again to open the PR/)
+  })
+
   it('should import only rule files that exist', () => {
     const imports = [...claudeMd.matchAll(/^@(\S+)$/gm)].map((m) => m[1] as string)
     expect(imports.length).toBeGreaterThan(0)

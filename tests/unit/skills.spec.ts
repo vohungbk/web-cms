@@ -34,12 +34,6 @@ describe.each(skills)('project skill %s', (name) => {
   it('should read the ticket with gh issue view', () => {
     expect(body).toContain('gh issue view')
   })
-
-  it('should stop after 3 failed runs instead of looping on probe, fix and rerun', () => {
-    expect(body).toMatch(/\*\*Failure limit\.\*\*/)
-    expect(body).toMatch(/3 failed runs in total/)
-    expect(body).toMatch(/loop of probe, fix and rerun/)
-  })
 })
 
 describe('implement-story', () => {
@@ -87,21 +81,30 @@ describe('implement-story', () => {
 describe('implement-story test runs', () => {
   const { body } = readSkill('implement-story')
 
+  it('should stop after 3 failed runs instead of looping on probe, fix and rerun', () => {
+    expect(body).toMatch(/\*\*Failure limit\.\*\*/)
+    expect(body).toMatch(/3 failed runs in total/)
+    expect(body).toMatch(/loop of probe, fix and rerun/)
+  })
+
   it('should run only the tests the change affects, and only in this skill', () => {
     expect(body).toContain('pnpm test --changed main')
     expect(body).toContain('pnpm test:e2e --only-changed=main')
     expect(body).toMatch(/run only the tests the change affects, not the whole suite/i)
     expect(body).toMatch(/Tests run here and only here/)
+    expect(body).toMatch(/Tests run once, in step 6 of this skill, and nowhere else/)
   })
 })
 
 describe('create-pr', () => {
   const { body } = readSkill('create-pr')
 
-  it('should not run the tests again', () => {
-    expect(body).toMatch(/Do not run the tests again here/)
-    expect(body).not.toMatch(/`pnpm test`/)
-    expect(body).not.toMatch(/`pnpm test:e2e`/)
+  it('should not mention tests at all', () => {
+    expect(body).not.toMatch(/\btests?\b|vitest|playwright|e2e/i)
+  })
+
+  it('should not edit code', () => {
+    expect(body).toMatch(/never edits code/)
   })
 
   it('should stop when a verification step fails', () => {
@@ -147,6 +150,11 @@ describe('write-tests-from-scenarios', () => {
   it('should map scenarios to Vitest and Playwright', () => {
     expect(body).toContain('Vitest')
     expect(body).toContain('Playwright')
+  })
+
+  it('should not run any test itself', () => {
+    expect(body).toMatch(/Do not run any test in this skill/)
+    expect(body).not.toMatch(/^pnpm test( |$)/m)
   })
 
   it('should require edge cases beyond the happy path', () => {
