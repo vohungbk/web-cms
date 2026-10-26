@@ -94,3 +94,14 @@ describe('Claude settings and hooks', () => {
     }
   })
 })
+
+describe('pre-push hook', () => {
+  const hook = read('.githooks/pre-push')
+
+  it('should check types, lint and format but run no tests', () => {
+    expect(hook).toContain('pnpm typecheck')
+    expect(hook).toContain('pnpm lint')
+    expect(hook).toContain('pnpm format:check')
+    expect(hook).not.toMatch(/pnpm test/)
+  })
+})

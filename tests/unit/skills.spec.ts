@@ -34,6 +34,12 @@ describe.each(skills)('project skill %s', (name) => {
   it('should read the ticket with gh issue view', () => {
     expect(body).toContain('gh issue view')
   })
+
+  it('should stop after 3 failed runs instead of looping on probe, fix and rerun', () => {
+    expect(body).toMatch(/\*\*Failure limit\.\*\*/)
+    expect(body).toMatch(/3 failed runs in total/)
+    expect(body).toMatch(/loop of probe, fix and rerun/)
+  })
 })
 
 describe('implement-story', () => {
@@ -78,8 +84,25 @@ describe('implement-story', () => {
   })
 })
 
+describe('implement-story test runs', () => {
+  const { body } = readSkill('implement-story')
+
+  it('should run only the tests the change affects, and only in this skill', () => {
+    expect(body).toContain('pnpm test --changed main')
+    expect(body).toContain('pnpm test:e2e --only-changed=main')
+    expect(body).toMatch(/run only the tests the change affects, not the whole suite/i)
+    expect(body).toMatch(/Tests run here and only here/)
+  })
+})
+
 describe('create-pr', () => {
   const { body } = readSkill('create-pr')
+
+  it('should not run the tests again', () => {
+    expect(body).toMatch(/Do not run the tests again here/)
+    expect(body).not.toMatch(/`pnpm test`/)
+    expect(body).not.toMatch(/`pnpm test:e2e`/)
+  })
 
   it('should stop when a verification step fails', () => {
     expect(body).toContain('If any is not 0, stop. Do not open the PR.')
