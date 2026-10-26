@@ -7,21 +7,47 @@ import { z } from 'zod'
  * Error messages are written by hand on purpose: they must name the variable
  * and never include the value.
  */
-export const envSchema = z.object({
-  APP_ENV: z.enum(['local', 'staging', 'production'], {
-    error: 'must be one of: local, staging, production',
-  }),
-  DATABASE_URL: z
-    .string({ error: 'is required' })
-    .min(1, { error: 'is required' })
-    .refine((value) => /^postgres(ql)?:\/\//.test(value), {
-      error: 'must be a PostgreSQL connection string (postgresql://...)',
+function isSiteOrigin(value: string) {
+  try {
+    const url = new URL(value)
+    return (url.protocol === 'http:' || url.protocol === 'https:') && url.origin === value
+  } catch {
+    return false
+  }
+}
+
+export const envSchema = z
+  .object({
+    APP_ENV: z.enum(['local', 'staging', 'production'], {
+      error: 'must be one of: local, staging, production',
     }),
-  PAYLOAD_SECRET: z
-    .string({ error: 'is required' })
-    .min(32, { error: 'must be at least 32 characters' }),
-  TEST_DATABASE_URL: z.string().optional(),
-})
+    DATABASE_URL: z
+      .string({ error: 'is required' })
+      .min(1, { error: 'is required' })
+      .refine((value) => /^postgres(ql)?:\/\//.test(value), {
+        error: 'must be a PostgreSQL connection string (postgresql://...)',
+      }),
+    PAYLOAD_SECRET: z
+      .string({ error: 'is required' })
+      .min(32, { error: 'must be at least 32 characters' }),
+    // The public address of the site, for links in emails. Optional until emails are sent for real.
+    SERVER_URL: z
+      .string()
+      .optional()
+      .refine((value) => !value || isSiteOrigin(value), {
+        error: 'must be an http(s) address with no path, for example https://cms.example.com',
+      }),
+    TEST_DATABASE_URL: z.string().optional(),
+  })
+  .superRefine((env, context) => {
+    if (env.APP_ENV === 'production' && env.SERVER_URL && !env.SERVER_URL.startsWith('https://')) {
+      context.addIssue({
+        code: 'custom',
+        path: ['SERVER_URL'],
+        message: 'must start with https:// in production',
+      })
+    }
+  })
 
 export type Env = z.infer<typeof envSchema>
 

@@ -6,6 +6,7 @@ import { fileURLToPath } from 'url'
 import sharp from 'sharp'
 
 import { Users } from './collections/Users'
+import { emailFor } from './lib/email'
 import { getEnv } from './lib/env'
 
 const filename = fileURLToPath(import.meta.url)
@@ -22,6 +23,8 @@ export default buildConfig({
   collections: [Users],
   editor: lexicalEditor(),
   secret: env.PAYLOAD_SECRET,
+  serverURL: env.SERVER_URL ?? '',
+  email: emailFor(env.APP_ENV),
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
