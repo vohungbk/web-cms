@@ -127,7 +127,7 @@ test.describe('signed-in administrator', () => {
     test('should show the empty state when nothing matches', async ({ page }) => {
       await page.goto(listUrl(`search=${tag}-no-such-title`))
       await expect(page.locator('table tbody tr')).toHaveCount(0)
-      await expect(page.getByText(/no pages found/i)).toBeVisible()
+      await expect(page.getByText(/no results/i)).toBeVisible()
     })
   })
 
