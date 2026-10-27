@@ -22,7 +22,7 @@ describe('pages collection (CMS-F02-S01)', () => {
   })
 
   it('should keep a draft state so a page can be filtered by publication state (AC05)', () => {
-    expect(Pages.versions).toMatchObject({ drafts: true })
+    expect(Pages.versions).toMatchObject({ drafts: { validate: true } })
   })
 
   it('should search by title only (AC03)', () => {

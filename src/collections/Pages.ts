@@ -1,6 +1,20 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig, TextFieldSingleValidation } from 'payload'
 
 import { isAuthenticated } from '@/access/is-authenticated'
+import { SLUG_IN_USE, validateSlugFormat, validateTitle } from '@/lib/validation/page'
+
+// The database unique index still guards against two saves at the same moment.
+export const validateSlug: TextFieldSingleValidation = async (value, { id, req }) => {
+  const format = validateSlugFormat(value)
+  if (format !== true) return format
+
+  const { totalDocs } = await req.payload.count({
+    collection: 'pages',
+    where: { slug: { equals: value }, ...(id ? { id: { not_equals: id } } : {}) },
+    req,
+  })
+  return totalDocs === 0 ? true : SLUG_IN_USE
+}
 
 export const Pages: CollectionConfig = {
   slug: 'pages',
@@ -17,11 +31,12 @@ export const Pages: CollectionConfig = {
     delete: isAuthenticated,
   },
   // Drafts give the publication state (_status) that later stories publish and unpublish.
+  // validate: Save Draft checks the title and slug too (spec R5).
   versions: {
-    drafts: true,
+    drafts: { validate: true },
   },
   fields: [
-    { name: 'title', type: 'text', required: true },
-    { name: 'slug', type: 'text', required: true, unique: true },
+    { name: 'title', type: 'text', required: true, validate: validateTitle },
+    { name: 'slug', type: 'text', required: true, unique: true, validate: validateSlug },
   ],
 }
