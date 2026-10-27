@@ -142,3 +142,5 @@ Known audit findings (`pnpm audit`), with no fix available from us:
 - `esbuild` older than 0.25 (moderate, dev server only). It comes from `drizzle-kit` inside `@payloadcms/db-postgres`. It affects local development tooling only.
 
 `dompurify` is overridden to `>=3.4.17` in `pnpm-workspace.yaml` to fix a critical advisory in the Payload admin code editor.
+
+`happy-dom` is overridden to `>=21.0.4` and `undici` 7.x to `^7.30.1` in `pnpm-workspace.yaml` to fix two high advisories. Both come from Payload and Vitest. Remove the overrides when Payload and Vitest ship the patched versions.

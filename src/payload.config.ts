@@ -5,6 +5,7 @@ import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
 import sharp from 'sharp'
 
+import { Pages } from './collections/Pages'
 import { Users } from './collections/Users'
 import { emailFor } from './lib/email'
 import { getEnv } from './lib/env'
@@ -20,7 +21,7 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Users],
+  collections: [Users, Pages],
   editor: lexicalEditor(),
   secret: env.PAYLOAD_SECRET,
   serverURL: env.SERVER_URL ?? '',
