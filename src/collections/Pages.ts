@@ -1,6 +1,7 @@
 import type { CollectionConfig, TextFieldSingleValidation } from 'payload'
 
 import { isAuthenticated } from '@/access/is-authenticated'
+import { revalidateAfterChange, revalidateAfterDelete } from '@/hooks/revalidate-page'
 import { SLUG_IN_USE, validateSlugFormat, validateTitle } from '@/lib/validation/page'
 
 // The database unique index still guards against two saves at the same moment.
@@ -32,6 +33,10 @@ export const Pages: CollectionConfig = {
     read: isAuthenticated,
     update: isAuthenticated,
     delete: isAuthenticated,
+  },
+  hooks: {
+    afterChange: [revalidateAfterChange],
+    afterDelete: [revalidateAfterDelete],
   },
   // Drafts give the publication state (_status) that later stories publish and unpublish.
   // validate: Save Draft checks the title and slug too (spec R5).
