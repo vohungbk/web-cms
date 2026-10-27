@@ -23,6 +23,9 @@ export const Pages: CollectionConfig = {
     defaultColumns: ['title', 'slug', '_status', 'updatedAt'],
     // Search box in the list searches the title only (CMS-F02 Q3).
     listSearchableFields: ['title'],
+    components: {
+      edit: { beforeDocumentControls: ['/components/CancelButton#CancelButton'] },
+    },
   },
   access: {
     create: isAuthenticated,
