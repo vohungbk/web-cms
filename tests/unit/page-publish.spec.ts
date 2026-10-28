@@ -45,12 +45,24 @@ describe('revalidate hooks (CMS-F02-S05-AC06)', () => {
     ])
   })
 
-  it('should refresh when a published page is unpublished', () => {
+  it('should refresh the page and the sitemap when a page is unpublished (CMS-F02-S06-AC04)', () => {
     revalidateAfterChange({
       doc: { slug: 'about', _status: 'draft' },
       previousDoc: { slug: 'about', _status: 'published' },
     } as Args)
-    expect(revalidatePath).toHaveBeenCalledWith('/about')
+    expect(revalidatePath.mock.calls).toEqual([['/about'], ['/sitemap.xml']])
+  })
+
+  it('should refresh the old slug when a page is renamed and unpublished (CMS-F02-S06-AC04)', () => {
+    revalidateAfterChange({
+      doc: { slug: 'new', _status: 'draft' },
+      previousDoc: { slug: 'old', _status: 'published' },
+    } as Args)
+    expect(revalidatePath.mock.calls.map(([path]) => path)).toEqual([
+      '/new',
+      '/old',
+      '/sitemap.xml',
+    ])
   })
 
   it('should not refresh when a page that was never published is saved as a draft', () => {
