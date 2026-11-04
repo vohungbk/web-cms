@@ -25,6 +25,10 @@ describe('pages collection (CMS-F02-S01)', () => {
     expect(Pages.versions).toMatchObject({ drafts: { validate: true } })
   })
 
+  it('should delete for good, with no trash or restore (CMS-F02-S07-AC05)', () => {
+    expect(Pages.trash).toBeFalsy()
+  })
+
   it('should search by title only (AC03)', () => {
     expect(Pages.admin?.listSearchableFields).toEqual(['title'])
   })
