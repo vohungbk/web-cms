@@ -17,6 +17,10 @@ export const validateSlug: TextFieldSingleValidation = async (value, { id, req }
   return totalDocs === 0 ? true : SLUG_IN_USE
 }
 
+// A page being edited is locked for other administrators until the editor is idle this long
+// (CMS-F02 E2). Payload shows the second administrator a read-only view and rejects their saves.
+export const PAGE_LOCK_SECONDS = 5 * 60
+
 export const Pages: CollectionConfig = {
   slug: 'pages',
   admin: {
@@ -34,6 +38,7 @@ export const Pages: CollectionConfig = {
     update: isAuthenticated,
     delete: isAuthenticated,
   },
+  lockDocuments: { duration: PAGE_LOCK_SECONDS },
   hooks: {
     afterChange: [revalidateAfterChange],
     afterDelete: [revalidateAfterDelete],

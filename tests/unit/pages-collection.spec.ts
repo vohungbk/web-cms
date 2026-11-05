@@ -2,7 +2,7 @@ import type { Access, CollectionConfig, Field } from 'payload'
 import { describe, expect, it } from 'vitest'
 
 import { isAuthenticated } from '@/access/is-authenticated'
-import { Pages } from '@/collections/Pages'
+import { PAGE_LOCK_SECONDS, Pages } from '@/collections/Pages'
 
 const OPERATIONS = ['create', 'read', 'update', 'delete'] as const
 
@@ -27,6 +27,11 @@ describe('pages collection (CMS-F02-S01)', () => {
 
   it('should delete for good, with no trash or restore (CMS-F02-S07-AC05)', () => {
     expect(Pages.trash).toBeFalsy()
+  })
+
+  it('should lock a page for 5 minutes while an administrator edits it (CMS-F02-S10-AC03)', () => {
+    expect(PAGE_LOCK_SECONDS).toBe(300)
+    expect(Pages.lockDocuments).toEqual({ duration: 300 })
   })
 
   it('should search by title only (AC03)', () => {
