@@ -16,5 +16,17 @@ export async function getSiteSettings() {
   return {
     siteName: settings.siteName || DEFAULT_SITE_NAME,
     logo: usable ? logo : null,
+    contactEmail: settings.contactEmail?.trim() || null,
+    contactPhone: settings.contactPhone?.trim() || null,
+    footerContent: hasText(settings.footerContent?.root) ? settings.footerContent : null,
   }
+}
+
+type LexicalNode = { type?: string; text?: string; children?: LexicalNode[] }
+
+// An empty editor still saves one blank paragraph, so "has content" means some text is in it.
+function hasText(node: LexicalNode | undefined): boolean {
+  if (!node) return false
+  if (node.type === 'text') return Boolean(node.text?.trim())
+  return Boolean(node.children?.some(hasText))
 }

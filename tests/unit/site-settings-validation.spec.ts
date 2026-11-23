@@ -1,9 +1,14 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  CONTACT_EMAIL_INVALID,
+  CONTACT_PHONE_INVALID,
+  CONTACT_PHONE_TOO_LONG,
   SITE_NAME_REQUIRED,
   SITE_NAME_TOO_LONG,
   TAGLINE_TOO_LONG,
+  validateContactEmail,
+  validateContactPhone,
   validateSiteName,
   validateTagline,
 } from '@/lib/validation/site-settings'
@@ -33,5 +38,53 @@ describe('tagline (CMS-F07-S02-AC05)', () => {
 
   it('should reject 121 characters', () => {
     expect(validateTagline('a'.repeat(121))).toBe(TAGLINE_TOO_LONG)
+  })
+})
+
+describe('contact email (CMS-F07-S03-AC02, AC05)', () => {
+  it.each(['user@example.com', 'first.last+tag@sub.example.co'])(
+    'should accept a valid email, got %j',
+    (value) => {
+      expect(validateContactEmail(value)).toBe(true)
+    },
+  )
+
+  it.each(['user@', '@example.com', 'a b@example.com', 'user', 'user@@example.com'])(
+    'should reject an invalid email, got %j',
+    (value) => {
+      expect(validateContactEmail(value)).toBe(CONTACT_EMAIL_INVALID)
+    },
+  )
+
+  it.each([undefined, null, '', '   '])('should be optional, got %j', (value) => {
+    expect(validateContactEmail(value)).toBe(true)
+  })
+})
+
+describe('contact phone (CMS-F07-S03-AC03, AC04, AC05)', () => {
+  it.each(['+84 (28) 1234-5678', '0123.456.789', '123'])(
+    'should accept digits, spaces, plus, hyphen, dot and round brackets, got %j',
+    (value) => {
+      expect(validateContactPhone(value)).toBe(true)
+    },
+  )
+
+  it('should accept 30 characters', () => {
+    expect(validateContactPhone('1'.repeat(30))).toBe(true)
+  })
+
+  it('should reject 31 characters', () => {
+    expect(validateContactPhone('1'.repeat(31))).toBe(CONTACT_PHONE_TOO_LONG)
+  })
+
+  it.each(['call me', '0123#45', '012*345', '012;345', '[012] 345', '012_345'])(
+    'should reject other characters, got %j',
+    (value) => {
+      expect(validateContactPhone(value)).toBe(CONTACT_PHONE_INVALID)
+    },
+  )
+
+  it.each([undefined, null, '', '   '])('should be optional, got %j', (value) => {
+    expect(validateContactPhone(value)).toBe(true)
   })
 })

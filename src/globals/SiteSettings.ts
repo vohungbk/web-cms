@@ -1,9 +1,15 @@
+import { LinkFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
 import type { GlobalConfig } from 'payload'
 
 import { isAuthenticated } from '@/access/is-authenticated'
 import { rejectWhenLockedByAnother } from '@/hooks/reject-locked-settings'
 import { revalidateAfterSettingsChange } from '@/hooks/revalidate-site-settings'
-import { validateSiteName, validateTagline } from '@/lib/validation/site-settings'
+import {
+  validateContactEmail,
+  validateContactPhone,
+  validateSiteName,
+  validateTagline,
+} from '@/lib/validation/site-settings'
 
 // Settings being edited are locked for other administrators until the editor is idle this long
 // (CMS-F07 E3). Payload shows the second administrator a read-only view and rejects their saves.
@@ -41,5 +47,26 @@ export const SiteSettings: GlobalConfig = {
     { name: 'tagline', type: 'text', label: 'Tagline', validate: validateTagline },
     // Picked from the Media library (CMS-F06). If the image is deleted, the link clears itself.
     { name: 'logo', type: 'upload', relationTo: 'media', label: 'Logo' },
+    // Optional (CMS-F07-S03). Payload runs `validate` in the admin form and again on the server.
+    {
+      name: 'contactEmail',
+      type: 'email',
+      label: 'Contact email',
+      validate: validateContactEmail,
+    },
+    { name: 'contactPhone', type: 'text', label: 'Contact phone', validate: validateContactPhone },
+    // Footer text and links (CMS-F07-S05). Links are custom URLs only, so the public footer never
+    // has to look up a document.
+    {
+      name: 'footerContent',
+      type: 'richText',
+      label: 'Footer content',
+      editor: lexicalEditor({
+        features: ({ defaultFeatures }) => [
+          ...defaultFeatures.filter((feature) => feature.key !== 'link'),
+          LinkFeature({ enabledCollections: [] }),
+        ],
+      }),
+    },
   ],
 }

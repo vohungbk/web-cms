@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { isAuthenticated } from '@/access/is-authenticated'
 import { revalidateAfterSettingsChange } from '@/hooks/revalidate-site-settings'
+import { validateContactEmail, validateContactPhone } from '@/lib/validation/site-settings'
 import { SETTINGS_LOCK_SECONDS, SiteSettings } from '@/globals/SiteSettings'
 
 const revalidatePath = vi.hoisted(() => vi.fn())
@@ -19,6 +20,15 @@ describe('site settings global (CMS-F07)', () => {
     expect(field('tagline')).not.toMatchObject({ required: true })
     expect(field('logo')).toMatchObject({ type: 'upload', relationTo: 'media' })
     expect(field('logo')).not.toMatchObject({ required: true })
+  })
+
+  it('should have optional Contact email, Contact phone and Footer content fields (S03-AC01, S05-AC01)', () => {
+    expect(field('contactEmail')).toMatchObject({ type: 'email', validate: validateContactEmail })
+    expect(field('contactPhone')).toMatchObject({ type: 'text', validate: validateContactPhone })
+    expect(field('footerContent')).toMatchObject({ type: 'richText' })
+    for (const name of ['contactEmail', 'contactPhone', 'footerContent']) {
+      expect(field(name)).not.toMatchObject({ required: true })
+    }
   })
 
   it('should allow only read and update, with no create or delete (spec 2.1)', () => {

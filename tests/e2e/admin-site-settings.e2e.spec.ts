@@ -24,7 +24,13 @@ let payload: Payload
 let admin: TestAdmin
 let other: TestAdmin
 // The settings are one record shared with real use: keep it and put it back afterwards.
-let saved: { siteName?: string | null; tagline?: string | null } = {}
+let saved: {
+  siteName?: string | null
+  tagline?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
+  footerContent?: object | null
+} = {}
 
 const toast = (page: Page, type: 'success' | 'error') =>
   page.locator(`[data-sonner-toast][data-type="${type}"]`).first()
@@ -104,8 +110,18 @@ test.afterEach(async () => {
 test.afterAll(async () => {
   await clearLocks()
   await payload.delete({ collection: 'media', where: { filename: { like: tag } } })
-  if (saved.siteName) await seed({ siteName: saved.siteName, tagline: saved.tagline ?? undefined })
-  else await removeRecord()
+  if (saved.siteName) {
+    await payload.updateGlobal({
+      slug: 'siteSettings',
+      data: {
+        siteName: saved.siteName,
+        tagline: saved.tagline ?? null,
+        contactEmail: saved.contactEmail ?? null,
+        contactPhone: saved.contactPhone ?? null,
+        footerContent: saved.footerContent as never,
+      },
+    })
+  } else await removeRecord()
   await Promise.all([admin?.remove(), other?.remove()])
 })
 
@@ -428,5 +444,236 @@ test.describe('CMS-F07-S10: concurrent save', () => {
 
     expect(response.ok()).toBe(true)
     expect((await stored()).siteName).toBe(`${tag} Changed`)
+  })
+})
+
+const EMAIL = '#field-contactEmail'
+const PHONE = '#field-contactPhone'
+const FOOTER = '[contenteditable="true"]'
+
+const textNode = (text: string) => ({
+  type: 'text',
+  text,
+  version: 1,
+  format: 0,
+  mode: 'normal',
+  style: '',
+  detail: 0,
+})
+const footerOf = (...children: object[]) => ({
+  root: {
+    type: 'root',
+    version: 1,
+    direction: 'ltr' as const,
+    format: '' as const,
+    indent: 0,
+    children: [
+      { type: 'paragraph', version: 1, direction: 'ltr', format: '', indent: 0, children },
+    ],
+  },
+})
+const linkNode = (url: string, label: string) => ({
+  type: 'link',
+  version: 3,
+  fields: { linkType: 'custom', url, newTab: false },
+  children: [textNode(label)],
+  direction: 'ltr',
+  format: '',
+  indent: 0,
+})
+const clearContact = () =>
+  payload.updateGlobal({
+    slug: 'siteSettings',
+    data: {
+      siteName: `${tag} Contact`,
+      contactEmail: null,
+      contactPhone: null,
+      footerContent: null,
+    },
+  })
+
+test.describe('CMS-F07-S03: edit contact details', () => {
+  test.beforeEach(async ({ page }) => {
+    await clearContact()
+    await signIn(page)
+    await page.goto(URL)
+  })
+
+  test('should show optional Contact email and Contact phone fields (S03-AC01)', async ({
+    page,
+  }) => {
+    await expect(page.locator(EMAIL)).toBeVisible()
+    await expect(page.locator(PHONE)).toBeVisible()
+    await expect(page.locator(EMAIL)).toHaveValue('')
+    await expect(page.locator(PHONE)).toHaveValue('')
+  })
+
+  test('should store a valid email and phone (S03-AC02, S03-AC04)', async ({ page }) => {
+    await page.locator(EMAIL).fill('user@example.com')
+    await page.locator(PHONE).fill('+84 (28) 1234-5678')
+
+    await page.getByRole('button', { name: SAVE }).click()
+
+    await expect(toast(page, 'success')).toBeVisible()
+    expect(await stored()).toMatchObject({
+      contactEmail: 'user@example.com',
+      contactPhone: '+84 (28) 1234-5678',
+    })
+  })
+
+  test('should show an error and save nothing when the email is invalid (S03-AC02)', async ({
+    page,
+  }) => {
+    await page.locator(EMAIL).fill('user@')
+
+    await page.getByRole('button', { name: SAVE }).click()
+
+    await expect(page.getByText('Enter a valid email.')).toBeVisible()
+    expect((await stored()).contactEmail ?? null).toBeNull()
+  })
+
+  test('should show an error when the phone has a character that is not allowed (S03-AC03)', async ({
+    page,
+  }) => {
+    await page.locator(PHONE).fill('call me #1')
+
+    await page.getByRole('button', { name: SAVE }).click()
+
+    await expect(
+      page.getByText('Phone can only have digits, spaces, plus, hyphen, dot and round brackets.'),
+    ).toBeVisible()
+    expect((await stored()).contactPhone ?? null).toBeNull()
+  })
+
+  test('should accept 30 characters and reject 31 for the phone (S03-AC04)', async ({ page }) => {
+    await page.locator(PHONE).fill('1'.repeat(31))
+    await page.getByRole('button', { name: SAVE }).click()
+
+    await expect(page.getByText('Phone can have at most 30 characters.')).toBeVisible()
+    expect((await stored()).contactPhone ?? null).toBeNull()
+
+    await page.locator(PHONE).fill('1'.repeat(30))
+    await page.getByRole('button', { name: SAVE }).click()
+
+    await expect(toast(page, 'success')).toBeVisible()
+    expect((await stored()).contactPhone).toBe('1'.repeat(30))
+  })
+
+  test('should save when both are empty (S03-AC05)', async ({ page }) => {
+    await page.locator('#field-siteName').fill(`${tag} Empty contact`)
+
+    await page.getByRole('button', { name: SAVE }).click()
+
+    await expect(toast(page, 'success')).toBeVisible()
+    expect((await stored()).contactEmail ?? null).toBeNull()
+  })
+
+  test('should reject an invalid email or phone sent straight to the server (S03-AC07)', async ({
+    playwright,
+    baseURL,
+  }) => {
+    const session = await sessionFor(playwright, baseURL, admin)
+
+    const badEmail = await session.post(API, {
+      data: { siteName: `${tag} A`, contactEmail: 'user@' },
+    })
+    const badPhone = await session.post(API, {
+      data: { siteName: `${tag} A`, contactPhone: 'abc' },
+    })
+    const longPhone = await session.post(API, {
+      data: { siteName: `${tag} A`, contactPhone: '1'.repeat(31) },
+    })
+    await session.dispose()
+
+    expect(badEmail.status()).toBe(400)
+    expect(badPhone.status()).toBe(400)
+    expect(longPhone.status()).toBe(400)
+    expect((await stored()).siteName).toBe(`${tag} Contact`)
+  })
+})
+
+test.describe('CMS-F07-S03 and S05: public footer', () => {
+  test.beforeEach(clearContact)
+
+  test('should hide the footer when contact details and footer content are empty (S03-AC06)', async ({
+    page,
+  }) => {
+    await page.goto('/')
+
+    await expect(page.getByRole('contentinfo')).toHaveCount(0)
+  })
+
+  test('should show only the contact details that are filled (S03-AC06)', async ({ page }) => {
+    await payload.updateGlobal({ slug: 'siteSettings', data: { contactEmail: 'hi@example.com' } })
+
+    await page.goto('/')
+
+    const footer = page.getByRole('contentinfo')
+    await expect(footer.getByRole('link', { name: 'hi@example.com' })).toHaveAttribute(
+      'href',
+      'mailto:hi@example.com',
+    )
+    await expect(footer.locator('a[href^="tel:"]')).toHaveCount(0)
+  })
+
+  test('should show the saved footer content on a public page (S05-AC03)', async ({ page }) => {
+    await payload.updateGlobal({
+      slug: 'siteSettings',
+      data: {
+        footerContent: footerOf(
+          textNode(`${tag} Open 9 to 5 `),
+          linkNode('https://example.com', 'Shop'),
+        ),
+      },
+    })
+
+    await page.goto('/')
+
+    const footer = page.getByRole('contentinfo')
+    await expect(footer).toContainText(`${tag} Open 9 to 5`)
+    await expect(footer.getByRole('link', { name: 'Shop' })).toHaveAttribute(
+      'href',
+      'https://example.com',
+    )
+  })
+
+  test('should show an unsafe footer link as plain text (S05-AC03)', async ({ page }) => {
+    await payload.updateGlobal({
+      slug: 'siteSettings',
+      data: { footerContent: footerOf(linkNode('javascript:alert(1)', `${tag} Click me`)) },
+    })
+
+    await page.goto('/')
+
+    const footer = page.getByRole('contentinfo')
+    await expect(footer).toContainText(`${tag} Click me`)
+    await expect(footer.getByRole('link')).toHaveCount(0)
+  })
+})
+
+test.describe('CMS-F07-S05: edit footer content', () => {
+  test.beforeEach(async ({ page }) => {
+    await clearContact()
+    await signIn(page)
+    await page.goto(URL)
+  })
+
+  test('should show a Footer content field with formatted text (S05-AC01)', async ({ page }) => {
+    await expect(page.getByText('Footer content', { exact: true })).toBeVisible()
+    await expect(page.locator(FOOTER).first()).toBeVisible()
+  })
+
+  test('should store the footer content and show it on the public site (S05-AC02, S05-AC03)', async ({
+    page,
+  }) => {
+    await page.locator(FOOTER).first().click()
+    await page.keyboard.type(`${tag} Footer text`)
+
+    await page.getByRole('button', { name: SAVE }).click()
+
+    await expect(toast(page, 'success')).toBeVisible()
+    expect(JSON.stringify((await stored()).footerContent)).toContain(`${tag} Footer text`)
+    await page.goto('/')
+    await expect(page.getByRole('contentinfo')).toContainText(`${tag} Footer text`)
   })
 })
