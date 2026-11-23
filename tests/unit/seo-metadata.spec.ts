@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { buildMetadata } from '@/lib/seo'
+import { buildMetadata, resolveCanonical } from '@/lib/seo'
 
 const getSiteSettings = vi.hoisted(() => vi.fn())
 vi.mock('@/lib/site-settings', () => ({ getSiteSettings }))
@@ -51,5 +51,48 @@ describe('metadata with Site Settings defaults (CMS-F07-S06-AC04, S08-AC04)', ()
     expect(metadata.title).toBe('Acme')
     expect(metadata.description).toBeUndefined()
     expect(metadata.openGraph).toMatchObject({ images: undefined })
+  })
+})
+
+describe('canonical URL (CMS-F08-S07-AC04)', () => {
+  it('should use the canonical URL of the page when it has one', async () => {
+    getSiteSettings.mockResolvedValue(base)
+
+    const metadata = await buildMetadata({ canonicalUrl: ' https://example.com/a ' })
+
+    expect(metadata.alternates).toEqual({ canonical: 'https://example.com/a' })
+  })
+
+  it('should send no canonical when the value is empty', async () => {
+    getSiteSettings.mockResolvedValue(base)
+
+    expect((await buildMetadata({ canonicalUrl: '  ' })).alternates).toBeUndefined()
+  })
+
+  it('should resolve to the own public URL when the page has none', () => {
+    expect(resolveCanonical('', 'about', 'https://cms.example.com')).toBe(
+      'https://cms.example.com/about',
+    )
+  })
+
+  it('should keep the canonical of the page over the own public URL', () => {
+    expect(resolveCanonical('https://other.com/x', 'about', 'https://cms.example.com')).toBe(
+      'https://other.com/x',
+    )
+  })
+
+  it('should resolve to nothing when the page has none and the site address is not set', () => {
+    expect(resolveCanonical(null, 'about', undefined)).toBeUndefined()
+  })
+})
+
+describe('page SEO values (CMS-F08-S04-AC05, S05-AC05)', () => {
+  it('should use the SEO title and description of the page', async () => {
+    getSiteSettings.mockResolvedValue({ ...base, defaultSeoTitle: 'Default' })
+
+    expect(await buildMetadata({ title: 'Our work', description: 'See it.' })).toMatchObject({
+      title: 'Our work',
+      description: 'See it.',
+    })
   })
 })
