@@ -21,7 +21,7 @@ import {
   validateServiceSummary,
   validateServiceTitle,
 } from '@/lib/validation/service'
-import { SLUG_INVALID } from '@/lib/validation/page'
+import { SLUG_INVALID, SLUG_REQUIRED } from '@/lib/validation/page'
 
 const OPERATIONS = ['create', 'read', 'update', 'delete'] as const
 
@@ -49,6 +49,11 @@ describe('services collection (CMS-F05-S01, S02)', () => {
     expect(field(Services, 'slug')).toMatchObject({ type: 'text', required: true, unique: true })
     expect(field(Services, 'summary')).toMatchObject({ type: 'textarea', required: true })
     expect(field(Services, 'description')).toMatchObject({ type: 'richText' })
+  })
+
+  it('should have an optional image field that points at Media (S06-AC01)', () => {
+    expect(field(Services, 'image')).toMatchObject({ type: 'upload', relationTo: 'media' })
+    expect(field(Services, 'image')).not.toHaveProperty('required', true)
   })
 
   it('should default the sort order to 0 and the featured flag to unchecked (Q3, F7)', () => {
@@ -92,6 +97,15 @@ describe('service validation (CMS-F05 V1 to V4)', () => {
   it('should return an error when the summary is missing (Q4)', () => {
     expect(validateServiceSummary('')).toBe(SERVICE_SUMMARY_REQUIRED)
     expect(validateServiceSummary(null)).toBe(SERVICE_SUMMARY_REQUIRED)
+  })
+
+  it('should return an error when the summary is spaces only (S03-AC04)', () => {
+    expect(validateServiceSummary('   ')).toBe(SERVICE_SUMMARY_REQUIRED)
+  })
+
+  it('should return the required message when the slug is empty (S03-AC02)', async () => {
+    expect(await validateServiceSlug('', { req: {} } as never)).toBe(SLUG_REQUIRED)
+    expect(await validateServiceSlug(undefined, { req: {} } as never)).toBe(SLUG_REQUIRED)
   })
 
   it('should accept a summary of exactly 300 characters and reject 301', () => {

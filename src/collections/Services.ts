@@ -75,6 +75,9 @@ export const Services: CollectionConfig = {
       admin: { description: 'Short description for lists. Up to 300 characters.' },
     },
     { name: 'description', type: 'richText' },
+    // CMS-F05-S06: optional, picked from the Media library. If the file is deleted, the link
+    // clears itself (database set null) and the service shows without an image (E5).
+    { name: 'image', type: 'upload', relationTo: 'media', label: 'Icon or image' },
     {
       name: 'sortOrder',
       type: 'number',
