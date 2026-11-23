@@ -1,5 +1,8 @@
 import Link from 'next/link'
 
+// Safety net. Saving Site Settings also refreshes this page at once (CMS-F07 R4).
+export const revalidate = 60
+
 export default function HomePage() {
   return (
     <main className="mx-auto flex min-h-screen max-w-site flex-col justify-center gap-4 px-4 tablet:px-6 desktop:px-8">

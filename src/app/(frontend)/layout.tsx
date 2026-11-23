@@ -4,13 +4,12 @@ import React from 'react'
 
 import { SiteFooter } from '@/components/SiteFooter'
 import { SiteHeader } from '@/components/SiteHeader'
+import { buildMetadata } from '@/lib/seo'
 
 import './globals.css'
 
-export const metadata: Metadata = {
-  title: 'Web CMS',
-  description: 'A reusable, CMS-powered business website.',
-}
+// Site-wide default title, description and social image come from Site Settings (CMS-F07-S08).
+export const generateMetadata = (): Promise<Metadata> => buildMetadata()
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

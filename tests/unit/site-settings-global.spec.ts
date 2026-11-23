@@ -3,7 +3,13 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { isAuthenticated } from '@/access/is-authenticated'
 import { revalidateAfterSettingsChange } from '@/hooks/revalidate-site-settings'
-import { validateContactEmail, validateContactPhone } from '@/lib/validation/site-settings'
+import {
+  validateContactEmail,
+  validateContactPhone,
+  validateDefaultSeoDescription,
+  validateDefaultSeoTitle,
+  validateSocialLinkUrl,
+} from '@/lib/validation/site-settings'
 import { SETTINGS_LOCK_SECONDS, SiteSettings } from '@/globals/SiteSettings'
 
 const revalidatePath = vi.hoisted(() => vi.fn())
@@ -27,6 +33,43 @@ describe('site settings global (CMS-F07)', () => {
     expect(field('contactPhone')).toMatchObject({ type: 'text', validate: validateContactPhone })
     expect(field('footerContent')).toMatchObject({ type: 'richText' })
     for (const name of ['contactEmail', 'contactPhone', 'footerContent']) {
+      expect(field(name)).not.toMatchObject({ required: true })
+    }
+  })
+
+  it('should have a Social links list with a platform and a URL per row (S04-AC01, AC05)', () => {
+    const links = field('socialLinks') as Field & { fields: Array<Field & { name: string }> }
+    const platform = links.fields.find((f) => f.name === 'platform') as Field & {
+      options: Array<{ value: string }>
+      required?: boolean
+    }
+    const url = links.fields.find((f) => f.name === 'url')
+
+    expect(links).toMatchObject({ type: 'array' })
+    expect(platform.options.map((o) => o.value)).toEqual([
+      'facebook',
+      'instagram',
+      'linkedin',
+      'x',
+      'youtube',
+      'github',
+      'other',
+    ])
+    expect(platform.required).toBe(true)
+    expect(url).toMatchObject({ type: 'text', required: true, validate: validateSocialLinkUrl })
+  })
+
+  it('should have optional Default social image, SEO title and SEO description fields (S06)', () => {
+    expect(field('defaultSocialImage')).toMatchObject({ type: 'upload', relationTo: 'media' })
+    expect(field('defaultSeoTitle')).toMatchObject({
+      type: 'text',
+      validate: validateDefaultSeoTitle,
+    })
+    expect(field('defaultSeoDescription')).toMatchObject({
+      type: 'textarea',
+      validate: validateDefaultSeoDescription,
+    })
+    for (const name of ['defaultSocialImage', 'defaultSeoTitle', 'defaultSeoDescription']) {
       expect(field(name)).not.toMatchObject({ required: true })
     }
   })

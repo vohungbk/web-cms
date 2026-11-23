@@ -1,5 +1,7 @@
 import { getPayload } from 'payload'
 
+import { isSafeUrl } from '@/lib/safe-link-converter'
+import type { Media } from '@/payload-types'
 import config from '@/payload.config'
 
 export const DEFAULT_SITE_NAME = 'Web CMS'
@@ -10,16 +12,29 @@ export const DEFAULT_SITE_NAME = 'Web CMS'
 export async function getSiteSettings() {
   const payload = await getPayload({ config })
   const settings = await payload.findGlobal({ slug: 'siteSettings', depth: 1 })
-  const logo = typeof settings.logo === 'object' ? settings.logo : null
-  const usable = Boolean(logo?.url && logo.width && logo.height)
+  const logo = usableMedia(settings.logo)
+  const defaultSocialImage = usableMedia(settings.defaultSocialImage)
 
   return {
     siteName: settings.siteName || DEFAULT_SITE_NAME,
-    logo: usable ? logo : null,
+    logo,
     contactEmail: settings.contactEmail?.trim() || null,
     contactPhone: settings.contactPhone?.trim() || null,
     footerContent: hasText(settings.footerContent?.root) ? settings.footerContent : null,
+    // A row without a platform or a safe URL is skipped, so the footer never shows a dead link.
+    socialLinks: (settings.socialLinks ?? []).flatMap(({ platform, url }) =>
+      platform && url && isSafeUrl(url) ? [{ platform, url: url.trim() }] : [],
+    ),
+    defaultSocialImage,
+    defaultSeoTitle: settings.defaultSeoTitle?.trim() || null,
+    defaultSeoDescription: settings.defaultSeoDescription?.trim() || null,
   }
+}
+
+// A file that is missing or has no size counts as no image (E1).
+function usableMedia(media: number | Media | null | undefined) {
+  if (typeof media !== 'object' || !media) return null
+  return media.url && media.width && media.height ? media : null
 }
 
 type LexicalNode = { type?: string; text?: string; children?: LexicalNode[] }

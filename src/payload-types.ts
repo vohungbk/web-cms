@@ -404,6 +404,16 @@ export interface SiteSetting {
     };
     [k: string]: unknown;
   } | null;
+  socialLinks?:
+    | {
+        platform: 'facebook' | 'instagram' | 'linkedin' | 'x' | 'youtube' | 'github' | 'other';
+        url: string;
+        id?: string | null;
+      }[]
+    | null;
+  defaultSocialImage?: (number | null) | Media;
+  defaultSeoTitle?: string | null;
+  defaultSeoDescription?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -418,6 +428,16 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   contactEmail?: T;
   contactPhone?: T;
   footerContent?: T;
+  socialLinks?:
+    | T
+    | {
+        platform?: T;
+        url?: T;
+        id?: T;
+      };
+  defaultSocialImage?: T;
+  defaultSeoTitle?: T;
+  defaultSeoDescription?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
