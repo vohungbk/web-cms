@@ -2,6 +2,7 @@ import type { CollectionConfig, TextFieldSingleValidation } from 'payload'
 
 import { isAuthenticated } from '@/access/is-authenticated'
 import { revalidateAfterChange, revalidateAfterDelete } from '@/hooks/revalidate-page'
+import { normalizeSlug } from '@/lib/slug'
 import { SLUG_IN_USE, validateSlugFormat, validateTitle } from '@/lib/validation/page'
 
 // The database unique index still guards against two saves at the same moment.
@@ -50,7 +51,18 @@ export const Pages: CollectionConfig = {
   },
   fields: [
     { name: 'title', type: 'text', required: true, validate: validateTitle },
-    { name: 'slug', type: 'text', required: true, unique: true, validate: validateSlug },
+    {
+      name: 'slug',
+      type: 'text',
+      required: true,
+      unique: true,
+      validate: validateSlug,
+      // Same conversion as the editor, so saves through the API follow the rule too.
+      hooks: {
+        beforeValidate: [({ value }) => (typeof value === 'string' ? normalizeSlug(value) : value)],
+      },
+      admin: { components: { Field: '/components/SlugField#SlugField' } },
+    },
     // CMS-F06-S08: the first content field that takes media. Payload's picker lists the library
     // and lets the administrator upload in place (S09). Optional, and not shown on the public page.
     { name: 'featuredImage', type: 'upload', relationTo: 'media', label: 'Featured image' },

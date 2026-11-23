@@ -7,6 +7,9 @@ export const TITLE_REQUIRED = 'Title is required.'
 export const SLUG_REQUIRED = 'Slug is required.'
 export const SLUG_INVALID =
   'Slug can only have lowercase letters, numbers and single hyphens, for example my-page.'
+export const SLUG_RESERVED = 'This slug is reserved by the site. Choose another one.'
+export const SLUG_CHANGE_WARNING =
+  'Changing the slug changes the page URL. The old URL will show a not-found page.'
 export const SLUG_IN_USE = 'This slug is already used by another page.'
 
 const titleSchema = z.string(TITLE_REQUIRED).trim().min(1, TITLE_REQUIRED)
@@ -17,8 +20,25 @@ const slugSchema = z
   .min(1, SLUG_REQUIRED)
   .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, SLUG_INVALID)
 
+// Paths the site itself uses (CMS-F08 E3).
+export const RESERVED_SLUGS = [
+  'admin',
+  'api',
+  'blog',
+  'services',
+  'contact',
+  'sitemap.xml',
+  'robots.txt',
+] as const
+
 /** Returns true when the title is valid, otherwise the message to show. */
 export const validateTitle = (value: unknown) => check(titleSchema, value)
 
-/** Format check only. Uniqueness needs the database and lives in the collection. */
-export const validateSlugFormat = (value: unknown) => check(slugSchema, value)
+/** Format and reserved-word check. Uniqueness needs the database and lives in the collection. */
+export const validateSlugFormat = (value: unknown) => {
+  // Checked first, so sitemap.xml gets the reserved message and not the format one.
+  if (typeof value === 'string' && (RESERVED_SLUGS as readonly string[]).includes(value)) {
+    return SLUG_RESERVED
+  }
+  return check(slugSchema, value)
+}

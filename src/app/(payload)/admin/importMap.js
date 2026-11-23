@@ -1,3 +1,4 @@
+import { SlugField as SlugField_8bc9de42890840381f8db47e9746a646 } from '../../../components/SlugField'
 import { CancelButton as CancelButton_13e825ebc1ea6405d39805c8f4d9fd82 } from '../../../components/CancelButton'
 import { MediaSaveRedirect as MediaSaveRedirect_20bf135cb3337f08b8c9955c86a0f913 } from '../../../components/MediaSaveRedirect'
 import { MediaUpload as MediaUpload_8a0118137468f878fda1716b6811eefa } from '../../../components/MediaUpload'
@@ -30,6 +31,7 @@ import { VercelBlobClientUploadHandler as VercelBlobClientUploadHandler_16c82c5e
 
 /** @type import('payload').ImportMap */
 export const importMap = {
+  "/components/SlugField#SlugField": SlugField_8bc9de42890840381f8db47e9746a646,
   "/components/CancelButton#CancelButton": CancelButton_13e825ebc1ea6405d39805c8f4d9fd82,
   "/components/MediaSaveRedirect#MediaSaveRedirect": MediaSaveRedirect_20bf135cb3337f08b8c9955c86a0f913,
   "/components/MediaUpload#MediaUpload": MediaUpload_8a0118137468f878fda1716b6811eefa,
