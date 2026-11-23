@@ -67,6 +67,17 @@ describe('pages SEO fields (CMS-F08-S04, S05, S07)', () => {
     }
   })
 
+  it('should take an optional SEO image from the media library (CMS-F08-S06-AC01)', () => {
+    expect(inner('image')).toMatchObject({ type: 'upload', relationTo: 'media' })
+    expect(inner('image')).not.toMatchObject({ required: true })
+  })
+
+  it('should tell the administrator that empty fields use the Site Settings defaults (S10-AC01)', () => {
+    expect((seo as unknown as { admin: { description: string } }).admin.description).toMatch(
+      /Site Settings/,
+    )
+  })
+
   it('should validate each field with the shared rules so the browser and the server agree', () => {
     expect(inner('title')).toMatchObject({ validate: validateSeoTitle })
     expect(inner('description')).toMatchObject({ validate: validateSeoDescription })
