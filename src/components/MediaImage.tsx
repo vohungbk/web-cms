@@ -1,0 +1,36 @@
+import Image from 'next/image'
+
+import type { Media } from '@/payload-types'
+
+// Public output of a media item (CMS-F06-S05 AC03, S11). next/image serves resized copies through
+// /_next/image, so the original file is never sent to visitors (R10). `sizes` lets the browser pick
+// the smallest copy that fits the layout.
+export function MediaImage({
+  media,
+  sizes = '(min-width: 1024px) 768px, 100vw',
+}: {
+  media: Pick<Media, 'url' | 'alt' | 'caption' | 'width' | 'height'>
+  sizes?: string
+}) {
+  if (!media.url || !media.width || !media.height) return null
+
+  const image = (
+    <Image
+      src={media.url}
+      alt={media.alt}
+      width={media.width}
+      height={media.height}
+      sizes={sizes}
+      className="h-auto w-full"
+    />
+  )
+
+  if (!media.caption) return image
+
+  return (
+    <figure>
+      {image}
+      <figcaption className="mt-2 text-base text-text-900">{media.caption}</figcaption>
+    </figure>
+  )
+}

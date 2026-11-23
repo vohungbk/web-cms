@@ -5,10 +5,11 @@ import { denyAll } from '@/access/deny-all'
 import { isAuthenticated } from '@/access/is-authenticated'
 import { rejectDisallowedFileType } from '@/hooks/reject-disallowed-file-type'
 import { rejectOversizedFile } from '@/hooks/reject-oversized-file'
+import { validateAltText } from '@/lib/validation/media-alt-text'
 import { ALLOWED_IMAGE_TYPES } from '@/lib/validation/media-file-type'
 
-// Browse (S01), upload (S02), file type check (S03) and file size check (S04). Update and delete stay closed until
-// the edit and delete stories (S05, S07) add their rules.
+// Browse (S01), upload (S02), file type check (S03), file size check (S04) and alt text and
+// caption (S05). Delete stays closed until the delete story (S07) adds its rules.
 export const Media: CollectionConfig = {
   slug: 'media',
   admin: {
@@ -22,7 +23,7 @@ export const Media: CollectionConfig = {
   access: {
     create: isAuthenticated,
     read: isAuthenticated,
-    update: denyAll,
+    update: isAuthenticated,
     delete: denyAll,
   },
   upload: {
@@ -37,5 +38,9 @@ export const Media: CollectionConfig = {
     // S04 and S03: reject an oversized, disallowed or disguised file before anything is stored.
     beforeOperation: [rejectOversizedFile, rejectDisallowedFileType],
   },
-  fields: [],
+  fields: [
+    // S05: alt text is required (Q2); the same rule runs in the form and on the server.
+    { name: 'alt', type: 'text', label: 'Alt text', required: true, validate: validateAltText },
+    { name: 'caption', type: 'text', label: 'Caption' },
+  ],
 }
