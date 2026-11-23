@@ -2,10 +2,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const { revalidatePath } = vi.hoisted(() => ({ revalidatePath: vi.fn() }))
 const { findPublishedPages } = vi.hoisted(() => ({ findPublishedPages: vi.fn() }))
+const { findPublishedPosts } = vi.hoisted(() => ({ findPublishedPosts: vi.fn() }))
 const { getEnv } = vi.hoisted(() => ({ getEnv: vi.fn() }))
 
 vi.mock('next/cache', () => ({ revalidatePath }))
 vi.mock('@/lib/published-pages', () => ({ findPublishedPages }))
+vi.mock('@/lib/published-posts', () => ({ findPublishedPosts }))
 vi.mock('@/lib/env', () => ({ getEnv }))
 
 import sitemap from '@/app/sitemap'
@@ -21,6 +23,7 @@ type Args = Parameters<typeof revalidateAfterChange>[0]
 beforeEach(() => {
   revalidatePath.mockReset()
   findPublishedPages.mockReset()
+  findPublishedPosts.mockReset().mockResolvedValue([])
   getEnv.mockReset()
 })
 
