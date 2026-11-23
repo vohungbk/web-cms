@@ -39,3 +39,6 @@ pnpm-debug.log*
 
 # Claude Code local files
 .claude/settings.local.json
+
+# Local uploads (Media collection)
+/media
