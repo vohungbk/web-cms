@@ -3,11 +3,12 @@
 import { toast, Upload, useConfig, useDocumentInfo } from '@payloadcms/ui'
 import type { ChangeEvent, DragEvent } from 'react'
 
+import { FILE_TOO_LARGE, isWithinSizeLimit } from '@/lib/validation/media-file-size'
 import { FILE_TYPE_NOT_ALLOWED, isAllowedMimeType } from '@/lib/validation/media-file-type'
 
 // Payload's own field only filters the file picker. A file chosen with "All files" or dropped on
-// the page still goes into the form. This wrapper stops a disallowed file at once and shows the
-// message (CMS-F06-S03 AC05). The server checks the content again, so this is for speed only.
+// the page still goes into the form. This wrapper stops a disallowed or oversized file at once and
+// shows the message (CMS-F06-S03 AC05, S04 AC03). The server checks again, so this is for speed only.
 export function MediaUpload() {
   const { getEntityConfig } = useConfig()
   const { collectionSlug, initialState } = useDocumentInfo()
@@ -16,9 +17,16 @@ export function MediaUpload() {
   if (!collectionSlug || !uploadConfig) return null
 
   const reject = (file: File | undefined) => {
-    if (!file || isAllowedMimeType(file.type)) return false
-    toast.error(FILE_TYPE_NOT_ALLOWED)
-    return true
+    if (!file) return false
+    if (!isWithinSizeLimit(file.size)) {
+      toast.error(FILE_TOO_LARGE)
+      return true
+    }
+    if (!isAllowedMimeType(file.type)) {
+      toast.error(FILE_TYPE_NOT_ALLOWED)
+      return true
+    }
+    return false
   }
 
   const onChangeCapture = (event: ChangeEvent<HTMLElement>) => {
