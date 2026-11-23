@@ -1,0 +1,101 @@
+import type { CollectionConfig, TextFieldSingleValidation } from 'payload'
+
+import { isAuthenticated } from '@/access/is-authenticated'
+import { normalizeSlug } from '@/lib/slug'
+import { validateSlugPattern, validateTitle } from '@/lib/validation/page'
+import {
+  POST_EXCERPT_MAX,
+  POST_SLUG_IN_USE,
+  validatePostAuthor,
+  validatePostContent,
+  validatePostExcerpt,
+} from '@/lib/validation/post'
+
+// The database unique index still guards against two saves at the same moment.
+// Reserved words and the final slug rules belong to CMS-F04-S03.
+export const validatePostSlug: TextFieldSingleValidation = async (value, { id, req }) => {
+  const format = validateSlugPattern(value)
+  if (format !== true) return format
+
+  const { totalDocs } = await req.payload.count({
+    collection: 'posts',
+    where: { slug: { equals: value }, ...(id ? { id: { not_equals: id } } : {}) },
+    req,
+  })
+  return totalDocs === 0 ? true : POST_SLUG_IN_USE
+}
+
+// A post being edited is locked for other administrators until the editor is idle this long
+// (CMS-F04 E4). Payload shows the second administrator a read-only view and rejects their saves.
+export const POST_LOCK_SECONDS = 5 * 60
+
+// CMS-F04: list (S01), create draft (S02), image and author (S05), edit (S07), delete (S10),
+// write access (S11), concurrent edits (S12) and screen states (S13, provided by Payload).
+// Only signed-in administrators read or write (R10). Delete is permanent, with no trash (Q2).
+export const Posts: CollectionConfig = {
+  slug: 'posts',
+  labels: { singular: 'Post', plural: 'Posts' },
+  admin: {
+    useAsTitle: 'title',
+    defaultColumns: ['title', 'slug', '_status', 'publishedAt'],
+    // Search box in the list searches the title only (Q3).
+    listSearchableFields: ['title'],
+    components: {
+      edit: { beforeDocumentControls: ['/components/CancelButton#CancelButton'] },
+    },
+  },
+  access: {
+    create: isAuthenticated,
+    read: isAuthenticated,
+    update: isAuthenticated,
+    delete: isAuthenticated,
+  },
+  lockDocuments: { duration: POST_LOCK_SECONDS },
+  // Drafts give the publication state (_status) that the list filters on.
+  versions: {
+    drafts: { validate: true },
+  },
+  fields: [
+    { name: 'title', type: 'text', required: true, validate: validateTitle },
+    {
+      name: 'slug',
+      type: 'text',
+      required: true,
+      unique: true,
+      validate: validatePostSlug,
+      // Same conversion as the editor, so saves through the API follow the rule too.
+      hooks: {
+        beforeValidate: [({ value }) => (typeof value === 'string' ? normalizeSlug(value) : value)],
+      },
+      admin: { components: { Field: '/components/SlugField#SlugField' } },
+    },
+    {
+      name: 'excerpt',
+      type: 'textarea',
+      required: true,
+      validate: validatePostExcerpt,
+      admin: { description: `Short summary. Up to ${POST_EXCERPT_MAX} characters.` },
+    },
+    // Required only when the post is published (V4); a draft may be empty.
+    {
+      name: 'content',
+      type: 'richText',
+      validate: (value, { data }) =>
+        validatePostContent(value, (data as { _status?: string })?._status),
+    },
+    // CMS-F04-S05: optional, picked from the Media library. If the file is deleted, the link
+    // clears itself (database set null) and the post shows without an image (E2).
+    {
+      name: 'featuredImage',
+      type: 'upload',
+      relationTo: 'media',
+      label: 'Featured image',
+      admin: {
+        description: 'Optional. If the image is deleted from Media, this field is cleared.',
+      },
+    },
+    { name: 'author', type: 'text', validate: validatePostAuthor },
+    // Shown in the list and used for sorting. Setting it on first publish belongs to the publish story.
+    { name: 'publishedAt', type: 'date', label: 'Published date' },
+  ],
+}
