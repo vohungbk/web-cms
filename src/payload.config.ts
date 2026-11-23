@@ -5,6 +5,7 @@ import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
 import sharp from 'sharp'
 
+import { Media } from './collections/Media'
 import { Pages } from './collections/Pages'
 import { Users } from './collections/Users'
 import { emailFor } from './lib/email'
@@ -21,7 +22,7 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Users, Pages],
+  collections: [Users, Pages, Media],
   editor: lexicalEditor(),
   secret: env.PAYLOAD_SECRET,
   serverURL: env.SERVER_URL ?? '',
