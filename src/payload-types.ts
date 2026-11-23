@@ -158,6 +158,11 @@ export interface Page {
   title: string;
   slug: string;
   featuredImage?: (number | null) | Media;
+  seo?: {
+    title?: string | null;
+    description?: string | null;
+    canonicalUrl?: string | null;
+  };
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -301,6 +306,13 @@ export interface PagesSelect<T extends boolean = true> {
   title?: T;
   slug?: T;
   featuredImage?: T;
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        canonicalUrl?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   _status?: T;

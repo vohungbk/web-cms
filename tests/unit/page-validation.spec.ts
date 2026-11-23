@@ -2,12 +2,18 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { Pages, validateSlug } from '@/collections/Pages'
 import {
+  CANONICAL_URL_INVALID,
+  PAGE_SEO_DESCRIPTION_TOO_LONG,
+  PAGE_SEO_TITLE_TOO_LONG,
   SLUG_INVALID,
   SLUG_IN_USE,
   SLUG_REQUIRED,
   SLUG_RESERVED,
   RESERVED_SLUGS,
   TITLE_REQUIRED,
+  validateCanonicalUrl,
+  validateSeoDescription,
+  validateSeoTitle,
   validateSlugFormat,
   validateTitle,
 } from '@/lib/validation/page'
@@ -111,4 +117,64 @@ describe('slug field hook (CMS-F08-S01-AC02, AC06)', () => {
   it('should leave a missing slug alone so the required check reports it', () => {
     expect(run(undefined)).toBeUndefined()
   })
+})
+
+describe('validateSeoTitle (CMS-F08-S04-AC01 to AC05)', () => {
+  it.each([undefined, null, '', '   '])('should accept the empty value %j', (value) => {
+    expect(validateSeoTitle(value)).toBe(true)
+  })
+
+  it('should accept a title of exactly 60 characters', () => {
+    expect(validateSeoTitle('a'.repeat(60))).toBe(true)
+  })
+
+  it('should return the too long message for 61 characters', () => {
+    expect(validateSeoTitle('a'.repeat(61))).toBe(PAGE_SEO_TITLE_TOO_LONG)
+  })
+
+  it('should return the too long message for a very long title', () => {
+    expect(validateSeoTitle('a'.repeat(5000))).toBe(PAGE_SEO_TITLE_TOO_LONG)
+  })
+
+  it('should not count the spaces around the title', () => {
+    expect(validateSeoTitle(` ${'a'.repeat(60)} `)).toBe(true)
+  })
+})
+
+describe('validateSeoDescription (CMS-F08-S05-AC01 to AC05)', () => {
+  it.each([undefined, null, '', '   '])('should accept the empty value %j', (value) => {
+    expect(validateSeoDescription(value)).toBe(true)
+  })
+
+  it('should accept a description of exactly 160 characters', () => {
+    expect(validateSeoDescription('a'.repeat(160))).toBe(true)
+  })
+
+  it('should return the too long message for 161 characters', () => {
+    expect(validateSeoDescription('a'.repeat(161))).toBe(PAGE_SEO_DESCRIPTION_TOO_LONG)
+  })
+
+  it('should return the too long message for a very long description', () => {
+    expect(validateSeoDescription('a'.repeat(5000))).toBe(PAGE_SEO_DESCRIPTION_TOO_LONG)
+  })
+})
+
+describe('validateCanonicalUrl (CMS-F08-S07-AC01 to AC03, AC05)', () => {
+  it.each([undefined, null, '', '   '])('should accept the empty value %j', (value) => {
+    expect(validateCanonicalUrl(value)).toBe(true)
+  })
+
+  it.each(['https://example.com/about', 'http://example.com', ' https://example.com/a?b=1#c '])(
+    'should accept the absolute URL %j',
+    (url) => {
+      expect(validateCanonicalUrl(url)).toBe(true)
+    },
+  )
+
+  it.each(['example.com', '/about', 'not a url', 'javascript:alert(1)', 'ftp://example.com'])(
+    'should return the invalid message for %j',
+    (url) => {
+      expect(validateCanonicalUrl(url)).toBe(CANONICAL_URL_INVALID)
+    },
+  )
 })

@@ -3,6 +3,11 @@ import { describe, expect, it } from 'vitest'
 
 import { isAuthenticated } from '@/access/is-authenticated'
 import { PAGE_LOCK_SECONDS, Pages } from '@/collections/Pages'
+import {
+  validateCanonicalUrl,
+  validateSeoDescription,
+  validateSeoTitle,
+} from '@/lib/validation/page'
 
 const OPERATIONS = ['create', 'read', 'update', 'delete'] as const
 
@@ -46,6 +51,26 @@ describe('pages collection (CMS-F02-S01)', () => {
   it('should take an optional image from the media library (CMS-F06-S08-AC01)', () => {
     expect(field(Pages, 'featuredImage')).toMatchObject({ type: 'upload', relationTo: 'media' })
     expect(field(Pages, 'featuredImage')).not.toMatchObject({ required: true })
+  })
+})
+
+describe('pages SEO fields (CMS-F08-S04, S05, S07)', () => {
+  const seo = field(Pages, 'seo') as unknown as { type: string; fields: Field[] }
+  const inner = (name: string) =>
+    seo.fields.find((f): f is Field & { name: string } => 'name' in f && f.name === name)
+
+  it('should group the title, description and canonical URL as optional fields', () => {
+    expect(seo.type).toBe('group')
+    for (const name of ['title', 'description', 'canonicalUrl']) {
+      expect(inner(name)).toBeDefined()
+      expect(inner(name)).not.toMatchObject({ required: true })
+    }
+  })
+
+  it('should validate each field with the shared rules so the browser and the server agree', () => {
+    expect(inner('title')).toMatchObject({ validate: validateSeoTitle })
+    expect(inner('description')).toMatchObject({ validate: validateSeoDescription })
+    expect(inner('canonicalUrl')).toMatchObject({ validate: validateCanonicalUrl })
   })
 })
 
