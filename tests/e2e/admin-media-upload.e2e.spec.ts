@@ -50,6 +50,8 @@ async function signIn(page: Page) {
 // Picks a file on the create form and presses Save.
 async function chooseAndSave(page: Page, name: string, mimeType = 'image/png', buffer = PNG) {
   await page.locator('input[type="file"]').setInputFiles({ name, mimeType, buffer })
+  // Alt text is required since CMS-F06-S05.
+  await page.getByLabel('Alt text').fill('Test image')
   await page.getByRole('button', { name: 'Save', exact: true }).click()
 }
 
@@ -112,7 +114,7 @@ test.describe('signed-in administrator', () => {
 
       const doc = await payload.create({
         collection: 'media',
-        data: {},
+        data: { alt: 'Test image' },
         file: { data: PNG, mimetype: 'image/png', name, size: PNG.length },
       })
 

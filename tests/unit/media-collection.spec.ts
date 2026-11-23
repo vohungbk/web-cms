@@ -40,11 +40,8 @@ describe('media collection (CMS-F06-S01)', () => {
     expect(types).not.toContain('image/svg+xml')
   })
 
-  it.each(['update', 'delete'] as const)(
-    'should deny %s for everyone until its story opens it',
-    (operation) => {
-      expect(check(Media.access![operation]!, admin)).toBe(false)
-      expect(check(Media.access![operation]!, null)).toBe(false)
-    },
-  )
+  it('should deny delete for everyone until its story opens it', () => {
+    expect(check(Media.access!.delete!, admin)).toBe(false)
+    expect(check(Media.access!.delete!, null)).toBe(false)
+  })
 })

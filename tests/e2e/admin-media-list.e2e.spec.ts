@@ -22,7 +22,7 @@ async function createMedia(name: string) {
   // Create is closed for requests; the Local API bypasses access, which is how tests seed data.
   await payload.create({
     collection: 'media',
-    data: {},
+    data: { alt: 'Test image' },
     file: { data: PNG, mimetype: 'image/png', name, size: PNG.length },
   })
 }
