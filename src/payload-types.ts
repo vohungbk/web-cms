@@ -162,6 +162,50 @@ export interface Page {
   title: string;
   slug: string;
   featuredImage?: (number | null) | Media;
+  layout?:
+    | (
+        | {
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'hero';
+          }
+        | {
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'richText';
+          }
+        | {
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'imageWithText';
+          }
+        | {
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'servicesList';
+          }
+        | {
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'featuredPosts';
+          }
+        | {
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'cta';
+          }
+        | {
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'testimonials';
+          }
+        | {
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'contactDetails';
+          }
+      )[]
+    | null;
   /**
    * Leave a field empty to use the defaults from Site Settings.
    */
@@ -395,6 +439,58 @@ export interface PagesSelect<T extends boolean = true> {
   title?: T;
   slug?: T;
   featuredImage?: T;
+  layout?:
+    | T
+    | {
+        hero?:
+          | T
+          | {
+              id?: T;
+              blockName?: T;
+            };
+        richText?:
+          | T
+          | {
+              id?: T;
+              blockName?: T;
+            };
+        imageWithText?:
+          | T
+          | {
+              id?: T;
+              blockName?: T;
+            };
+        servicesList?:
+          | T
+          | {
+              id?: T;
+              blockName?: T;
+            };
+        featuredPosts?:
+          | T
+          | {
+              id?: T;
+              blockName?: T;
+            };
+        cta?:
+          | T
+          | {
+              id?: T;
+              blockName?: T;
+            };
+        testimonials?:
+          | T
+          | {
+              id?: T;
+              blockName?: T;
+            };
+        contactDetails?:
+          | T
+          | {
+              id?: T;
+              blockName?: T;
+            };
+      };
   seo?:
     | T
     | {

@@ -26,7 +26,7 @@ export async function findPublishedPage(slug: string) {
     // depth 1 loads the file of the SEO image.
     depth: 1,
     limit: 1,
-    select: { title: true, seo: true },
+    select: { title: true, seo: true, layout: true },
     where: { ...PUBLISHED, slug: { equals: slug } },
   })
   return docs[0]
