@@ -387,6 +387,23 @@ export interface SiteSetting {
   siteName: string;
   tagline?: string | null;
   logo?: (number | null) | Media;
+  contactEmail?: string | null;
+  contactPhone?: string | null;
+  footerContent?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -398,6 +415,9 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   siteName?: T;
   tagline?: T;
   logo?: T;
+  contactEmail?: T;
+  contactPhone?: T;
+  footerContent?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
