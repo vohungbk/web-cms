@@ -73,14 +73,6 @@ Stop after the plan. Ask: "Approve this plan?"
 
 ## Phase 4: Implement (only after the user types approve)
 
-1. Move the board to `In progress`:
-
-   ```bash
-   .claude/skills/implement-story/scripts/set-board-status.sh <n> "In progress"
-   ```
-
-   If the script fails (account, scope, issue not on the board), report it and continue. Do not work around it by switching accounts.
-
 2. Work task by task, following the approved plan. If the plan must change, stop and ask.
 3. Write tests. Test names are meaningful, for example `should return error when email is invalid`.
    - Vitest for logic and components, Playwright for user flows. Use `write-tests-from-scenarios` to turn the ticket's scenarios into tests.
@@ -127,6 +119,4 @@ Stop after the plan. Ask: "Approve this plan?"
 
 ## Output
 
-- Report each AC with a status: Pass / Fail / Block / Not run, and the evidence.
 - List which checks from Phase 4 step 6 ran and their exit codes. Say plainly what failed or was skipped.
-- End with the dev server URLs and what to check.
