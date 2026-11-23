@@ -51,5 +51,8 @@ export const Pages: CollectionConfig = {
   fields: [
     { name: 'title', type: 'text', required: true, validate: validateTitle },
     { name: 'slug', type: 'text', required: true, unique: true, validate: validateSlug },
+    // CMS-F06-S08: the first content field that takes media. Payload's picker lists the library
+    // and lets the administrator upload in place (S09). Optional, and not shown on the public page.
+    { name: 'featuredImage', type: 'upload', relationTo: 'media', label: 'Featured image' },
   ],
 }

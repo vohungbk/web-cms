@@ -153,6 +153,7 @@ export interface Page {
   id: number;
   title: string;
   slug: string;
+  featuredImage?: (number | null) | Media;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -295,6 +296,7 @@ export interface UsersSelect<T extends boolean = true> {
 export interface PagesSelect<T extends boolean = true> {
   title?: T;
   slug?: T;
+  featuredImage?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
