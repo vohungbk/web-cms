@@ -93,7 +93,7 @@ Stop after the plan. Ask: "Approve this plan?"
    - Business logic stays out of React components. Server Components by default.
    - Use design tokens from `globals.css`, not raw hex values.
    - Do not add dependencies the plan did not list. When one is approved, install it with `pnpm add <pkg>@latest`. If it is not compatible, use the newest version that works and record it for the pull request table.
-5. Run `/simplify` and apply the fixes.
+5. Run `/simplify` and apply the fixes. Run only 2 review agents: **Reuse** and **Simplification**. Do not run the Efficiency and Altitude agents. If the code is already shared or minimal, say so and move on.
 6. Verify at the end, after step 5, because it changes the code. Follow `.claude/rules/definition-of-done.md` and show the exit codes. A check that fails is covered by the failure limit above:
    - Check `.env` exists with `test -f .env`. Never read it. If it is missing, ask the user to run `cp .env.example .env` and fill it in.
    - `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm build`.
