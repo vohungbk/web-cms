@@ -8,6 +8,7 @@ import * as migration_20261123_092935_contact_and_footer from './20261123_092935
 import * as migration_20261123_094052_social_links_and_default_seo from './20261123_094052_social_links_and_default_seo';
 import * as migration_20261123_130600_seo_title_description_canonical from './20261123_130600_seo_title_description_canonical';
 import * as migration_20261123_131542_seo_image from './20261123_131542_seo_image';
+import * as migration_20261123_134615_services from './20261123_134615_services';
 
 export const migrations = [
   {
@@ -58,6 +59,11 @@ export const migrations = [
   {
     up: migration_20261123_131542_seo_image.up,
     down: migration_20261123_131542_seo_image.down,
-    name: '20261123_131542_seo_image'
+    name: '20261123_131542_seo_image',
+  },
+  {
+    up: migration_20261123_134615_services.up,
+    down: migration_20261123_134615_services.down,
+    name: '20261123_134615_services'
   },
 ];
