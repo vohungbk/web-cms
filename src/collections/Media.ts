@@ -4,8 +4,8 @@ import type { CollectionConfig } from 'payload'
 import { denyAll } from '@/access/deny-all'
 import { isAuthenticated } from '@/access/is-authenticated'
 
-// Browse only (CMS-F06-S01). Create, update and delete stay closed until the upload, edit and
-// delete stories (S02, S05, S07) add their rules, so no unvalidated file can be stored yet.
+// Browse (S01) and upload (S02). Update and delete stay closed until the edit and delete
+// stories (S05, S07) add their rules.
 export const Media: CollectionConfig = {
   slug: 'media',
   admin: {
@@ -13,16 +13,18 @@ export const Media: CollectionConfig = {
     defaultColumns: ['filename', 'createdAt'],
   },
   access: {
-    create: denyAll,
+    create: isAuthenticated,
     read: isAuthenticated,
     update: denyAll,
     delete: denyAll,
   },
   upload: {
-    // Local disk for now. Object storage (Vercel Blob) arrives with the upload story (S02).
+    // Local disk, used only when no Vercel Blob token is set (see payload.config.ts).
     staticDir: path.resolve(process.cwd(), 'media'),
     imageSizes: [{ name: 'thumbnail', width: 320, height: 240, position: 'centre' }],
     adminThumbnail: 'thumbnail',
+    // The types the spec allows (Q1; SVG is not allowed). S03 adds the rejection behavior.
+    mimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/gif'],
   },
   fields: [],
 }

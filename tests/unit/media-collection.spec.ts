@@ -25,7 +25,22 @@ describe('media collection (CMS-F06-S01)', () => {
     expect(check(Media.access!.read!, null)).toBe(false)
   })
 
-  it.each(['create', 'update', 'delete'] as const)(
+  it('should allow a signed-in administrator to upload (S02-AC01)', () => {
+    expect(check(Media.access!.create!, admin)).toBe(true)
+  })
+
+  it('should deny a visitor with no session from uploading (S02-AC01)', () => {
+    expect(check(Media.access!.create!, null)).toBe(false)
+  })
+
+  it('should accept only image types and never SVG (S02 guard)', () => {
+    const types = typeof Media.upload === 'object' ? (Media.upload.mimeTypes ?? []) : []
+    expect(types.length).toBeGreaterThan(0)
+    expect(types.every((type) => type.startsWith('image/'))).toBe(true)
+    expect(types).not.toContain('image/svg+xml')
+  })
+
+  it.each(['update', 'delete'] as const)(
     'should deny %s for everyone until its story opens it',
     (operation) => {
       expect(check(Media.access![operation]!, admin)).toBe(false)

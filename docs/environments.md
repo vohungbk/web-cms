@@ -17,13 +17,14 @@ Rules:
 
 ## Variables
 
-| Name                | Required | Purpose                                           |
-| ------------------- | -------- | ------------------------------------------------- |
-| `APP_ENV`           | yes      | `local`, `staging` or `production`                |
-| `DATABASE_URL`      | yes      | PostgreSQL connection string                      |
-| `PAYLOAD_SECRET`    | yes      | Signs sessions and tokens. At least 32 characters |
-| `SERVER_URL`        | no       | Public address of the site, for links in emails   |
-| `TEST_DATABASE_URL` | no       | Separate empty database for integration tests     |
+| Name                    | Required            | Purpose                                                                                        |
+| ----------------------- | ------------------- | ---------------------------------------------------------------------------------------------- |
+| `APP_ENV`               | yes                 | `local`, `staging` or `production`                                                             |
+| `DATABASE_URL`          | yes                 | PostgreSQL connection string                                                                   |
+| `PAYLOAD_SECRET`        | yes                 | Signs sessions and tokens. At least 32 characters                                              |
+| `SERVER_URL`            | no                  | Public address of the site, for links in emails                                                |
+| `TEST_DATABASE_URL`     | no                  | Separate empty database for integration tests                                                  |
+| `BLOB_READ_WRITE_TOKEN` | staging, production | Token of the Vercel Blob store for uploaded media. Without it (local only), files stay on disk |
 
 `SERVER_URL` is an address with no path, such as `https://cms.example.com`, and it must use `https://` in production. Without it, the link in a password reset email is a relative path that does not work from an inbox. It becomes required when email sending is set up for real.
 

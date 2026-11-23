@@ -38,6 +38,9 @@ export const envSchema = z
         error: 'must be an http(s) address with no path, for example https://cms.example.com',
       }),
     TEST_DATABASE_URL: z.string().optional(),
+    // Token of the Vercel Blob store that holds uploaded media. Local development can leave it
+    // out and keep files on disk. Staging and production need it (checked below).
+    BLOB_READ_WRITE_TOKEN: z.string().optional(),
   })
   .superRefine((env, context) => {
     if (env.APP_ENV === 'production' && env.SERVER_URL && !env.SERVER_URL.startsWith('https://')) {
@@ -45,6 +48,14 @@ export const envSchema = z
         code: 'custom',
         path: ['SERVER_URL'],
         message: 'must start with https:// in production',
+      })
+    }
+    // Vercel disk is temporary, so media must go to object storage outside local development.
+    if (env.APP_ENV !== 'local' && !env.BLOB_READ_WRITE_TOKEN) {
+      context.addIssue({
+        code: 'custom',
+        path: ['BLOB_READ_WRITE_TOKEN'],
+        message: 'is required',
       })
     }
   })

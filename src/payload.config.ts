@@ -1,5 +1,6 @@
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
 import path from 'path'
 import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
@@ -39,5 +40,13 @@ export default buildConfig({
     migrationDir: path.resolve(dirname, 'migrations'),
   }),
   sharp,
-  plugins: [],
+  plugins: [
+    // Media goes to Vercel Blob when a token is set. Without one (local only), it stays on disk.
+    vercelBlobStorage({
+      enabled: Boolean(env.BLOB_READ_WRITE_TOKEN),
+      collections: { media: true },
+      // The plugin needs a string. '' is safe: with no token the plugin is disabled.
+      token: env.BLOB_READ_WRITE_TOKEN ?? '',
+    }),
+  ],
 })
