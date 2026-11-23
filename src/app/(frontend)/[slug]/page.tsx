@@ -2,13 +2,26 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
 import { findPublishedPage } from '@/lib/published-pages'
-import { buildMetadata } from '@/lib/seo'
+import { getEnv } from '@/lib/env'
+import { buildMetadata, resolveCanonical } from '@/lib/seo'
 
 // Safety net. Publishing also revalidates the path at once (src/hooks/revalidate-page.ts).
 export const revalidate = 60
 
-// Pages have no SEO values yet, so the Site Settings defaults apply (CMS-F07-S08-AC04).
-export const generateMetadata = (): Promise<Metadata> => buildMetadata()
+// A page's own SEO values win. Empty ones fall back to the Site Settings defaults (CMS-F08 R2).
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>
+}): Promise<Metadata> {
+  const { slug } = await params
+  const page = await findPublishedPage(slug)
+  return buildMetadata({
+    title: page?.seo?.title,
+    description: page?.seo?.description,
+    canonicalUrl: resolveCanonical(page?.seo?.canonicalUrl, slug, getEnv().SERVER_URL),
+  })
+}
 
 export default async function PublicPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params

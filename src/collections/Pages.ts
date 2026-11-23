@@ -3,7 +3,14 @@ import type { CollectionConfig, TextFieldSingleValidation } from 'payload'
 import { isAuthenticated } from '@/access/is-authenticated'
 import { revalidateAfterChange, revalidateAfterDelete } from '@/hooks/revalidate-page'
 import { normalizeSlug } from '@/lib/slug'
-import { SLUG_IN_USE, validateSlugFormat, validateTitle } from '@/lib/validation/page'
+import {
+  SLUG_IN_USE,
+  validateCanonicalUrl,
+  validateSeoDescription,
+  validateSeoTitle,
+  validateSlugFormat,
+  validateTitle,
+} from '@/lib/validation/page'
 
 // The database unique index still guards against two saves at the same moment.
 export const validateSlug: TextFieldSingleValidation = async (value, { id, req }) => {
@@ -66,5 +73,27 @@ export const Pages: CollectionConfig = {
     // CMS-F06-S08: the first content field that takes media. Payload's picker lists the library
     // and lets the administrator upload in place (S09). Optional, and not shown on the public page.
     { name: 'featuredImage', type: 'upload', relationTo: 'media', label: 'Featured image' },
+    // CMS-F08-S04, S05, S07: all optional. An empty value falls back to the Site Settings default
+    // (title, description) or to the own public URL (canonical).
+    {
+      name: 'seo',
+      type: 'group',
+      label: 'SEO',
+      fields: [
+        { name: 'title', type: 'text', label: 'SEO title', validate: validateSeoTitle },
+        {
+          name: 'description',
+          type: 'textarea',
+          label: 'SEO description',
+          validate: validateSeoDescription,
+        },
+        {
+          name: 'canonicalUrl',
+          type: 'text',
+          label: 'Canonical URL',
+          validate: validateCanonicalUrl,
+        },
+      ],
+    },
   ],
 }

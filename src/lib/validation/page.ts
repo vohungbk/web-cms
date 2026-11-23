@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
 import { check } from '@/lib/validation/check'
+import { SEO_DESCRIPTION_MAX, SEO_TITLE_MAX } from '@/lib/validation/site-settings'
 
 // Messages are plain English; the spec leaves the final copy open (CMS-F02 V1, V2).
 export const TITLE_REQUIRED = 'Title is required.'
@@ -42,3 +43,36 @@ export const validateSlugFormat = (value: unknown) => {
   }
   return check(slugSchema, value)
 }
+
+export const PAGE_SEO_TITLE_TOO_LONG = `SEO title can have at most ${SEO_TITLE_MAX} characters.`
+export const PAGE_SEO_DESCRIPTION_TOO_LONG = `SEO description can have at most ${SEO_DESCRIPTION_MAX} characters.`
+export const CANONICAL_URL_INVALID = 'Enter a valid URL.'
+
+// SEO fields are optional, so an empty or missing value is valid (CMS-F08 F2, F3, F5).
+const seoTitleSchema = z.string().trim().max(SEO_TITLE_MAX, PAGE_SEO_TITLE_TOO_LONG).nullish()
+const seoDescriptionSchema = z
+  .string()
+  .trim()
+  .max(SEO_DESCRIPTION_MAX, PAGE_SEO_DESCRIPTION_TOO_LONG)
+  .nullish()
+
+// An absolute web address, so "javascript:..." never reaches the public page (CMS-F08 V5).
+const canonicalUrlSchema = z
+  .string()
+  .trim()
+  .refine(
+    (value) =>
+      value === '' ||
+      (URL.canParse(value) && ['http:', 'https:'].includes(new URL(value).protocol)),
+    CANONICAL_URL_INVALID,
+  )
+  .nullish()
+
+/** Returns true when the SEO title is empty or short enough, otherwise the message to show. */
+export const validateSeoTitle = (value: unknown) => check(seoTitleSchema, value)
+
+/** Returns true when the SEO description is empty or short enough, otherwise the message. */
+export const validateSeoDescription = (value: unknown) => check(seoDescriptionSchema, value)
+
+/** Returns true when the canonical URL is empty or an absolute web address, otherwise the message. */
+export const validateCanonicalUrl = (value: unknown) => check(canonicalUrlSchema, value)

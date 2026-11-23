@@ -25,7 +25,7 @@ export async function findPublishedPage(slug: string) {
     draft: false,
     depth: 0,
     limit: 1,
-    select: { title: true },
+    select: { title: true, seo: true },
     where: { ...PUBLISHED, slug: { equals: slug } },
   })
   return docs[0]
