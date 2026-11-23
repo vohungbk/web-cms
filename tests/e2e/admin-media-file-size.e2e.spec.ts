@@ -50,12 +50,17 @@ test.beforeEach(async ({ page }) => {
   expect(response).toBeOK()
 })
 
-const choose = (page: Page, name: string, mimeType: string, buffer: Buffer) =>
-  page.locator('input[type="file"]').setInputFiles({ name, mimeType, buffer })
+// Alt text is required since CMS-F06-S05, so every upload carries it.
+const choose = async (page: Page, name: string, mimeType: string, buffer: Buffer) => {
+  await page.locator('input[type="file"]').setInputFiles({ name, mimeType, buffer })
+  await page.getByLabel('Alt text').fill('Test image')
+}
 
 // Sends the file straight to the API, as a script would, skipping the browser check.
 const upload = (page: Page, name: string, mimeType: string, buffer: Buffer) =>
-  page.request.post('/api/media', { multipart: { file: { name, mimeType, buffer } } })
+  page.request.post('/api/media', {
+    multipart: { alt: 'Test image', file: { name, mimeType, buffer } },
+  })
 
 test.describe('AC01 and AC03: the browser rejects an oversized file at once', () => {
   test('should show the message and keep the file out of the form for a 6 MB file', async ({

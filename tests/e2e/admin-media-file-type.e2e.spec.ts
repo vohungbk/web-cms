@@ -56,11 +56,17 @@ test.beforeEach(async ({ page }) => {
 const choose = (page: Page, name: string, mimeType: string, buffer: Buffer) =>
   page.locator('input[type="file"]').setInputFiles({ name, mimeType, buffer })
 
-const save = (page: Page) => page.getByRole('button', { name: 'Save', exact: true }).click()
+// Alt text is required since CMS-F06-S05, so every save and upload carries it.
+const save = async (page: Page) => {
+  await page.getByLabel('Alt text').fill('Test image')
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
+}
 
 // Sends the file straight to the API, as a script would, skipping the browser check.
 const upload = (page: Page, name: string, mimeType: string, buffer: Buffer) =>
-  page.request.post('/api/media', { multipart: { file: { name, mimeType, buffer } } })
+  page.request.post('/api/media', {
+    multipart: { alt: 'Test image', file: { name, mimeType, buffer } },
+  })
 
 test.describe('AC01 and AC05: the browser rejects a disallowed type at once', () => {
   test('should show the message and keep the file out of the form for a text file', async ({
