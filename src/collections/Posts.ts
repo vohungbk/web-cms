@@ -1,6 +1,8 @@
 import type { CollectionConfig, TextFieldSingleValidation } from 'payload'
 
 import { isAuthenticated } from '@/access/is-authenticated'
+import { revalidateAfterPostChange, revalidateAfterPostDelete } from '@/hooks/revalidate-post'
+import { setPublishedDate } from '@/hooks/set-published-date'
 import { normalizeSlug } from '@/lib/slug'
 import { validateSlugPattern, validateTitle } from '@/lib/validation/page'
 import {
@@ -29,7 +31,8 @@ export const validatePostSlug: TextFieldSingleValidation = async (value, { id, r
 // (CMS-F04 E4). Payload shows the second administrator a read-only view and rejects their saves.
 export const POST_LOCK_SECONDS = 5 * 60
 
-// CMS-F04: list (S01), create draft (S02), image and author (S05), edit (S07), delete (S10),
+// CMS-F04: list (S01), create draft (S02), image and author (S05), publication date (S06), edit (S07),
+// publish and unpublish (S08, S09, from Payload's own buttons), delete (S10),
 // write access (S11), concurrent edits (S12) and screen states (S13, provided by Payload).
 // Only signed-in administrators read or write (R10). Delete is permanent, with no trash (Q2).
 export const Posts: CollectionConfig = {
@@ -51,6 +54,11 @@ export const Posts: CollectionConfig = {
     delete: isAuthenticated,
   },
   lockDocuments: { duration: POST_LOCK_SECONDS },
+  hooks: {
+    beforeChange: [setPublishedDate],
+    afterChange: [revalidateAfterPostChange],
+    afterDelete: [revalidateAfterPostDelete],
+  },
   // Drafts give the publication state (_status) that the list filters on.
   versions: {
     drafts: { validate: true },
@@ -95,7 +103,13 @@ export const Posts: CollectionConfig = {
       },
     },
     { name: 'author', type: 'text', validate: validatePostAuthor },
-    // Shown in the list and used for sorting. Setting it on first publish belongs to the publish story.
-    { name: 'publishedAt', type: 'date', label: 'Published date' },
+    // Set on first publish and editable (F7, Q6). A post that was never published has no date, so
+    // the field stays hidden until there is one (S06 AC04).
+    {
+      name: 'publishedAt',
+      type: 'date',
+      label: 'Published date',
+      admin: { condition: (data) => Boolean(data?.publishedAt) },
+    },
   ],
 }
