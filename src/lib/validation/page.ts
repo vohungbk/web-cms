@@ -35,13 +35,16 @@ export const RESERVED_SLUGS = [
 /** Returns true when the title is valid, otherwise the message to show. */
 export const validateTitle = (value: unknown) => check(titleSchema, value)
 
+/** Format check only. Services use it: their slug lives under /services, so no reserved words. */
+export const validateSlugPattern = (value: unknown) => check(slugSchema, value)
+
 /** Format and reserved-word check. Uniqueness needs the database and lives in the collection. */
 export const validateSlugFormat = (value: unknown) => {
   // Checked first, so sitemap.xml gets the reserved message and not the format one.
   if (typeof value === 'string' && (RESERVED_SLUGS as readonly string[]).includes(value)) {
     return SLUG_RESERVED
   }
-  return check(slugSchema, value)
+  return validateSlugPattern(value)
 }
 
 export const PAGE_SEO_TITLE_TOO_LONG = `SEO title can have at most ${SEO_TITLE_MAX} characters.`

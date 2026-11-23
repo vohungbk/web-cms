@@ -9,6 +9,7 @@ import sharp from 'sharp'
 import { Media } from './collections/Media'
 import { SiteSettings } from './globals/SiteSettings'
 import { Pages } from './collections/Pages'
+import { Services } from './collections/Services'
 import { Users } from './collections/Users'
 import { emailFor } from './lib/email'
 import { getEnv } from './lib/env'
@@ -24,7 +25,7 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Users, Pages, Media],
+  collections: [Users, Pages, Services, Media],
   globals: [SiteSettings],
   editor: lexicalEditor(),
   secret: env.PAYLOAD_SECRET,
