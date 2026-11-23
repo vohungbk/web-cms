@@ -42,6 +42,11 @@ describe('pages collection (CMS-F02-S01)', () => {
     expect(field(Pages, 'title')).toMatchObject({ type: 'text', required: true })
     expect(field(Pages, 'slug')).toMatchObject({ type: 'text', required: true, unique: true })
   })
+
+  it('should take an optional image from the media library (CMS-F06-S08-AC01)', () => {
+    expect(field(Pages, 'featuredImage')).toMatchObject({ type: 'upload', relationTo: 'media' })
+    expect(field(Pages, 'featuredImage')).not.toMatchObject({ required: true })
+  })
 })
 
 describe('pages collection access (CMS-F02-S01-AC02)', () => {
