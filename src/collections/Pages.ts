@@ -1,7 +1,9 @@
 import type { CollectionConfig, TextFieldSingleValidation } from 'payload'
 
 import { isAuthenticated } from '@/access/is-authenticated'
+import { PAGE_BLOCKS } from '@/blocks/page-blocks'
 import { revalidateAfterChange, revalidateAfterDelete } from '@/hooks/revalidate-page'
+import { MAX_BLOCKS } from '@/lib/blocks'
 import { normalizeSlug } from '@/lib/slug'
 import {
   SLUG_IN_USE,
@@ -73,6 +75,15 @@ export const Pages: CollectionConfig = {
     // CMS-F06-S08: the first content field that takes media. Payload's picker lists the library
     // and lets the administrator upload in place (S09). Optional, and not shown on the public page.
     { name: 'featuredImage', type: 'upload', relationTo: 'media', label: 'Featured image' },
+    // CMS-F03: the page is composed from blocks, added at the end and reordered by the drag handle.
+    {
+      name: 'layout',
+      type: 'blocks',
+      label: 'Layout',
+      blocks: PAGE_BLOCKS,
+      maxRows: MAX_BLOCKS,
+      admin: { components: { Field: '/components/LayoutField#LayoutField' } },
+    },
     // CMS-F08-S04, S05, S07: all optional. An empty value falls back to the Site Settings default
     // (title, description) or to the own public URL (canonical).
     {

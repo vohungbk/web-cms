@@ -1,4 +1,5 @@
 import { SlugField as SlugField_8bc9de42890840381f8db47e9746a646 } from '../../../components/SlugField'
+import { LayoutField as LayoutField_7f18502c3353778624648fcd50df6af1 } from '../../../components/LayoutField'
 import { CancelButton as CancelButton_13e825ebc1ea6405d39805c8f4d9fd82 } from '../../../components/CancelButton'
 import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { RscEntryLexicalField as RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
@@ -32,6 +33,7 @@ import { VercelBlobClientUploadHandler as VercelBlobClientUploadHandler_16c82c5e
 /** @type import('payload').ImportMap */
 export const importMap = {
   "/components/SlugField#SlugField": SlugField_8bc9de42890840381f8db47e9746a646,
+  "/components/LayoutField#LayoutField": LayoutField_7f18502c3353778624648fcd50df6af1,
   "/components/CancelButton#CancelButton": CancelButton_13e825ebc1ea6405d39805c8f4d9fd82,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalField": RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e,
