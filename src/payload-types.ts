@@ -230,6 +230,7 @@ export interface Service {
     };
     [k: string]: unknown;
   } | null;
+  image?: (number | null) | Media;
   /**
    * Lowest number is shown first.
    */
@@ -372,6 +373,7 @@ export interface ServicesSelect<T extends boolean = true> {
   slug?: T;
   summary?: T;
   description?: T;
+  image?: T;
   sortOrder?: T;
   isFeatured?: T;
   updatedAt?: T;
