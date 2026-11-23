@@ -40,6 +40,14 @@ describe('public page lookup (CMS-F02-S08)', () => {
     )
   })
 
+  it('should load the SEO image file with the page (CMS-F08-S09-AC01)', async () => {
+    find.mockResolvedValue({ docs: [] })
+
+    await findPublishedPage('about')
+
+    expect(find).toHaveBeenCalledWith(expect.objectContaining({ depth: 1 }))
+  })
+
   it('should return nothing when the page is a draft or was unpublished (AC02, AC03)', async () => {
     find.mockResolvedValue({ docs: [] })
 

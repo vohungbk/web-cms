@@ -54,6 +54,37 @@ describe('metadata with Site Settings defaults (CMS-F07-S06-AC04, S08-AC04)', ()
   })
 })
 
+describe('SEO image (CMS-F08-S06-AC02, S09-AC01)', () => {
+  const withDefault = { ...base, defaultSocialImage: { url: '/media/share.png' } }
+
+  it('should use the SEO image of the page when it has one', async () => {
+    getSiteSettings.mockResolvedValue(withDefault)
+    const image = { url: '/media/page.png', width: 1200, height: 630 } as never
+
+    expect((await buildMetadata({ image })).openGraph).toMatchObject({
+      images: ['/media/page.png'],
+    })
+  })
+
+  it.each([
+    ['was deleted', null],
+    ['has no file', { url: null }],
+    ['was not loaded', 7],
+  ])('should use the default social image when the SEO image %s', async (_case, image) => {
+    getSiteSettings.mockResolvedValue(withDefault)
+
+    expect((await buildMetadata({ image: image as never })).openGraph).toMatchObject({
+      images: ['/media/share.png'],
+    })
+  })
+
+  it('should send no image when neither the page nor the settings have one', async () => {
+    getSiteSettings.mockResolvedValue(base)
+
+    expect((await buildMetadata({ image: null })).openGraph).toMatchObject({ images: undefined })
+  })
+})
+
 describe('canonical URL (CMS-F08-S07-AC04)', () => {
   it('should use the canonical URL of the page when it has one', async () => {
     getSiteSettings.mockResolvedValue(base)

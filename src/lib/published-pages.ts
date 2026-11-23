@@ -23,7 +23,8 @@ export async function findPublishedPage(slug: string) {
   const { docs } = await payload.find({
     collection: 'pages',
     draft: false,
-    depth: 0,
+    // depth 1 loads the file of the SEO image.
+    depth: 1,
     limit: 1,
     select: { title: true, seo: true },
     where: { ...PUBLISHED, slug: { equals: slug } },

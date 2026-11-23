@@ -19,6 +19,7 @@ export async function generateMetadata({
   return buildMetadata({
     title: page?.seo?.title,
     description: page?.seo?.description,
+    image: page?.seo?.image,
     canonicalUrl: resolveCanonical(page?.seo?.canonicalUrl, slug, getEnv().SERVER_URL),
   })
 }

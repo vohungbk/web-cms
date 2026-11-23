@@ -1,7 +1,7 @@
 import { getPayload } from 'payload'
 
 import { isSafeUrl } from '@/lib/safe-link-converter'
-import type { Media } from '@/payload-types'
+import { usableMedia } from '@/lib/usable-media'
 import config from '@/payload.config'
 
 export const DEFAULT_SITE_NAME = 'Web CMS'
@@ -29,12 +29,6 @@ export async function getSiteSettings() {
     defaultSeoTitle: settings.defaultSeoTitle?.trim() || null,
     defaultSeoDescription: settings.defaultSeoDescription?.trim() || null,
   }
-}
-
-// A file that is missing or has no size counts as no image (E1).
-function usableMedia(media: number | Media | null | undefined) {
-  if (typeof media !== 'object' || !media) return null
-  return media.url && media.width && media.height ? media : null
 }
 
 type LexicalNode = { type?: string; text?: string; children?: LexicalNode[] }

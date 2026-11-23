@@ -46,14 +46,15 @@ const toast = (page: Page, type: 'success' | 'error') =>
 
 // The picker and the create drawer. Payload renders each as a drawer on top of the page.
 const picker = (page: Page) => page.locator('.list-drawer')
-const field = (page: Page) => page.locator('.upload--has-one, .field-type.upload').first()
+// The page has two media fields (featured image and SEO image); these specs cover the featured one.
+const field = (page: Page) => page.locator('#field-featuredImage')
 
 // Filters the picker by file name.
 const searchPicker = (page: Page, text: string) =>
   picker(page).locator('input[type="search"], .search-filter__input').first().fill(text)
 
 async function openPicker(page: Page) {
-  await page.locator('.upload__listToggler').click()
+  await field(page).locator('.upload__listToggler').click()
   await expect(picker(page)).toBeVisible()
 }
 

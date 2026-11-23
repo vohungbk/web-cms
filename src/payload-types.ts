@@ -158,10 +158,14 @@ export interface Page {
   title: string;
   slug: string;
   featuredImage?: (number | null) | Media;
+  /**
+   * Leave a field empty to use the defaults from Site Settings.
+   */
   seo?: {
     title?: string | null;
     description?: string | null;
     canonicalUrl?: string | null;
+    image?: (number | null) | Media;
   };
   updatedAt: string;
   createdAt: string;
@@ -312,6 +316,7 @@ export interface PagesSelect<T extends boolean = true> {
         title?: T;
         description?: T;
         canonicalUrl?: T;
+        image?: T;
       };
   updatedAt?: T;
   createdAt?: T;
