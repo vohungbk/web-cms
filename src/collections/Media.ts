@@ -3,14 +3,20 @@ import type { CollectionConfig } from 'payload'
 
 import { denyAll } from '@/access/deny-all'
 import { isAuthenticated } from '@/access/is-authenticated'
+import { rejectDisallowedFileType } from '@/hooks/reject-disallowed-file-type'
+import { ALLOWED_IMAGE_TYPES } from '@/lib/validation/media-file-type'
 
-// Browse (S01) and upload (S02). Update and delete stay closed until the edit and delete
+// Browse (S01), upload (S02) and file type check (S03). Update and delete stay closed until the edit and delete
 // stories (S05, S07) add their rules.
 export const Media: CollectionConfig = {
   slug: 'media',
   admin: {
     useAsTitle: 'filename',
     defaultColumns: ['filename', 'createdAt'],
+    components: {
+      // S03: check the type in the browser too, with the same list as the server.
+      edit: { Upload: '/components/MediaUpload#MediaUpload' },
+    },
   },
   access: {
     create: isAuthenticated,
@@ -23,8 +29,12 @@ export const Media: CollectionConfig = {
     staticDir: path.resolve(process.cwd(), 'media'),
     imageSizes: [{ name: 'thumbnail', width: 320, height: 240, position: 'centre' }],
     adminThumbnail: 'thumbnail',
-    // The types the spec allows (Q1; SVG is not allowed). S03 adds the rejection behavior.
-    mimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/gif'],
+    // The types the spec allows (Q1; SVG is not allowed). Payload also checks the content.
+    mimeTypes: [...ALLOWED_IMAGE_TYPES],
+  },
+  hooks: {
+    // S03: reject a disallowed or disguised file before anything is stored.
+    beforeOperation: [rejectDisallowedFileType],
   },
   fields: [],
 }
