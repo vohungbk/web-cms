@@ -15,3 +15,11 @@ describe('home page', () => {
     expect(link.getAttribute('href')).toBe('/admin')
   })
 })
+
+describe('home page refresh (CMS-F07-S08-AC05)', () => {
+  it('should be rebuilt at least every 60 seconds', async () => {
+    const page = await import('@/app/(frontend)/page')
+
+    expect(page.revalidate).toBe(60)
+  })
+})

@@ -6,7 +6,13 @@ import { SiteFooter } from '@/components/SiteFooter'
 const getSiteSettings = vi.hoisted(() => vi.fn())
 vi.mock('@/lib/site-settings', () => ({ getSiteSettings }))
 
-const empty = { siteName: 'Acme', logo: null, contactEmail: null, contactPhone: null }
+const empty = {
+  siteName: 'Acme',
+  logo: null,
+  contactEmail: null,
+  contactPhone: null,
+  socialLinks: [],
+}
 const text = (value: string) => ({
   type: 'text',
   text: value,
@@ -108,5 +114,50 @@ describe('site footer content (CMS-F07-S05-AC03)', () => {
 
     expect(screen.getByText('Click me')).toBeTruthy()
     expect(screen.queryByRole('link')).toBeNull()
+  })
+})
+
+describe('site footer social links (CMS-F07-S08-AC02)', () => {
+  it('should show each social link with its platform name, opening safely in a new tab', async () => {
+    getSiteSettings.mockResolvedValue({
+      ...empty,
+      footerContent: null,
+      socialLinks: [
+        { platform: 'github', url: 'https://github.com/acme' },
+        { platform: 'other', url: 'https://acme.test' },
+      ],
+    })
+    await renderFooter()
+
+    const github = screen.getByRole('link', { name: 'GitHub' })
+    expect(github.getAttribute('href')).toBe('https://github.com/acme')
+    expect(github.getAttribute('target')).toBe('_blank')
+    expect(github.getAttribute('rel')).toBe('noopener noreferrer')
+    expect(screen.getByRole('link', { name: 'Website' }).getAttribute('href')).toBe(
+      'https://acme.test',
+    )
+  })
+
+  it('should show a footer with only social links when nothing else is set', async () => {
+    getSiteSettings.mockResolvedValue({
+      ...empty,
+      footerContent: null,
+      socialLinks: [{ platform: 'x', url: 'https://x.com/acme' }],
+    })
+    await renderFooter()
+
+    expect(screen.getByRole('contentinfo')).toBeTruthy()
+  })
+
+  it('should show no social list when there are no links', async () => {
+    getSiteSettings.mockResolvedValue({
+      ...empty,
+      contactEmail: 'hi@acme.test',
+      footerContent: null,
+      socialLinks: [],
+    })
+    await renderFooter()
+
+    expect(screen.queryByRole('list', { name: 'Social links' })).toBeNull()
   })
 })
