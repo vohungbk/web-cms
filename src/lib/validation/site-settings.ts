@@ -53,3 +53,33 @@ export const validateContactEmail = (value: unknown) => check(contactEmailSchema
 
 /** Returns true when the contact phone is empty or valid, otherwise the message to show. */
 export const validateContactPhone = (value: unknown) => check(contactPhoneSchema, value)
+
+export const SEO_TITLE_MAX = 60
+export const SEO_DESCRIPTION_MAX = 160
+
+export const SOCIAL_LINK_INVALID = 'Enter a valid link.'
+export const SEO_TITLE_TOO_LONG = `Default SEO title can have at most ${SEO_TITLE_MAX} characters.`
+export const SEO_DESCRIPTION_TOO_LONG = `Default SEO description can have at most ${SEO_DESCRIPTION_MAX} characters.`
+
+// Only web links are allowed, so "javascript:..." never reaches the public footer (CMS-F07-S04 V4).
+const socialLinkSchema = z
+  .string(SOCIAL_LINK_INVALID)
+  .trim()
+  .refine((value) => {
+    if (!URL.canParse(value)) return false
+    const { protocol, hostname } = new URL(value)
+    return (protocol === 'http:' || protocol === 'https:') && hostname.includes('.')
+  }, SOCIAL_LINK_INVALID)
+
+// Default SEO values are optional, so an empty or missing value is valid (CMS-F07-S06).
+const seoTitleSchema = z.string().max(SEO_TITLE_MAX, SEO_TITLE_TOO_LONG).nullish()
+const seoDescriptionSchema = z.string().max(SEO_DESCRIPTION_MAX, SEO_DESCRIPTION_TOO_LONG).nullish()
+
+/** Returns true when the social link URL is a valid web link, otherwise the message to show. */
+export const validateSocialLinkUrl = (value: unknown) => check(socialLinkSchema, value)
+
+/** Returns true when the default SEO title is empty or short enough, otherwise the message. */
+export const validateDefaultSeoTitle = (value: unknown) => check(seoTitleSchema, value)
+
+/** Returns true when the default SEO description is empty or short enough, otherwise the message. */
+export const validateDefaultSeoDescription = (value: unknown) => check(seoDescriptionSchema, value)

@@ -4,10 +4,14 @@ import type { GlobalConfig } from 'payload'
 import { isAuthenticated } from '@/access/is-authenticated'
 import { rejectWhenLockedByAnother } from '@/hooks/reject-locked-settings'
 import { revalidateAfterSettingsChange } from '@/hooks/revalidate-site-settings'
+import { SOCIAL_PLATFORMS } from '@/lib/social-platforms'
 import {
   validateContactEmail,
   validateContactPhone,
+  validateDefaultSeoDescription,
+  validateDefaultSeoTitle,
   validateSiteName,
+  validateSocialLinkUrl,
   validateTagline,
 } from '@/lib/validation/site-settings'
 
@@ -67,6 +71,48 @@ export const SiteSettings: GlobalConfig = {
           LinkFeature({ enabledCollections: [] }),
         ],
       }),
+    },
+    // Social links (CMS-F07-S04): add, edit and remove rows in the admin. Each row needs both values.
+    {
+      name: 'socialLinks',
+      type: 'array',
+      label: 'Social links',
+      labels: { singular: 'Social link', plural: 'Social links' },
+      fields: [
+        {
+          name: 'platform',
+          type: 'select',
+          label: 'Platform',
+          required: true,
+          options: SOCIAL_PLATFORMS,
+        },
+        {
+          name: 'url',
+          type: 'text',
+          label: 'URL',
+          required: true,
+          validate: validateSocialLinkUrl,
+        },
+      ],
+    },
+    // Defaults for pages without their own SEO values (CMS-F07-S06, CMS-F08 R2).
+    {
+      name: 'defaultSocialImage',
+      type: 'upload',
+      relationTo: 'media',
+      label: 'Default social image',
+    },
+    {
+      name: 'defaultSeoTitle',
+      type: 'text',
+      label: 'Default SEO title',
+      validate: validateDefaultSeoTitle,
+    },
+    {
+      name: 'defaultSeoDescription',
+      type: 'textarea',
+      label: 'Default SEO description',
+      validate: validateDefaultSeoDescription,
     },
   ],
 }
