@@ -79,6 +79,7 @@ export const Pages: CollectionConfig = {
       name: 'seo',
       type: 'group',
       label: 'SEO',
+      admin: { description: 'Leave a field empty to use the defaults from Site Settings.' },
       fields: [
         { name: 'title', type: 'text', label: 'SEO title', validate: validateSeoTitle },
         {
@@ -93,6 +94,9 @@ export const Pages: CollectionConfig = {
           label: 'Canonical URL',
           validate: validateCanonicalUrl,
         },
+        // CMS-F08-S06: picked from the Media library. If the image is deleted, the link clears
+        // itself and the Site Settings default social image is used.
+        { name: 'image', type: 'upload', relationTo: 'media', label: 'SEO image' },
       ],
     },
   ],
