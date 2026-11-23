@@ -30,7 +30,7 @@ describe('SERVER_URL (CMS-F01-S12-AC01)', () => {
   })
 
   it('should require https in production', () => {
-    const production = { ...valid, APP_ENV: 'production' }
+    const production = { ...valid, APP_ENV: 'production', BLOB_READ_WRITE_TOKEN: 'fake-blob-token' }
     expect(() => parseEnv({ ...production, SERVER_URL: 'http://cms.example.com' })).toThrow(
       /SERVER_URL must start with https:\/\/ in production/,
     )

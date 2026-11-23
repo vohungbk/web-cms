@@ -4,6 +4,8 @@ import { EnvValidationError, parseEnv } from '@/lib/env'
 
 const SECRET = 'a-very-secret-value-that-is-long-enough-123'
 
+const BLOB_TOKEN = 'fake-blob-token'
+
 const valid = {
   APP_ENV: 'local',
   DATABASE_URL: 'postgresql://user:pw@localhost:5432/cms',
@@ -19,7 +21,8 @@ describe('parseEnv', () => {
 
   it('should accept the three environment names', () => {
     for (const name of ['local', 'staging', 'production']) {
-      expect(parseEnv({ ...valid, APP_ENV: name }).APP_ENV).toBe(name)
+      const env = parseEnv({ ...valid, APP_ENV: name, BLOB_READ_WRITE_TOKEN: BLOB_TOKEN })
+      expect(env.APP_ENV).toBe(name)
     }
   })
 
@@ -62,5 +65,27 @@ describe('parseEnv', () => {
     const run = () => parseEnv({ ...valid, APP_ENV: 'prod-secret-name' })
     expect(run).toThrow(/APP_ENV must be one of/)
     expect(run).not.toThrow(/prod-secret-name/)
+  })
+
+  describe('BLOB_READ_WRITE_TOKEN (CMS-F06-S02-AC05)', () => {
+    it('should allow a missing token in local development', () => {
+      expect(parseEnv(valid).BLOB_READ_WRITE_TOKEN).toBeUndefined()
+    })
+
+    it.each(['staging', 'production'])(
+      'should require the token in %s and name the variable',
+      (name) => {
+        expect(() => parseEnv({ ...valid, APP_ENV: name })).toThrow(
+          /BLOB_READ_WRITE_TOKEN is required/,
+        )
+      },
+    )
+
+    it('should not show the token when another variable is invalid', () => {
+      const run = () =>
+        parseEnv({ ...valid, PAYLOAD_SECRET: 'short', BLOB_READ_WRITE_TOKEN: BLOB_TOKEN })
+      expect(run).toThrow(/PAYLOAD_SECRET/)
+      expect(run).not.toThrow(new RegExp(BLOB_TOKEN))
+    })
   })
 })
