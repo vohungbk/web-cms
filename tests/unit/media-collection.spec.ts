@@ -40,8 +40,18 @@ describe('media collection (CMS-F06-S01)', () => {
     expect(types).not.toContain('image/svg+xml')
   })
 
-  it('should deny delete for everyone until its story opens it', () => {
-    expect(check(Media.access!.delete!, admin)).toBe(false)
+  it('should allow a signed-in administrator to delete (S07-AC01)', () => {
+    expect(check(Media.access!.delete!, admin)).toBe(true)
+  })
+
+  it('should deny a visitor with no session from deleting (S07-AC01)', () => {
     expect(check(Media.access!.delete!, null)).toBe(false)
+  })
+
+  it('should add Cancel and the save redirect to Media Detail (S06-AC02)', () => {
+    expect(Media.admin?.components?.edit?.beforeDocumentControls).toEqual([
+      '/components/CancelButton#CancelButton',
+      '/components/MediaSaveRedirect#MediaSaveRedirect',
+    ])
   })
 })
