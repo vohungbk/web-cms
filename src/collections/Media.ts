@@ -1,6 +1,7 @@
 import path from 'path'
 import type { CollectionConfig } from 'payload'
 
+import { canReadMedia } from '@/access/can-read-media'
 import { isAuthenticated } from '@/access/is-authenticated'
 import { rejectDisallowedFileType } from '@/hooks/reject-disallowed-file-type'
 import { rejectOversizedFile } from '@/hooks/reject-oversized-file'
@@ -29,7 +30,8 @@ export const Media: CollectionConfig = {
   },
   access: {
     create: isAuthenticated,
-    read: isAuthenticated,
+    // Only the image file is public (CMS-F07 logo); records stay for signed-in administrators.
+    read: canReadMedia,
     update: isAuthenticated,
     // S07: Payload asks for a confirmation before it deletes.
     delete: isAuthenticated,

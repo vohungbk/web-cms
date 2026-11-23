@@ -1,16 +1,23 @@
 import { revalidatePath } from 'next/cache'
 import type { CollectionAfterChangeHook, CollectionAfterDeleteHook } from 'payload'
 
+// Outside a Next.js request (scripts, tests) there is no cache to refresh. The route's
+// 60 second revalidate still applies.
+export function refreshCache(refresh: () => void) {
+  try {
+    refresh()
+  } catch {
+    // Nothing to refresh outside a request.
+  }
+}
+
 // Publishing, unpublishing, editing, renaming and deleting all change the public page and the
 // sitemap (CMS-F02 R10). The old slug is refreshed too, so a renamed page stops being served.
 export function revalidatePaths(...slugs: Array<string | null | undefined>) {
-  try {
+  refreshCache(() => {
     for (const slug of new Set(slugs)) if (slug) revalidatePath(`/${slug}`)
     revalidatePath('/sitemap.xml')
-  } catch {
-    // Outside a Next.js request (scripts, tests) there is no cache to refresh. The route's
-    // 60 second revalidate still applies.
-  }
+  })
 }
 
 export const revalidateAfterChange: CollectionAfterChangeHook = ({ doc, previousDoc }) => {

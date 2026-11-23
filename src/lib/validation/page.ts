@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+import { check } from '@/lib/validation/check'
+
 // Messages are plain English; the spec leaves the final copy open (CMS-F02 V1, V2).
 export const TITLE_REQUIRED = 'Title is required.'
 export const SLUG_REQUIRED = 'Slug is required.'
@@ -14,11 +16,6 @@ const slugSchema = z
   .string(SLUG_REQUIRED)
   .min(1, SLUG_REQUIRED)
   .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, SLUG_INVALID)
-
-const check = (schema: z.ZodType, value: unknown): true | string => {
-  const result = schema.safeParse(value)
-  return result.success ? true : result.error.issues[0].message
-}
 
 /** Returns true when the title is valid, otherwise the message to show. */
 export const validateTitle = (value: unknown) => check(titleSchema, value)
