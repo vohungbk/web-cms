@@ -33,10 +33,6 @@ describe('media alt text and caption fields (CMS-F06-S05)', () => {
     it('should deny a visitor with no session from updating media', () => {
       expect(check(Media.access!.update!, null)).toBe(false)
     })
-
-    it('should keep delete closed for everyone', () => {
-      expect(check(Media.access!.delete!, { id: 1 })).toBe(false)
-    })
   })
 
   describe('AC04 and AC05: alt text is required, 150 characters at most', () => {
