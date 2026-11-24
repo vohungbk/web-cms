@@ -165,16 +165,52 @@ export interface Page {
   layout?:
     | (
         | {
+            /**
+             * Up to 100 characters.
+             */
+            heading: string;
+            /**
+             * Optional. Up to 250 characters.
+             */
+            subheading?: string | null;
+            image?: (number | null) | Media;
+            /**
+             * Optional. Set the button label and link together.
+             */
+            buttonLabel?: string | null;
+            /**
+             * A web address, email, phone, path such as /contact, or #anchor.
+             */
+            buttonLink?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'hero';
           }
         | {
+            content: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            };
             id?: string | null;
             blockName?: string | null;
             blockType: 'richText';
           }
         | {
+            image: number | Media;
+            heading?: string | null;
+            text: string;
+            imagePosition: 'left' | 'right';
             id?: string | null;
             blockName?: string | null;
             blockType: 'imageWithText';
@@ -445,18 +481,28 @@ export interface PagesSelect<T extends boolean = true> {
         hero?:
           | T
           | {
+              heading?: T;
+              subheading?: T;
+              image?: T;
+              buttonLabel?: T;
+              buttonLink?: T;
               id?: T;
               blockName?: T;
             };
         richText?:
           | T
           | {
+              content?: T;
               id?: T;
               blockName?: T;
             };
         imageWithText?:
           | T
           | {
+              image?: T;
+              heading?: T;
+              text?: T;
+              imagePosition?: T;
               id?: T;
               blockName?: T;
             };
