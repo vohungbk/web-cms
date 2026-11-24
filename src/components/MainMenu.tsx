@@ -146,7 +146,7 @@ export function MainMenu() {
             ref={panelRef}
             data-testid="menu-panel"
             onAnimationEnd={finishClosing}
-            className={`absolute inset-y-0 right-0 flex w-[min(320px,85vw)] flex-col bg-white shadow-card ${
+            className={`absolute inset-y-0 right-0 flex w-[min(320px,85vw)] flex-col overflow-y-auto bg-white shadow-card ${
               closing ? 'animate-drawer-out' : 'animate-drawer-in'
             }`}
           >

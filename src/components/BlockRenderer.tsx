@@ -7,6 +7,7 @@ import { PAGE_BLOCK_SLUGS } from '@/blocks/page-blocks'
 import { isEmptyRichText, keepCompleteEntries, missingField } from '@/lib/blocks'
 import { formatPublishedDate } from '@/lib/format-date'
 import { LINK } from '@/lib/link-styles'
+import { headingConverters } from '@/lib/rich-text-headings'
 import { findPublishedPosts } from '@/lib/published-posts'
 import { findAllServices, findFeaturedServices } from '@/lib/services'
 import { getSiteSettings } from '@/lib/site-settings'
@@ -14,7 +15,7 @@ import { isSafeUrl, safeLinkConverters } from '@/lib/safe-link-converter'
 import { usableMedia } from '@/lib/usable-media'
 import type { Page } from '@/payload-types'
 
-const HEADING = 'text-[28px] leading-tight font-bold'
+const HEADING = 'text-[1.75rem] leading-tight font-bold'
 
 type Block = NonNullable<Page['layout']>[number]
 type BlockOf<T extends Block['blockType']> = Extract<Block, { blockType: T }>
@@ -50,11 +51,11 @@ function Hero({ block }: { block: BlockOf<'hero'> }) {
   return (
     <div className={`grid items-center gap-8 tablet:gap-12 ${image ? 'desktop:grid-cols-2' : ''}`}>
       <div className="flex flex-col gap-6">
-        <h2 className="text-[32px] leading-[37px] font-bold desktop:text-[44px] desktop:leading-[51px]">
+        <h2 className="text-[2rem] leading-[2.3125rem] font-bold desktop:text-[2.75rem] desktop:leading-[3.1875rem]">
           {block.heading}
         </h2>
         {block.subheading && (
-          <p className="text-[17px] leading-[27px] text-text-600 desktop:text-lg desktop:leading-[29px]">
+          <p className="text-[1.0625rem] leading-[1.6875rem] text-text-600 desktop:text-lg desktop:leading-[1.8125rem]">
             {block.subheading}
           </p>
         )}
@@ -94,6 +95,21 @@ function ImageWithText({ block }: { block: BlockOf<'imageWithText'> }) {
 // The Featured posts block always shows the latest 3 published posts (CMS-F03 Q1, F5).
 export const FEATURED_POSTS_COUNT = 3
 
+// Titles of the items in a list sit one level under the block heading. Without a block heading
+// they are h2, so the page never jumps from h1 to h3 (PUB-F10-S05-AC02).
+function ItemTitle({
+  underHeading,
+  className,
+  children,
+}: {
+  underHeading: boolean
+  className: string
+  children: ReactNode
+}) {
+  const Tag = underHeading ? 'h3' : 'h2'
+  return <Tag className={className}>{children}</Tag>
+}
+
 // Blocks that read data (services, posts, testimonials, contact details) draw their own section, so
 // that a block with nothing to show leaves no heading and no blank area (PUB-F08 E3, E4).
 function BlockSection({ type, children }: { type: Block['blockType']; children: ReactNode }) {
@@ -112,7 +128,7 @@ export async function ServicesList({ block }: { block: BlockOf<'servicesList'> }
   return (
     <BlockSection type="servicesList">
       {block.heading && (
-        <h2 className="text-[26px] leading-[31px] font-bold desktop:text-[32px] desktop:leading-[38px]">
+        <h2 className="text-[1.625rem] leading-[1.9375rem] font-bold desktop:text-[2rem] desktop:leading-[2.375rem]">
           {block.heading}
         </h2>
       )}
@@ -125,11 +141,16 @@ export async function ServicesList({ block }: { block: BlockOf<'servicesList'> }
           >
             {service.image && (
               <div className="size-12 overflow-hidden rounded-control bg-primary-50 [&_img]:size-full [&_img]:object-cover">
-                <MediaImage media={service.image} sizes="48px" />
+                <MediaImage media={service.image} sizes="48px" decorative />
               </div>
             )}
-            <h3 className="text-2xl leading-[31px] font-semibold">{service.title}</h3>
-            <p className="text-base leading-[26px] text-text-600">{service.summary}</p>
+            <ItemTitle
+              underHeading={!!block.heading}
+              className="text-2xl leading-[1.9375rem] font-semibold"
+            >
+              {service.title}
+            </ItemTitle>
+            <p className="text-base leading-[1.625rem] text-text-600">{service.summary}</p>
           </li>
         ))}
       </ul>
@@ -146,11 +167,11 @@ export async function FeaturedPosts({ block }: { block: BlockOf<'featuredPosts'>
       <ul className="mt-4 flex flex-col gap-6">
         {posts.map((post) => (
           <li key={post.id} data-testid="featured-post-item">
-            <h3 className="text-xl font-semibold">
+            <ItemTitle underHeading={!!block.heading} className="text-xl font-semibold">
               <Link href={`/blog/${post.slug}`} className="hover:text-primary-700">
                 {post.title}
               </Link>
-            </h3>
+            </ItemTitle>
             {post.publishedAt && (
               <time dateTime={post.publishedAt} className="text-text-600">
                 {formatPublishedDate(post.publishedAt)}
@@ -229,7 +250,11 @@ function BlockContent({ block }: { block: Block }) {
       return (
         <RichText
           data={block.content}
-          converters={({ defaultConverters }) => ({ ...defaultConverters, ...safeLinkConverters })}
+          converters={({ defaultConverters }) => ({
+            ...defaultConverters,
+            ...safeLinkConverters,
+            ...headingConverters,
+          })}
         />
       )
     case 'imageWithText':

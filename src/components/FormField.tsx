@@ -26,12 +26,12 @@ export function FormField({ label, error, id, className = '', ...input }: FormFi
         id={inputId}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? errorId : undefined}
-        className={`h-12 w-full rounded-control border bg-white px-4 text-base leading-[26px] text-text-900 ${
+        className={`h-12 w-full rounded-control border bg-white px-4 text-base leading-[1.625rem] text-text-900 ${
           error ? 'border-error-700' : 'border-border-300'
         } ${className}`}
       />
       {error && (
-        <p id={errorId} role="alert" className="text-sm leading-[21px] text-error-700">
+        <p id={errorId} role="alert" className="text-sm leading-[1.3125rem] text-error-700">
           {error}
         </p>
       )}

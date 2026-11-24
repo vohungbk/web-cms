@@ -12,11 +12,12 @@ const logo = { url: '/media/logo.png', alt: 'Acme logo', width: 200, height: 50,
 const renderHeader = async () => render(await SiteHeader())
 
 describe('site header (CMS-F07-S02-AC04, R3)', () => {
-  it('should show the logo when there is one', async () => {
+  it('should show the logo as decorative, because the site name is next to it (PUB-F10-S07-AC02)', async () => {
     getSiteSettings.mockResolvedValue({ siteName: 'Acme', logo })
-    await renderHeader()
+    const { container } = await renderHeader()
 
-    expect(screen.getByRole('img', { name: 'Acme logo' })).toBeTruthy()
+    expect(container.querySelector('img')?.getAttribute('alt')).toBe('')
+    expect(screen.getByRole('link', { name: 'Acme' })).toBeTruthy()
   })
 
   it('should show the site name as text when the logo is deleted', async () => {

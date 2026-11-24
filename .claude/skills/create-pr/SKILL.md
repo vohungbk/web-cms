@@ -49,57 +49,25 @@ Run this only because the user asked for it. Pushing is outward-facing.
 
 4. **Read the ticket**: `gh issue view <number> --repo vohungbk/web-cms`. Copy every AC row verbatim.
 
-5. **Capture screenshot evidence** (see the section below). Skip it, and say so, when the diff has no UI change.
-
-6. **Fill the template.** Load the `pr-description` skill and fill `.github/PULL_REQUEST_TEMPLATE.md`:
+5. **Fill the template.** Load the `pr-description` skill and fill `.github/PULL_REQUEST_TEMPLATE.md`:
    - `Closes #<number>`.
    - AC table with status (Pass / Fail / Block / Skip / Not run). Each status must match what was really run.
    - Impact assessment from the actual diff (`git diff main...HEAD`).
-   - Verification checklist: tick only what was run (typecheck, lint, format, build, secrets, `.env.example`, migration and types, held-back packages).
    - Evidence section: copy the command, exit code and counts from `implement-story`. For UI changes add the uploaded image links, each named for the AC it supports. For no visible change write `n/a: no visible change`. If something could not be captured write `Not captured: <reason>`.
    - When dependencies changed, add the package table: package, installed, latest (from `pnpm outdated`), status (latest or held back with reason).
    - Note any new migration, new environment variable, or held-back package.
    - Bug Fix Analysis only for `fix` branches.
 
-7. **Push and create the PR.**
+6. **Push and create the PR.**
    - `git push -u origin <branch>` (never force push). The `.githooks/pre-push` hook runs typecheck, lint and format check, so a failure there means the push did not happen. Fix and retry.
    - `gh pr create --base <base> --title "<title>" --body-file <file>`.
    - Title follows `.claude/rules/git-workflow.md`: short, imperative, no emojis, for example `Scaffold Next.js and Payload app`.
    - Write the body file in the scratchpad directory, not in the repo.
    - End the body with the attribution line the session requires for pull requests, if any.
 
-8. **Update the board** to `In review`:
-
-   ```bash
-   .claude/skills/implement-story/scripts/set-board-status.sh <n> "In review"
-   ```
-
-   If it fails, report it and continue.
-
-9. **Bind the PR** with the ccd_pr tools if available (`get_status`, then `bind_pr` if the PR is not reported). Report the PR link, the CI checks that will run, and what is not verified yet.
-
-## Screenshot evidence
-
-Do this after step 2 is green, and only for a diff that changes UI (`src/app/**`, `globals.css`, components). Docs, API-only and config-only diffs skip it. For API-only changes put request and response examples (status code and body, fake data) in the Evidence section instead.
-
-1. **Pick the screens.** From the diff and the ACs, list the routes and states worth showing (for example home page, empty state, validation error, admin sign-in). At most 6 screenshots, each tied to an AC.
-2. **Start the app.** Check `lsof -i :3000`. If another process owns it, do not stop it; use `pnpm dev --port 3100`. Run `pnpm dev` in the background and confirm `curl` returns HTTP 200 on the root URL. If the page reads data, PostgreSQL must be running and migrated. If not, ask the user.
-3. **Capture** with the built-in browser (`mcp__Claude_Browser__*`):
-   - Navigate to the page and take a `computer` `screenshot` at `scale: 1`. The tool result names the saved file path. Copy it with `cp` into the scratchpad directory as `<n>-<short-name>.jpg`.
-   - Use a desktop viewport (about 1280 wide). Add one narrow shot (375) only when the change is about responsive layout.
-   - Do not create admin users or type passwords. If a page needs a signed-in user, ask the user to sign in in the browser pane, then continue.
-4. **Check each image before it leaves the machine.** Read the saved file. Drop any shot that shows a token, a connection string, a real email or name, or anything outside local fake data.
-5. **Upload.** Run `gh repo view vohungbk/web-cms --json visibility`. If the repo is public, ask the user before uploading any image. Screenshots go to a dedicated branch `pr-evidence`, never into the PR branch or the working tree:
-   - Create the branch once if missing: `gh api repos/vohungbk/web-cms/git/refs -f ref=refs/heads/pr-evidence -f sha=$(git rev-parse origin/main)`.
-   - For each image, write a JSON body (`message`, base64 `content`, `branch: pr-evidence`) in the scratchpad and run `gh api -X PUT repos/vohungbk/web-cms/contents/<branch-with-slashes-as-dashes>/<file> --input <body.json>`.
-   - Embed with `![<screen> - <state>](https://github.com/vohungbk/web-cms/blob/pr-evidence/<branch-dashes>/<file>?raw=true)`.
-   - Vercel may build a preview for the `pr-evidence` branch. This is harmless.
-6. **Stop the dev server.** Find the process you started with `lsof -ti :<port>`, check it is this repo's `next dev`, then `kill <pid>`. Do not use `pkill` by name, because other projects may run the same command.
-7. If a screenshot cannot be captured or uploaded, write `Not captured: <reason>`. Never invent or reuse an image from another change.
+7. **Bind the PR** with the ccd_pr tools if available (`get_status`, then `bind_pr` if the PR is not reported). Report the PR link, the CI checks that will run, and what is not verified yet.
 
 ## Output
 
 - The PR link, base branch and board status.
-- Every verification command with its exit code, and anything that was Not run or skipped.
 - The AC table as written in the PR.
-- What is not verified yet (CI on GitHub, the Vercel preview).

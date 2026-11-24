@@ -6,7 +6,7 @@ export const revalidate = 60
 export default function HomePage() {
   return (
     <main className="mx-auto flex min-h-screen max-w-site flex-col justify-center gap-4 px-4 tablet:px-6 desktop:px-8">
-      <h1 className="text-[32px] leading-tight font-bold tablet:text-[44px] desktop:text-[56px]">
+      <h1 className="text-[2rem] leading-tight font-bold tablet:text-[2.75rem] desktop:text-[3.5rem]">
         Web CMS
       </h1>
       <p className="text-lg text-text-600">

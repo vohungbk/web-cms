@@ -11,6 +11,16 @@ export const paragraph = (text?: string) => ({
   children: text ? [{ type: 'text', version: 1, text, format: 0, mode: 'normal', style: '' }] : [],
 })
 
+export const heading = (tag: string, text: string) => ({
+  type: 'heading',
+  tag,
+  version: 1,
+  format: '',
+  indent: 0,
+  direction: 'ltr' as const,
+  children: [{ type: 'text', version: 1, text, format: 0, mode: 'normal', style: '' }],
+})
+
 export const content = (...children: ReturnType<typeof paragraph>[]) => ({
   root: {
     type: 'root',

@@ -62,7 +62,7 @@ Examples from this repo: `tests/unit/env.spec.ts`, `tests/unit/database.spec.ts`
 
 Do not run any test in this skill. Tests run once, in step 6 of `implement-story`, and nowhere else.
 
-Run `pnpm typecheck && pnpm lint && pnpm format:check` only if `implement-story` is not the caller. Tell the user that the new tests have not been run yet, and which command runs them (`pnpm test --changed main`, `pnpm test:e2e --only-changed=main`). If a new test is expected to fail because the feature is not built yet (a test-first flow), say that clearly and do not mark it as passing.
+Run `pnpm typecheck && pnpm lint && pnpm format:check` only if `implement-story` is not the caller. Tell the user that the new tests have not been run yet, and which command runs them (`pnpm test <new or edited file>`, `pnpm test:e2e <new or edited file>`). If a new test is expected to fail because the feature is not built yet (a test-first flow), say that clearly and do not mark it as passing.
 
 ### 5. Report a coverage matrix
 

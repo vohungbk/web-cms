@@ -106,9 +106,18 @@ This enables the git hooks and installs dependencies. Hooks use `jq`; install it
 - After you change a collection: run `pnpm migrate:create <name>`, then `pnpm migrate`, then `pnpm generate:types`.
 - Integration tests that need a real database run when `TEST_DATABASE_URL` is set. Use a separate empty database for it.
 
-For the first end-to-end run, install a browser with `pnpm exec playwright install chromium`.
+For the first end-to-end run, install the browsers with `pnpm exec playwright install chromium firefox webkit`.
 To use an installed Chrome instead, set `PLAYWRIGHT_CHANNEL=chrome`.
 If port 3000 is busy, set `PORT`, for example `PORT=3100 pnpm test:e2e`.
+
+## Supported browsers
+
+The public site supports the latest two versions of these browsers (PUB-F10-S09). The list is the `browserslist` field in `package.json`.
+
+- Desktop: Chrome, Edge, Firefox and Safari.
+- Mobile: Chrome on Android and Safari on iOS.
+
+Playwright ships one version of each browser per release, so the end-to-end smoke test (`tests/e2e/public-browsers.e2e.spec.ts`) checks the current version only. Edge runs on CI only.
 
 ## Workflow
 

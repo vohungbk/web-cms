@@ -89,10 +89,10 @@ Stop after the plan. Ask: "Approve this plan?"
 6. Verify at the end, after step 5, because it changes the code. Follow `.claude/rules/definition-of-done.md` and show the exit codes. A check that fails is covered by the failure limit above:
    - Check `.env` exists with `test -f .env`. Never read it. If it is missing, ask the user to run `cp .env.example .env` and fill it in.
    - `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm build`.
-   - Tests: run only the tests the change affects, not the whole suite. Tests run here and only here. `create-pr` and the push hook do not run them again, and CI runs the full suite.
-     - Vitest: `pnpm test --changed main` (the tests related to the files changed since `main`).
-     - Playwright, when the change affects pages or the admin: `pnpm test:e2e --only-changed=main`, plus the existing spec files that cover the screens or flows the change touches (see the impact surface in the plan), named one by one. It needs a migrated database. If the database is not reachable, say so and report it as Not run. Use `PORT=3100` if port 3000 is busy.
-     - Show the exit code and how many files and tests ran, and say that only the affected tests ran.
+   - Tests: run only the spec files you added or edited in this change, named one by one, not the whole suite and not the specs that merely import a changed file. Tests run here and only here. `create-pr` and the push hook do not run them again, and CI runs the full suite.
+     - Vitest: `pnpm test <file> <file>`. Never `--changed main`: it follows imports and can pull in almost every spec.
+     - Playwright, when you added or edited an E2E spec: `pnpm test:e2e <file> <file>`. Never `--only-changed=main`, and do not add existing specs for the impact surface. It needs a migrated database. If the database is not reachable, say so and report it as Not run. Use `PORT=3100` if port 3000 is busy.
+     - Show the exit code and how many files and tests ran, and say that only the added or edited spec files ran.
    - When dependencies changed: `pnpm audit --audit-level critical`, and `pnpm outdated` for the package table.
    - A migration is applied only to the local database from the user's `.env`. If you are not sure which database `DATABASE_URL` points to, ask first.
 7. Right after step 6 is green, start the dev server for the user to review. Do not ask first.

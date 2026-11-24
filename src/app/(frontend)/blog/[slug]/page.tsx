@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { RichText } from '@payloadcms/richtext-lexical/react'
 
 import { MediaImage } from '@/components/MediaImage'
+import { headingConverters } from '@/lib/rich-text-headings'
 import { formatPublishedDate } from '@/lib/format-date'
 import { findPublishedPost } from '@/lib/published-posts'
 
@@ -28,7 +29,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
   return (
     <main className="mx-auto max-w-site px-4 py-12 tablet:px-6 desktop:px-8">
       <article>
-        <h1 className="text-[32px] leading-tight font-bold tablet:text-[44px]">{post.title}</h1>
+        <h1 className="text-[2rem] leading-tight font-bold tablet:text-[2.75rem]">{post.title}</h1>
         <p className="mt-2 text-text-600">
           {post.publishedAt && (
             <time dateTime={post.publishedAt}>{formatPublishedDate(post.publishedAt)}</time>
@@ -43,7 +44,13 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
         )}
         {post.content && (
           <div className="mt-8 text-lg">
-            <RichText data={post.content} />
+            <RichText
+              data={post.content}
+              converters={({ defaultConverters }) => ({
+                ...defaultConverters,
+                ...headingConverters,
+              })}
+            />
           </div>
         )}
       </article>
