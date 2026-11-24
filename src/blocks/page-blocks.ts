@@ -51,6 +51,8 @@ export const PAGE_BLOCKS: Block[] = [
         name: 'buttonLabel',
         type: 'text',
         label: 'Button label',
+        // Default call to action of the Home hero (PUB-F01 Q3). The administrator can change or clear it.
+        defaultValue: 'Contact us',
         validate: validateHeroButtonLabel,
         admin: { description: 'Optional. Set the button label and link together.' },
       },
@@ -58,6 +60,7 @@ export const PAGE_BLOCKS: Block[] = [
         name: 'buttonLink',
         type: 'text',
         label: 'Button link',
+        defaultValue: '/contact',
         validate: validateHeroButtonLink,
         admin: { description: 'A web address, email, phone, path such as /contact, or #anchor.' },
       },

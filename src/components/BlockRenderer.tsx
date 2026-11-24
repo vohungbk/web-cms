@@ -1,6 +1,6 @@
 import { RichText } from '@payloadcms/richtext-lexical/react'
 import Link from 'next/link'
-import type { ReactNode } from 'react'
+import { Fragment, type ReactNode } from 'react'
 
 import { MediaImage } from '@/components/MediaImage'
 import { PAGE_BLOCK_SLUGS } from '@/blocks/page-blocks'
@@ -67,6 +67,75 @@ function Hero({ block }: { block: BlockOf<'hero'> }) {
         </div>
       )}
     </div>
+  )
+}
+
+// Band padding of the Figma Home sections: 48 / 16 on mobile, 64 / 24 from 640 px, and 40 sideways
+// from 1024 px. The content inside is 1200 px wide (max-w-site), so it lines up with the 1280 px frame.
+const BAND_PADDING = 'px-4 py-12 tablet:px-6 tablet:py-16 desktop:px-10'
+const BAND_INNER = 'mx-auto max-w-site'
+
+// Hero of the Figma Home frame. The Home page has no title above it, so the heading is the h1.
+// Two equal columns from 1024 px (588 px each, gap 24, text column padded 40 on the right),
+// stacked below that. The image is 16:9 when stacked and 588 x 464 beside the text. Primary
+// button is 48 px high.
+function HomeHero({ block }: { block: BlockOf<'hero'> }) {
+  const image = usableMedia(block.image)
+  return (
+    <section data-block-type="hero" className={BAND_PADDING}>
+      <div
+        className={`${BAND_INNER} grid items-center gap-8 ${image ? 'desktop:grid-cols-2 desktop:gap-6' : ''}`}
+      >
+        <div className={`flex flex-col gap-6 ${image ? 'desktop:pr-10' : ''}`}>
+          <h1 className="text-[2.25rem] leading-10 font-bold tracking-[-0.01em] tablet:text-[2.75rem] tablet:leading-[3.1875rem] tablet:tracking-[-0.005em] desktop:text-[3.5rem] desktop:leading-[3.875rem] desktop:tracking-[-0.01em]">
+            {block.heading}
+          </h1>
+          {block.subheading && (
+            <p className="text-[1.0625rem] leading-[1.6875rem] text-text-600 tablet:text-lg tablet:leading-[1.8125rem]">
+              {block.subheading}
+            </p>
+          )}
+          <ButtonLink
+            label={block.buttonLabel}
+            link={block.buttonLink}
+            className={`${BUTTON} min-h-12`}
+          />
+        </div>
+        {image && (
+          <div className="aspect-video overflow-hidden rounded-card desktop:aspect-[588/464] [&_img]:size-full [&_img]:object-cover">
+            <MediaImage media={image} sizes="(min-width: 1024px) 588px, 100vw" />
+          </div>
+        )}
+      </div>
+    </section>
+  )
+}
+
+// The introduction of the Figma Home frame: a Rich text block on the light band right under the
+// hero. Headings inside it follow the Figma H2 (26/31, 32/38 from 640 px). An empty block was
+// already filtered out, so no empty band is drawn (PUB-F01-S02-AC03).
+function HomeIntroduction({ block }: { block: BlockOf<'richText'> }) {
+  return (
+    <section data-block-type="richText" className={`bg-surface-50 ${BAND_PADDING} desktop:py-12`}>
+      <div
+        className={`${BAND_INNER} flex flex-col gap-5 text-[1.0625rem] leading-[1.6875rem] text-text-600 tablet:text-lg tablet:leading-[1.8125rem] [&_h2]:text-[1.625rem] [&_h2]:leading-[1.9375rem] [&_h2]:font-bold [&_h2]:text-text-900 tablet:[&_h2]:text-[2rem] tablet:[&_h2]:leading-[2.375rem]`}
+      >
+        <RichTextContent block={block} />
+      </div>
+    </section>
+  )
+}
+
+function RichTextContent({ block }: { block: BlockOf<'richText'> }) {
+  return (
+    <RichText
+      data={block.content}
+      converters={({ defaultConverters }) => ({
+        ...defaultConverters,
+        ...safeLinkConverters,
+        ...headingConverters,
+      })}
+    />
   )
 }
 
@@ -247,16 +316,7 @@ function BlockContent({ block }: { block: Block }) {
     case 'hero':
       return <Hero block={block} />
     case 'richText':
-      return (
-        <RichText
-          data={block.content}
-          converters={({ defaultConverters }) => ({
-            ...defaultConverters,
-            ...safeLinkConverters,
-            ...headingConverters,
-          })}
-        />
-      )
+      return <RichTextContent block={block} />
     case 'imageWithText':
       return <ImageWithText block={block} />
     case 'servicesList':
@@ -282,34 +342,62 @@ const OWN_SECTION: Array<Block['blockType']> = [
   'contactDetails',
 ]
 
+// Blocks of the Home page that are not bands sit in the same container as the other pages.
+const HOME_CONTAINER = 'mx-auto max-w-site px-4 tablet:px-6 desktop:px-8'
+
 // Shows the blocks in the stored order (CMS-F03 R7). A block of a type that no longer exists, or
 // one that lacks data it cannot be shown without, is skipped and logged on the server, so one bad
 // block never breaks the page (PUB-F08 R11). The log has the block id and slug, never its content.
-export function BlockRenderer({ blocks, pageSlug }: { blocks: Page['layout']; pageSlug?: string }) {
-  const shown = (blocks ?? []).filter((block) => {
-    const reason = skipReason(block)
-    if (reason) {
-      console.warn(
-        `[block-renderer] skipped block type=${block.blockType} id=${block.id} page=${pageSlug ?? ''}: ${reason}`,
-      )
-    }
-    return !reason
-  })
+// On the Home page (`home`), the first Hero is the Figma Home hero with the page h1, and the first
+// Rich text block is the introduction band (PUB-F01 R1, R2). The page has no title above them.
+export function BlockRenderer({
+  blocks,
+  pageSlug,
+  home = false,
+}: {
+  blocks: Page['layout']
+  pageSlug?: string
+  home?: boolean
+}) {
+  const shown = (blocks ?? [])
+    .filter((block) => {
+      const reason = skipReason(block)
+      if (reason) {
+        console.warn(
+          `[block-renderer] skipped block type=${block.blockType} id=${block.id} page=${pageSlug ?? ''}: ${reason}`,
+        )
+      }
+      return !reason
+    })
+    // An empty Rich text block leaves no blank area (PUB-F08-S02-AC03).
+    .filter((block) => block.blockType !== 'richText' || !isEmptyRichText(block.content))
+  const firstHero = home ? shown.find((block) => block.blockType === 'hero') : undefined
+  const firstText = home ? shown.find((block) => block.blockType === 'richText') : undefined
 
   return (
     <>
-      {shown
-        // An empty Rich text block leaves no blank area (PUB-F08-S02-AC03).
-        .filter((block) => block.blockType !== 'richText' || !isEmptyRichText(block.content))
-        .map((block) =>
-          OWN_SECTION.includes(block.blockType) ? (
-            <BlockContent key={block.id} block={block} />
-          ) : (
-            <BlockSection key={block.id} type={block.blockType}>
-              <BlockContent block={block} />
-            </BlockSection>
-          ),
-        )}
+      {shown.map((block) => {
+        if (block.blockType === 'hero' && block === firstHero) {
+          return <HomeHero key={block.id} block={block} />
+        }
+        if (block.blockType === 'richText' && block === firstText) {
+          return <HomeIntroduction key={block.id} block={block} />
+        }
+        const content = OWN_SECTION.includes(block.blockType) ? (
+          <BlockContent block={block} />
+        ) : (
+          <BlockSection type={block.blockType}>
+            <BlockContent block={block} />
+          </BlockSection>
+        )
+        return home ? (
+          <div key={block.id} className={HOME_CONTAINER}>
+            {content}
+          </div>
+        ) : (
+          <Fragment key={block.id}>{content}</Fragment>
+        )
+      })}
     </>
   )
 }

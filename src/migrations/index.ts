@@ -16,6 +16,7 @@ import * as migration_20261124_030802_add_hero_text_image_block_fields from './2
 import * as migration_20261124_035346_add_services_posts_cta_testimonials_fields from './20261124_035346_add_services_posts_cta_testimonials_fields';
 import * as migration_20261124_042527_add_categories from './20261124_042527_add_categories';
 import * as migration_20261124_044046_assign_categories_to_posts from './20261124_044046_assign_categories_to_posts';
+import * as migration_20261124_131842_add_hero_default_cta from './20261124_131842_add_hero_default_cta';
 
 export const migrations = [
   {
@@ -106,6 +107,11 @@ export const migrations = [
   {
     up: migration_20261124_044046_assign_categories_to_posts.up,
     down: migration_20261124_044046_assign_categories_to_posts.down,
-    name: '20261124_044046_assign_categories_to_posts'
+    name: '20261124_044046_assign_categories_to_posts',
+  },
+  {
+    up: migration_20261124_131842_add_hero_default_cta.up,
+    down: migration_20261124_131842_add_hero_default_cta.down,
+    name: '20261124_131842_add_hero_default_cta'
   },
 ];

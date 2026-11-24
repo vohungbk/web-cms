@@ -141,7 +141,8 @@ test.describe('hero block (PUB-F08-S01)', () => {
     page,
   }) => {
     const slug = `${tag}-hero-min`
-    await createPage(slug, [hero(`${tag} Only heading`)])
+    // An empty label and link: a Hero created without them gets the default Contact us button.
+    await createPage(slug, [hero(`${tag} Only heading`, { buttonLabel: '', buttonLink: '' })])
 
     await page.goto(`/${slug}`)
     const block = page.locator('section[data-block-type="hero"]')

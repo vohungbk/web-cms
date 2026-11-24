@@ -474,3 +474,76 @@ describe('headings in rich text (PUB-F10-S05-AC02)', () => {
     expect(container.querySelector(tag)?.textContent).toBe('Section')
   })
 })
+
+describe('Home page blocks (PUB-F01-S01, S02, S05)', () => {
+  const homeHero = {
+    id: 'h',
+    blockType: 'hero' as const,
+    heading: 'Clear thinking',
+    subheading: 'Expert advice',
+    image: media(),
+    buttonLabel: 'Contact us',
+    buttonLink: '/contact',
+  }
+
+  it('should make the hero heading the h1 on the Home page (AC01)', () => {
+    const { container } = render(<BlockRenderer blocks={[homeHero]} home />)
+    expect(container.querySelector('h1')?.textContent).toBe('Clear thinking')
+    expect(container.querySelector('h2')).toBeNull()
+  })
+
+  it('should keep the hero heading an h2 on other pages', () => {
+    const { container } = render(<BlockRenderer blocks={[homeHero]} />)
+    expect(container.querySelector('h1')).toBeNull()
+    expect(container.querySelector('h2')?.textContent).toBe('Clear thinking')
+  })
+
+  it('should show the hero content set in the CMS (AC02)', () => {
+    const { container } = render(<BlockRenderer blocks={[homeHero]} home />)
+    expect(container.textContent).toContain('Expert advice')
+    expect(container.querySelector('img')?.getAttribute('alt')).toBe('A cat')
+  })
+
+  it('should show the call to action with its configured label and destination (S05 AC01, AC02)', () => {
+    const { container } = render(<BlockRenderer blocks={[homeHero]} home />)
+    const link = container.querySelector('a')
+    expect(link?.textContent).toBe('Contact us')
+    expect(link?.getAttribute('href')).toBe('/contact')
+  })
+
+  it('should leave out the call to action when its link is not safe', () => {
+    const { container } = render(
+      <BlockRenderer blocks={[{ ...homeHero, buttonLink: 'javascript:alert(1)' }]} home />,
+    )
+    expect(container.querySelector('a')).toBeNull()
+  })
+
+  it('should show the hero first and the introduction below it (S02 AC01)', () => {
+    const { container } = render(<BlockRenderer blocks={[homeHero, richText('i')]} home />)
+    expect(types(container)).toEqual(['hero', 'richText'])
+  })
+
+  it('should put only the first Rich text block on the introduction band', () => {
+    const { container } = render(
+      <BlockRenderer blocks={[homeHero, richText('1'), richText('2')]} home />,
+    )
+    const bands = [...container.querySelectorAll('section')].filter((s) =>
+      s.className.includes('bg-surface-50'),
+    )
+    expect(bands).toHaveLength(1)
+  })
+
+  it('should draw no introduction band when the Rich text is empty (S02 AC03)', () => {
+    const empty = { id: 'e', blockType: 'richText' as const, content: text('') }
+    const { container } = render(<BlockRenderer blocks={[homeHero, empty]} home />)
+    expect(types(container)).toEqual(['hero'])
+  })
+
+  it('should show the hero without an image using the full width', () => {
+    const { container } = render(
+      <BlockRenderer blocks={[{ ...homeHero, image: media(null) }]} home />,
+    )
+    expect(container.querySelector('img')).toBeNull()
+    expect(container.querySelector('section > div')?.className).not.toContain('grid-cols-2')
+  })
+})
