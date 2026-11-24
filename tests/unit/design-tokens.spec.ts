@@ -37,6 +37,16 @@ describe('design tokens', () => {
     expect(css).toContain('--breakpoint-desktop: 1024px;')
   })
 
+  it('should wrap long words so content does not overflow the page', () => {
+    expect(css).toContain('overflow-wrap: anywhere;')
+  })
+
+  it('should animate the menu drawer and switch animation off for reduced motion', () => {
+    expect(css).toContain('--animate-drawer-in:')
+    expect(css).toContain('--animate-drawer-out:')
+    expect(css).toContain('prefers-reduced-motion: reduce')
+  })
+
   it('should use Inter as the base font', () => {
     expect(css).toContain("'Inter Variable'")
   })

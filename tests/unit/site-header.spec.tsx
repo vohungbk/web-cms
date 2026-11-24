@@ -5,6 +5,8 @@ import { SiteHeader } from '@/components/SiteHeader'
 
 const getSiteSettings = vi.hoisted(() => vi.fn())
 vi.mock('@/lib/site-settings', () => ({ getSiteSettings }))
+// The header holds the main menu, which reads the current path.
+vi.mock('next/navigation', () => ({ usePathname: () => '/' }))
 
 const logo = { url: '/media/logo.png', alt: 'Acme logo', width: 200, height: 50, caption: null }
 const renderHeader = async () => render(await SiteHeader())
