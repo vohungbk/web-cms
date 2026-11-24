@@ -24,8 +24,11 @@ const SECTION_BAND = `${BAND_PADDING} desktop:py-20`
 export const FEATURED_POSTS_COUNT = 3
 
 // Heading of a Home section: Heading Mobile/H2 26/31, then H2 32/38 from 640 px.
-const SECTION_HEADING =
+export const SECTION_HEADING =
   'text-[1.625rem] leading-[1.9375rem] font-bold tablet:text-[2rem] tablet:leading-[2.375rem]'
+
+// Inner column of a Rich text band: body 17/27 (18/29 from 640 px) and Figma H2 headings inside it.
+export const RICH_TEXT_BAND_INNER = `${BAND_INNER} flex flex-col gap-5 text-[1.0625rem] leading-[1.6875rem] text-text-600 tablet:text-lg tablet:leading-[1.8125rem] [&_h2]:text-[1.625rem] [&_h2]:leading-[1.9375rem] [&_h2]:font-bold [&_h2]:text-text-900 tablet:[&_h2]:text-[2rem] tablet:[&_h2]:leading-[2.375rem]`
 
 // Card grid: one column, two from 640 px, three from 1024 px. Cards are 384 px wide with a 24 px gap.
 const CARD_GRID = 'grid gap-6 tablet:grid-cols-2 desktop:grid-cols-3'

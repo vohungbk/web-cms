@@ -4,6 +4,7 @@ import { Suspense } from 'react'
 
 import { BlockRenderer } from '@/components/BlockRenderer'
 import { PageLoading } from '@/components/PageLoading'
+import { ABOUT_SLUG } from '@/lib/about'
 import { HOME_SLUG } from '@/lib/home'
 import { findPublishedPage } from '@/lib/published-pages'
 import { getEnv } from '@/lib/env'
@@ -33,6 +34,17 @@ export default async function PublicPage({ params }: { params: Promise<{ slug: s
   const page = await findPublishedPage(slug)
   // Home is served at the site root only, so /home is not a second copy of it (PUB-F01 R7).
   if (!page || slug === HOME_SLUG) notFound()
+
+  // About has no title above the blocks: its introduction carries the h1 (PUB-F02).
+  if (slug === ABOUT_SLUG) {
+    return (
+      <main>
+        <Suspense fallback={<PageLoading />}>
+          <BlockRenderer blocks={page.layout} pageSlug={slug} about={{ title: page.title }} />
+        </Suspense>
+      </main>
+    )
+  }
 
   return (
     <main className="mx-auto max-w-site px-4 py-12 tablet:px-6 desktop:px-8">
