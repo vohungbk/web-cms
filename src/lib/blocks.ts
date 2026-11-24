@@ -8,6 +8,18 @@ export const UNKNOWN_BLOCKS_MESSAGE =
 
 type WithBlockType = { blockType?: string | null }
 
+type RichTextNode = { type?: string; text?: string; children?: RichTextNode[] }
+
+/** True when the editor content has no text, only empty paragraphs (PUB-F08-S02-AC03). */
+export function isEmptyRichText(content: { root?: { children?: unknown[] } } | null | undefined) {
+  const nodes = (content?.root?.children ?? []) as RichTextNode[]
+  return nodes.every(
+    (node) =>
+      node.type === 'paragraph' &&
+      (node.children ?? []).every((child) => child.type === 'text' && !child.text?.trim()),
+  )
+}
+
 /** Keeps the stored order and drops blocks of a type that no longer exists (CMS-F03 E4, R7). */
 export function keepKnownBlocks<T extends WithBlockType>(
   blocks: readonly T[] | null | undefined,
