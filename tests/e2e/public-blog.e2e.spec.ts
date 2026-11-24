@@ -7,6 +7,8 @@ import { createPost } from './helpers/posts'
 
 // PUB-F04-S01 (View published posts), S02 (Open post), S05 (Cards without image) and S06 (Refresh
 // after publish). Real posts may exist, so every check looks only at the posts this run created.
+// The Blog shows 9 posts a page (PUB-F04-S03), so the posts with a date are dated in 2099 to stay
+// on page 1 whatever else is in the database.
 const tag = `e2e${randomBytes(3).toString('hex')}`
 const DESKTOP = { width: 1280, height: 800 }
 const PNG = Buffer.from(
@@ -57,15 +59,16 @@ test.describe('visitor', () => {
   }) => {
     await createPost(tag, `${tag}-old`, 'published', {
       title: `${tag} Old`,
-      publishedAt: '2026-01-10T00:00:00.000Z',
+      publishedAt: '2099-01-10T00:00:00.000Z',
     })
     await createPost(tag, `${tag}-new`, 'published', {
       title: `${tag} New`,
-      publishedAt: '2026-03-10T00:00:00.000Z',
+      publishedAt: '2099-03-10T00:00:00.000Z',
     })
     await createPost(tag, `${tag}-draft`, 'draft', { title: `${tag} Draft` })
 
     await page.goto('/blog')
+    await expect(card(page, `${tag} New`)).toBeVisible()
 
     expect(await ownTitles(page)).toEqual([`${tag} New`, `${tag} Old`])
   })
@@ -76,7 +79,7 @@ test.describe('visitor', () => {
     const slug = `${tag}-full`
     await createPost(tag, slug, 'published', {
       title: `${tag} Full`,
-      publishedAt: '2026-03-01T00:00:00.000Z',
+      publishedAt: '2099-03-01T00:00:00.000Z',
       featuredImage: mediaId,
     })
 
@@ -85,7 +88,7 @@ test.describe('visitor', () => {
     const full = card(page, `${tag} Full`)
     await expect(full.getByRole('heading', { level: 2, name: `${tag} Full` })).toBeVisible()
     await expect(full.getByText(`${tag} excerpt of ${slug}`)).toBeVisible()
-    await expect(full.getByText('1 March 2026')).toBeVisible()
+    await expect(full.getByText('1 March 2099')).toBeVisible()
     await expect(full.locator('img')).toHaveCount(1)
   })
 
@@ -120,12 +123,12 @@ test.describe('visitor', () => {
     const withImage = `${tag}-with-image`
     await createPost(tag, withImage, 'published', {
       title: `${tag} With image`,
-      publishedAt: '2026-03-03T00:00:00.000Z',
+      publishedAt: '2099-03-03T00:00:00.000Z',
       featuredImage: mediaId,
     })
     await createPost(tag, `${tag}-no-image`, 'published', {
       title: `${tag} No image`,
-      publishedAt: '2026-03-02T00:00:00.000Z',
+      publishedAt: '2099-03-02T00:00:00.000Z',
     })
 
     await page.goto('/blog')
@@ -142,7 +145,8 @@ test.describe('visitor', () => {
 
   test('should add a post to the Blog when it is published (S06 AC01)', async ({ page }) => {
     const slug = `${tag}-late`
-    await createPost(tag, slug, 'draft', { title: `${tag} Late` })
+    // A post needs its content before it can be published.
+    await createPost(tag, slug, 'draft', { title: `${tag} Late`, withContent: true })
 
     await setStatus(slug, 'published')
     await page.goto('/blog')

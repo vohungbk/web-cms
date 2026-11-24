@@ -127,12 +127,12 @@ type PostCardData = Awaited<ReturnType<typeof findPublishedPosts>>[number]
 // Article card of the Figma Home and Blog frames: image, then title, excerpt and date with 24 px
 // padding and 12 px gap. The whole card opens the post. A post without a usable image shows
 // without the image area (PUB-F04-S05). The image height differs by page: Home fixes it at 202.5 px,
-// Blog keeps 16:9 (`aspect-video`).
+// Blog keeps 16:9 (`aspect-video`) on mobile and tablet and 202.5 px from 1024 px.
 export function PostCard({
   post,
   testId,
   underHeading,
-  imageClassName = 'aspect-video',
+  imageClassName = 'aspect-video desktop:aspect-auto desktop:h-[202.5px]',
 }: {
   post: PostCardData
   testId: string
