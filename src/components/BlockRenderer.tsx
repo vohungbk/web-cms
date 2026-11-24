@@ -6,6 +6,7 @@ import { MediaImage } from '@/components/MediaImage'
 import { PAGE_BLOCK_SLUGS } from '@/blocks/page-blocks'
 import { isEmptyRichText, keepCompleteEntries, missingField } from '@/lib/blocks'
 import { formatPublishedDate } from '@/lib/format-date'
+import { LINK } from '@/lib/link-styles'
 import { findPublishedPosts } from '@/lib/published-posts'
 import { findAllServices, findFeaturedServices } from '@/lib/services'
 import { getSiteSettings } from '@/lib/site-settings'
@@ -19,7 +20,6 @@ type Block = NonNullable<Page['layout']>[number]
 type BlockOf<T extends Block['blockType']> = Extract<Block, { blockType: T }>
 
 // A button without a label, or with a link that is not safe, is left out.
-const LINK = 'text-primary-600 hover:underline'
 // Primary button of the Figma design: 44 px high, Label/Button 16/24.
 const BUTTON =
   'inline-flex min-h-11 items-center self-start rounded-control bg-primary-600 px-6 text-base leading-6 font-semibold text-white hover:bg-primary-700'
@@ -204,17 +204,14 @@ export async function ContactDetails() {
       <ul className="flex flex-col gap-2">
         {contactEmail && (
           <li>
-            <a href={`mailto:${contactEmail}`} className="text-primary-600 hover:underline">
+            <a href={`mailto:${contactEmail}`} className={LINK}>
               {contactEmail}
             </a>
           </li>
         )}
         {contactPhone && (
           <li>
-            <a
-              href={`tel:${contactPhone.replace(/\s/g, '')}`}
-              className="text-primary-600 hover:underline"
-            >
+            <a href={`tel:${contactPhone.replace(/\s/g, '')}`} className={LINK}>
               {contactPhone}
             </a>
           </li>

@@ -1,5 +1,6 @@
 import { RichText } from '@payloadcms/richtext-lexical/react'
 
+import { LINK } from '@/lib/link-styles'
 import { safeLinkConverters } from '@/lib/safe-link-converter'
 import { socialLabel } from '@/lib/social-platforms'
 import { getSiteSettings } from '@/lib/site-settings'
@@ -26,17 +27,14 @@ export async function SiteFooter() {
           <ul className="flex flex-col gap-2 tablet:flex-row tablet:gap-6">
             {contactEmail && (
               <li>
-                <a href={`mailto:${contactEmail}`} className="text-primary-600 hover:underline">
+                <a href={`mailto:${contactEmail}`} className={LINK}>
                   {contactEmail}
                 </a>
               </li>
             )}
             {contactPhone && (
               <li>
-                <a
-                  href={`tel:${contactPhone.replace(/[^\d+]/g, '')}`}
-                  className="text-primary-600 hover:underline"
-                >
+                <a href={`tel:${contactPhone.replace(/[^\d+]/g, '')}`} className={LINK}>
                   {contactPhone}
                 </a>
               </li>
@@ -47,12 +45,7 @@ export async function SiteFooter() {
           <ul aria-label="Social links" className="flex flex-wrap gap-x-6 gap-y-2">
             {socialLinks.map(({ platform, url }, index) => (
               <li key={`${platform}-${index}`}>
-                <a
-                  href={url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-primary-600 hover:underline"
-                >
+                <a href={url} target="_blank" rel="noopener noreferrer" className={LINK}>
                   {socialLabel(platform)}
                 </a>
               </li>
