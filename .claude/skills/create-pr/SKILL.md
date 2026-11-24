@@ -49,7 +49,7 @@ Run this only because the user asked for it. Pushing is outward-facing.
 
 4. **Read the ticket**: `gh issue view <number> --repo vohungbk/web-cms`. Copy every AC row verbatim.
 
-6. **Fill the template.** Load the `pr-description` skill and fill `.github/PULL_REQUEST_TEMPLATE.md`:
+5. **Fill the template.** Load the `pr-description` skill and fill `.github/PULL_REQUEST_TEMPLATE.md`:
    - `Closes #<number>`.
    - AC table with status (Pass / Fail / Block / Skip / Not run). Each status must match what was really run.
    - Impact assessment from the actual diff (`git diff main...HEAD`).
@@ -58,15 +58,14 @@ Run this only because the user asked for it. Pushing is outward-facing.
    - Note any new migration, new environment variable, or held-back package.
    - Bug Fix Analysis only for `fix` branches.
 
-7. **Push and create the PR.**
+6. **Push and create the PR.**
    - `git push -u origin <branch>` (never force push). The `.githooks/pre-push` hook runs typecheck, lint and format check, so a failure there means the push did not happen. Fix and retry.
    - `gh pr create --base <base> --title "<title>" --body-file <file>`.
    - Title follows `.claude/rules/git-workflow.md`: short, imperative, no emojis, for example `Scaffold Next.js and Payload app`.
    - Write the body file in the scratchpad directory, not in the repo.
    - End the body with the attribution line the session requires for pull requests, if any.
 
-
-9. **Bind the PR** with the ccd_pr tools if available (`get_status`, then `bind_pr` if the PR is not reported). Report the PR link, the CI checks that will run, and what is not verified yet.
+7. **Bind the PR** with the ccd_pr tools if available (`get_status`, then `bind_pr` if the PR is not reported). Report the PR link, the CI checks that will run, and what is not verified yet.
 
 ## Output
 
