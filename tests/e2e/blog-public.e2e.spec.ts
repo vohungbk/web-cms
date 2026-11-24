@@ -46,7 +46,7 @@ test.describe('visitor', () => {
 
     await expect(page.getByRole('heading', { level: 1, name: `${tag} Detail post` })).toBeVisible()
     await expect(page.getByText(`${tag} body`)).toBeVisible()
-    await expect(page.getByText('1 March 2026')).toBeVisible()
+    await expect(page.getByText('1 Mar 2026')).toBeVisible()
   })
 
   test('should get not found for a draft post (CMS-F04-S08-AC05)', async ({ request }) => {
