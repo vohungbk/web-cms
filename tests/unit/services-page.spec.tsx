@@ -81,6 +81,25 @@ describe('Services catalogue (PUB-F03-S01)', () => {
   })
 })
 
+describe('Services list links (PUB-F03-S03-AC01, AC02)', () => {
+  it('should link every service to its detail address /services/{slug}', async () => {
+    vi.mocked(findAllServices).mockResolvedValue([service(1, 'Alpha'), service(2, 'Beta')])
+
+    const { container } = render(await ServicesCatalogue())
+
+    const hrefs = [...container.querySelectorAll('a')].map((a) => a.getAttribute('href'))
+    expect(hrefs).toEqual(['/services/alpha', '/services/beta'])
+  })
+
+  it('should name the service in each link so it is clear to a screen reader', async () => {
+    vi.mocked(findAllServices).mockResolvedValue([service(1, 'Alpha')])
+
+    render(await ServicesCatalogue())
+
+    expect(screen.getByRole('link', { name: 'Explore service: Alpha' })).toBeTruthy()
+  })
+})
+
 describe('Services empty state (PUB-F03-S07)', () => {
   it('should show a friendly message and no list when there are no services (AC01, AC03, AC04)', async () => {
     const { container } = render(await ServicesCatalogue())

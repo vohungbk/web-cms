@@ -13,6 +13,12 @@ import type { Page } from '@/payload-types'
 type Block = NonNullable<Page['layout']>[number]
 export type ImageWithTextBlock = Extract<Block, { blockType: 'imageWithText' }>
 
+// Page heading and lead text of the Figma About, Services and Service detail frames.
+export const PAGE_H1 =
+  'text-[2.25rem] leading-10 font-bold tracking-[-0.01em] tablet:text-[2.75rem] tablet:leading-[3.1875rem] tablet:tracking-[-0.005em]'
+export const PAGE_LEAD =
+  'text-[1.0625rem] leading-[1.6875rem] text-text-600 tablet:text-lg tablet:leading-[1.8125rem]'
+
 // Page introduction of the Figma About and Services frames (PUB-F02-S01, PUB-F03-S01): 48 / 16 on mobile, 64 / 24 from 640 px
 // and 40 sideways from 1024 px, gap 32 (20 on desktop). The heading is the page h1. It is the
 // Hero block of the page, or the page title when the page has no Hero.
@@ -32,14 +38,8 @@ export function PageIntro({
       className={`px-4 pt-12 tablet:px-6 tablet:pt-16 desktop:px-10 ${bottom}`}
     >
       <div className={`${BAND_INNER} flex flex-col gap-8 desktop:gap-5`}>
-        <h1 className="text-[2.25rem] leading-10 font-bold tracking-[-0.01em] tablet:text-[2.75rem] tablet:tracking-[-0.005em] tablet:leading-[3.1875rem]">
-          {heading}
-        </h1>
-        {subheading && (
-          <p className="text-[1.0625rem] leading-[1.6875rem] text-text-600 tablet:text-lg tablet:leading-[1.8125rem]">
-            {subheading}
-          </p>
-        )}
+        <h1 className={PAGE_H1}>{heading}</h1>
+        {subheading && <p className={PAGE_LEAD}>{subheading}</p>}
       </div>
     </section>
   )

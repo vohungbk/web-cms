@@ -1,4 +1,7 @@
+import Link from 'next/link'
+
 import { BAND_INNER, CARD, CARD_LIST, ItemTitle, ServiceIcon } from '@/components/HomeSections'
+import { TEXT_LINK } from '@/lib/link-styles'
 import { findAllServices } from '@/lib/services'
 
 export const NO_SERVICES_MESSAGE = 'No services are available yet. Please check back soon.'
@@ -24,13 +27,22 @@ export async function ServicesCatalogue() {
               <li
                 key={service.id}
                 data-testid="services-catalogue-item"
-                className={`${CARD} flex flex-col gap-6 p-8`}
+                className={`${CARD} relative flex flex-col gap-6 p-8`}
               >
                 {service.image && <ServiceIcon image={service.image} />}
                 <div className="flex flex-col gap-3">
                   <ItemTitle underHeading={false}>{service.title}</ItemTitle>
                   <p className="text-base leading-[1.625rem] text-text-600">{service.summary}</p>
                 </div>
+                {/* The whole card opens the detail page, and the link names it (PUB-F03-S03). */}
+                <Link
+                  href={`/services/${service.slug}`}
+                  className={`${TEXT_LINK} self-start after:absolute after:inset-0`}
+                >
+                  Explore service
+                  <span className="sr-only">: {service.title}</span>
+                  <span aria-hidden="true">&rarr;</span>
+                </Link>
               </li>
             ))}
           </ul>
