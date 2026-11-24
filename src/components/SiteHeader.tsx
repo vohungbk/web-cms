@@ -1,6 +1,8 @@
 import Link from 'next/link'
 
+import { MainMenu } from '@/components/MainMenu'
 import { MediaImage } from '@/components/MediaImage'
+import { TOUCH_TARGET } from '@/lib/link-styles'
 import { getSiteSettings } from '@/lib/site-settings'
 
 // Brand area of every public page (CMS-F07 R3). The logo shows when there is one. Without a logo,
@@ -9,17 +11,28 @@ export async function SiteHeader() {
   const { siteName, logo } = await getSiteSettings()
 
   return (
-    <header className="border-b border-border-200">
-      <div className="mx-auto flex min-h-16 max-w-site items-center px-4 tablet:px-6 desktop:px-8">
-        <Link href="/" className="text-lg font-bold text-text-900">
+    <header className="relative border-b border-border-200">
+      <div className="mx-auto flex min-h-20 max-w-site desktop:min-h-22 items-center px-4 tablet:px-6 desktop:px-8">
+        <Link
+          href="/"
+          className={`${TOUCH_TARGET} gap-3 text-xl leading-7 font-semibold text-text-900`}
+        >
           {logo ? (
-            <span className="block w-32">
+            <span className="block size-8 shrink-0 overflow-hidden rounded-control [&_img]:size-full [&_img]:object-cover">
               <MediaImage media={{ ...logo, caption: null }} sizes="128px" />
             </span>
           ) : (
-            siteName
+            // Default avatar of the Figma header: 32 px tile, radius 8, with the first letter.
+            <span
+              aria-hidden="true"
+              className="flex size-8 shrink-0 items-center justify-center rounded-control bg-primary-600 text-base font-semibold text-white"
+            >
+              {siteName.charAt(0).toUpperCase()}
+            </span>
           )}
+          <span>{siteName}</span>
         </Link>
+        <MainMenu />
       </div>
     </header>
   )
