@@ -25,10 +25,13 @@ export const PAGE_LEAD =
 export function PageIntro({
   heading,
   subheading,
+  eyebrow,
   bottom = 'pb-6 desktop:pb-14',
 }: {
   heading: string
   subheading?: string | null
+  // Small label above the heading, as on the Figma Blog frame: Label/Medium 14/20, primary-600.
+  eyebrow?: string
   // Bottom padding: About sits on its story (24 / 56 px), Services above its catalogue (48 / 64 / 56 px).
   bottom?: string
 }) {
@@ -38,6 +41,7 @@ export function PageIntro({
       className={`px-4 pt-12 tablet:px-6 tablet:pt-16 desktop:px-10 ${bottom}`}
     >
       <div className={`${BAND_INNER} flex flex-col gap-8 desktop:gap-5`}>
+        {eyebrow && <p className="text-sm leading-5 font-medium text-primary-600">{eyebrow}</p>}
         <h1 className={PAGE_H1}>{heading}</h1>
         {subheading && <p className={PAGE_LEAD}>{subheading}</p>}
       </div>

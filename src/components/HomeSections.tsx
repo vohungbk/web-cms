@@ -122,6 +122,51 @@ export async function HomeServices({ block }: { block: BlockOf<'servicesList'> }
   )
 }
 
+type PostCardData = Awaited<ReturnType<typeof findPublishedPosts>>[number]
+
+// Article card of the Figma Home and Blog frames: image, then title, excerpt and date with 24 px
+// padding and 12 px gap. The whole card opens the post. A post without a usable image shows
+// without the image area (PUB-F04-S05). The image height differs by page: Home fixes it at 202.5 px,
+// Blog keeps 16:9 (`aspect-video`).
+export function PostCard({
+  post,
+  testId,
+  underHeading,
+  imageClassName = 'aspect-video',
+}: {
+  post: PostCardData
+  testId: string
+  underHeading: boolean
+  imageClassName?: string
+}) {
+  const image = usableMedia(post.featuredImage)
+  return (
+    <li data-testid={testId} className={`${CARD} relative flex flex-col overflow-hidden`}>
+      {image && (
+        <div className={`${imageClassName} overflow-hidden [&_img]:size-full [&_img]:object-cover`}>
+          <MediaImage media={image} sizes="(min-width: 1024px) 384px, 100vw" decorative />
+        </div>
+      )}
+      <div className="flex flex-col gap-3 p-6">
+        <ItemTitle underHeading={underHeading}>
+          <Link
+            href={`/blog/${post.slug}`}
+            className="after:absolute after:inset-0 hover:text-primary-700"
+          >
+            {post.title}
+          </Link>
+        </ItemTitle>
+        <p className="text-base leading-[1.625rem] text-text-600">{post.excerpt}</p>
+        {post.publishedAt && (
+          <time dateTime={post.publishedAt} className="text-sm leading-[1.3125rem] text-text-600">
+            {formatPublishedDate(post.publishedAt)}
+          </time>
+        )}
+      </div>
+    </li>
+  )
+}
+
 // Latest insights of the Figma Home (PUB-F01-S04): the latest 3 published posts. A section without
 // posts is not drawn and shows no error (E2). A post unpublished later is gone on the next render (E5).
 export async function HomeLatestPosts({ block }: { block: BlockOf<'featuredPosts'> }) {
@@ -132,41 +177,15 @@ export async function HomeLatestPosts({ block }: { block: BlockOf<'featuredPosts
       <div className={`${BAND_INNER} flex flex-col gap-8`}>
         <SectionHeader heading={block.heading} linkLabel="All articles" href="/blog" />
         <ul className={CARD_LIST}>
-          {posts.map((post) => {
-            const image = usableMedia(post.featuredImage)
-            return (
-              <li
-                key={post.id}
-                data-testid="featured-post-item"
-                className={`${CARD} relative flex flex-col overflow-hidden`}
-              >
-                {image && (
-                  <div className="h-[202.5px] overflow-hidden [&_img]:size-full [&_img]:object-cover">
-                    <MediaImage media={image} sizes="(min-width: 1024px) 384px, 100vw" decorative />
-                  </div>
-                )}
-                <div className="flex flex-col gap-3 p-6">
-                  <ItemTitle underHeading={!!block.heading}>
-                    <Link
-                      href={`/blog/${post.slug}`}
-                      className="after:absolute after:inset-0 hover:text-primary-700"
-                    >
-                      {post.title}
-                    </Link>
-                  </ItemTitle>
-                  <p className="text-base leading-[1.625rem] text-text-600">{post.excerpt}</p>
-                  {post.publishedAt && (
-                    <time
-                      dateTime={post.publishedAt}
-                      className="text-sm leading-[1.3125rem] text-text-600"
-                    >
-                      {formatPublishedDate(post.publishedAt)}
-                    </time>
-                  )}
-                </div>
-              </li>
-            )
-          })}
+          {posts.map((post) => (
+            <PostCard
+              key={post.id}
+              post={post}
+              testId="featured-post-item"
+              underHeading={!!block.heading}
+              imageClassName="h-[202.5px]"
+            />
+          ))}
         </ul>
       </div>
     </section>
