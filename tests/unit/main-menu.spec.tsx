@@ -103,3 +103,64 @@ describe('main menu (PUB-F10-S02)', () => {
     expect(row.map((link) => link.textContent)).toEqual(LABELS)
   })
 })
+
+describe('main menu keyboard (PUB-F10-S03, PUB-F10-S04)', () => {
+  beforeEach(() => usePathname.mockReturnValue('/'))
+
+  const finishExitAnimation = () => fireEvent.animationEnd(screen.getByTestId('menu-panel'))
+
+  it('should move focus to the close button when the drawer opens (AC02)', () => {
+    render(<MainMenu />)
+    openMenu()
+
+    expect(document.activeElement).toBe(
+      within(drawer()).getByRole('button', { name: 'Close menu' }),
+    )
+  })
+
+  it('should close the drawer with Escape and return focus to the hamburger (AC02)', () => {
+    render(<MainMenu />)
+    openMenu()
+
+    fireEvent.keyDown(drawer(), { key: 'Escape' })
+    finishExitAnimation()
+
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Open menu' }))
+  })
+
+  it('should wrap Tab from the last item to the close button (AC02, S04-AC03)', () => {
+    render(<MainMenu />)
+    openMenu()
+    const links = within(drawer()).getAllByRole('link')
+    links[links.length - 1].focus()
+
+    fireEvent.keyDown(links[links.length - 1], { key: 'Tab' })
+
+    expect(document.activeElement).toBe(
+      within(drawer()).getByRole('button', { name: 'Close menu' }),
+    )
+  })
+
+  it('should wrap Shift+Tab from the close button to the last item (AC02, S04-AC03)', () => {
+    render(<MainMenu />)
+    openMenu()
+    const close = within(drawer()).getByRole('button', { name: 'Close menu' })
+
+    fireEvent.keyDown(close, { key: 'Tab', shiftKey: true })
+
+    const links = within(drawer()).getAllByRole('link')
+    expect(document.activeElement).toBe(links[links.length - 1])
+  })
+
+  it('should let Tab move on normally from the middle of the drawer', () => {
+    render(<MainMenu />)
+    openMenu()
+    const [home] = within(drawer()).getAllByRole('link')
+    home.focus()
+
+    const notPrevented = fireEvent.keyDown(home, { key: 'Tab' })
+
+    expect(notPrevented).toBe(true)
+  })
+})

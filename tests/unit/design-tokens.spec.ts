@@ -37,6 +37,16 @@ describe('design tokens', () => {
     expect(css).toContain('--breakpoint-desktop: 1024px;')
   })
 
+  it('should draw a 2 px primary focus ring with a 2 px offset on every focused element (PUB-F10-S04-AC01)', () => {
+    expect(css).toMatch(
+      /:focus-visible\s*{\s*outline: 2px solid var\(--color-primary-600\);\s*outline-offset: 2px;\s*}/,
+    )
+  })
+
+  it('should not remove the focus outline anywhere (PUB-F10-S04-AC03)', () => {
+    expect(css).not.toMatch(/outline:\s*(none|0)/)
+  })
+
   it('should wrap long words so content does not overflow the page', () => {
     expect(css).toContain('overflow-wrap: anywhere;')
   })
