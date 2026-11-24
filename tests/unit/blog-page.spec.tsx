@@ -1,62 +1,34 @@
 import { render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const { findPublishedPosts } = vi.hoisted(() => ({ findPublishedPosts: vi.fn() }))
+const { countPublishedPostPages } = vi.hoisted(() => ({ countPublishedPostPages: vi.fn() }))
 
 // The data helper reads the database. Its query is covered by the end-to-end specs.
-vi.mock('@/lib/published-posts', () => ({ findPublishedPosts }))
+vi.mock('@/lib/published-posts', () => ({ countPublishedPostPages }))
+// The list reads the database too, and its own spec covers it. Here only the page is looked at.
+vi.mock('@/components/BlogPosts', () => ({
+  BlogPosts: ({ page, totalPages }: { page: number; totalPages: number }) => (
+    <p data-testid="posts">{`${page}/${totalPages}`}</p>
+  ),
+}))
+vi.mock('next/navigation', () => ({
+  notFound: () => {
+    throw new Error('NEXT_NOT_FOUND')
+  },
+}))
 
-import BlogPage, { revalidate } from '@/app/(frontend)/blog/page'
+import BlogPage from '@/app/(frontend)/blog/page'
 
-const photo = { id: 1, alt: 'Team at a table', url: '/media/a.png', width: 100, height: 80 }
-
-const post = (id: number, title: string, featuredImage: unknown = null, publishedAt?: string) => ({
-  id,
-  title,
-  slug: title.toLowerCase(),
-  excerpt: `${title} excerpt`,
-  publishedAt: publishedAt ?? '2026-10-23T00:00:00.000Z',
-  updatedAt: '',
-  featuredImage: featuredImage as never,
-})
+const open = (page?: string | string[]) =>
+  BlogPage({ searchParams: Promise.resolve(page === undefined ? {} : { page }) })
 
 beforeEach(() => {
-  findPublishedPosts.mockReset().mockResolvedValue([])
+  countPublishedPostPages.mockReset().mockResolvedValue(3)
 })
 
-describe('Blog list (PUB-F04-S01)', () => {
-  it('should keep the order the list gives, which is newest first (AC01)', async () => {
-    findPublishedPosts.mockResolvedValue([post(3, 'Newest'), post(2, 'Middle'), post(1, 'Oldest')])
-
-    render(await BlogPage())
-
-    const titles = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
-    expect(titles).toEqual(['Newest', 'Middle', 'Oldest'])
-  })
-
-  it('should show the title of each post card (AC02)', async () => {
-    findPublishedPosts.mockResolvedValue([post(1, 'Alpha'), post(2, 'Beta')])
-
-    const { container } = render(await BlogPage())
-
-    expect(container.querySelectorAll('[data-testid="blog-post-item"]')).toHaveLength(2)
-    expect(screen.getByRole('heading', { level: 2, name: 'Alpha' })).toBeTruthy()
-  })
-
-  it('should show the excerpt, the image and the date of a post card (AC03)', async () => {
-    findPublishedPosts.mockResolvedValue([post(1, 'Alpha', photo)])
-
-    const { container } = render(await BlogPage())
-
-    expect(screen.getByText('Alpha excerpt')).toBeTruthy()
-    expect(container.querySelectorAll('img')).toHaveLength(1)
-    expect(screen.getByText('23 October 2026').getAttribute('datetime')).toBe(
-      '2026-10-23T00:00:00.000Z',
-    )
-  })
-
+describe('Blog page (PUB-F04)', () => {
   it('should show the page heading as the only h1', async () => {
-    render(await BlogPage())
+    render(await open())
 
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
     expect(
@@ -64,56 +36,58 @@ describe('Blog list (PUB-F04-S01)', () => {
     ).toBeTruthy()
   })
 
-  it('should show a friendly message and no list when there are no posts', async () => {
-    const { container } = render(await BlogPage())
+  it('should show the first page when no page is asked for (S03-AC01)', async () => {
+    render(await open())
 
-    expect(screen.getByText('No posts yet.')).toBeTruthy()
-    expect(container.querySelector('ul')).toBeNull()
-  })
-})
-
-describe('Blog post links (PUB-F04-S02)', () => {
-  it('should link every card to its post at /blog/{slug} (AC01)', async () => {
-    findPublishedPosts.mockResolvedValue([post(1, 'Alpha'), post(2, 'Beta')])
-
-    const { container } = render(await BlogPage())
-
-    const hrefs = [...container.querySelectorAll('li a')].map((a) => a.getAttribute('href'))
-    expect(hrefs).toEqual(['/blog/alpha', '/blog/beta'])
-  })
-})
-
-describe('Blog cards without an image (PUB-F04-S05)', () => {
-  it('should show a card without an image when the post has none (AC01)', async () => {
-    findPublishedPosts.mockResolvedValue([post(1, 'Alpha')])
-
-    const { container } = render(await BlogPage())
-
-    expect(container.querySelector('img')).toBeNull()
-    expect(screen.getByRole('heading', { level: 2, name: 'Alpha' })).toBeTruthy()
-    expect(screen.getByText('Alpha excerpt')).toBeTruthy()
+    expect(screen.getByTestId('posts').textContent).toBe('1/3')
   })
 
-  it('should give a card with and a card without an image the same card style (AC02)', async () => {
-    findPublishedPosts.mockResolvedValue([post(1, 'Alpha', photo), post(2, 'Beta')])
+  it('should show the page that is asked for (S03-AC01)', async () => {
+    render(await open('2'))
 
-    const { container } = render(await BlogPage())
-
-    const [first, second] = [...container.querySelectorAll('[data-testid="blog-post-item"]')]
-    expect(first.className).toBe(second.className)
+    expect(screen.getByTestId('posts').textContent).toBe('2/3')
   })
 
-  it('should show a card without an image when the image file is incomplete', async () => {
-    findPublishedPosts.mockResolvedValue([post(1, 'Alpha', { id: 9, alt: 'x', url: null })])
+  it('should show the last page when it is asked for (S03-AC05)', async () => {
+    render(await open('3'))
 
-    const { container } = render(await BlogPage())
-
-    expect(container.querySelector('img')).toBeNull()
+    expect(screen.getByTestId('posts').textContent).toBe('3/3')
   })
-})
 
-describe('Blog refresh (PUB-F04-S06)', () => {
-  it('should refresh the page at least every 60 seconds (AC03)', () => {
-    expect(revalidate).toBe(60)
+  it('should answer not found for a page beyond the last page (S03-AC02)', async () => {
+    await expect(open('4')).rejects.toThrow('NEXT_NOT_FOUND')
+  })
+
+  it.each(['0', '-1', 'abc', '1.5', '2x', '1234567', ''])(
+    'should answer not found when the page is "%s" (S03-AC02)',
+    async (value) => {
+      await expect(open(value)).rejects.toThrow('NEXT_NOT_FOUND')
+    },
+  )
+
+  it('should answer not found when the page is given twice (S03-AC02)', async () => {
+    await expect(open(['1', '2'])).rejects.toThrow('NEXT_NOT_FOUND')
+  })
+
+  it('should show the empty state and no list when there are no posts (S04-AC01, AC03, AC04)', async () => {
+    countPublishedPostPages.mockResolvedValue(0)
+
+    render(await open())
+
+    expect(screen.getByText('No posts yet')).toBeTruthy()
+    expect(screen.queryByTestId('posts')).toBeNull()
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('should show the empty state for page 1 and answer not found for page 2 without posts (S04-AC02)', async () => {
+    countPublishedPostPages.mockResolvedValue(0)
+
+    await expect(open('2')).rejects.toThrow('NEXT_NOT_FOUND')
+  })
+
+  it('should fail, so the error page can show, when the count cannot be read (S07-AC02)', async () => {
+    countPublishedPostPages.mockRejectedValue(new Error('database down'))
+
+    await expect(open()).rejects.toThrow('database down')
   })
 })
