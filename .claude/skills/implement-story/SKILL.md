@@ -52,8 +52,6 @@ The ticket already has acceptance criteria (AC). Do not rewrite stories or ACs.
 
 1. Explore the repo for the code each AC touches. Follow `CLAUDE.md`, `.claude/rules/typescript-standards.md` and `.claude/rules/web-security.md`. Read the Next.js guide in `node_modules/next/dist/docs/` before using a Next.js API (see `AGENTS.md`).
 2. Output a plan with:
-   - AC to task map (one row per AC: files to change, approach, how it is verified)
-   - Test plan (happy path and at least two edge cases per AC; Vitest for logic and components, Playwright for user flows; scenarios from the ticket first)
    - Data and schema impact: Payload collections or globals, a new migration (`pnpm migrate:create`), regenerated `src/payload-types.ts`, new environment variables (`.env.example` and `src/lib/env.ts`)
    - Impact surface (what else may break, such as the home page, the `/admin` sign-in, CI, deployment)
    - Dependencies to add, each at its latest stable version, and any package that may have to be held back
