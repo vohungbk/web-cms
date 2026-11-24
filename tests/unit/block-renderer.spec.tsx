@@ -1,7 +1,21 @@
 import { render } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { BlockRenderer } from '@/components/BlockRenderer'
+import {
+  BlockRenderer,
+  ContactDetails,
+  FEATURED_POSTS_COUNT,
+  FeaturedPosts,
+  ServicesList,
+} from '@/components/BlockRenderer'
+import { findPublishedPosts } from '@/lib/published-posts'
+import { findAllServices, findFeaturedServices } from '@/lib/services'
+import { getSiteSettings } from '@/lib/site-settings'
+
+// The data helpers read the database. Their queries are covered by the end-to-end specs.
+vi.mock('@/lib/services', () => ({ findAllServices: vi.fn(), findFeaturedServices: vi.fn() }))
+vi.mock('@/lib/published-posts', () => ({ findPublishedPosts: vi.fn() }))
+vi.mock('@/lib/site-settings', () => ({ getSiteSettings: vi.fn() }))
 
 const text = (value: string) => ({
   root: {
@@ -25,6 +39,13 @@ const richText = (id: string) => ({
   blockType: 'richText' as const,
   content: text('Body'),
 })
+const cta = (id: string) => ({
+  id,
+  blockType: 'cta' as const,
+  heading: 'Join us',
+  buttonLabel: 'Contact',
+  buttonLink: '/contact',
+})
 const media = (url: string | null = '/media/a.png') =>
   ({ id: 1, alt: 'A cat', url, width: 100, height: 80, updatedAt: '', createdAt: '' }) as never
 
@@ -33,21 +54,13 @@ const types = (container: HTMLElement) =>
 
 describe('block renderer (CMS-F03-S03-AC03)', () => {
   it('should render the blocks in the stored order', () => {
-    const { container } = render(
-      <BlockRenderer blocks={[{ id: '1', blockType: 'cta' }, hero('2'), richText('3')]} />,
-    )
+    const { container } = render(<BlockRenderer blocks={[cta('1'), hero('2'), richText('3')]} />)
     expect(types(container)).toEqual(['cta', 'hero', 'richText'])
   })
 
   it('should skip a block of a removed type and keep the rest (CMS-F03-S11-AC02)', () => {
     const { container } = render(
-      <BlockRenderer
-        blocks={[
-          hero('1'),
-          { id: '2', blockType: 'gallery' } as never,
-          { id: '3', blockType: 'cta' },
-        ]}
-      />,
+      <BlockRenderer blocks={[hero('1'), { id: '2', blockType: 'gallery' } as never, cta('3')]} />,
     )
     expect(types(container)).toEqual(['hero', 'cta'])
   })
@@ -137,5 +150,190 @@ describe('image with text block (CMS-F03-S05-AC04, AC05)', () => {
     expect(
       container.querySelector('[data-image-position]')?.getAttribute('data-image-position'),
     ).toBe(position)
+  })
+})
+
+const service = (id: number, title: string) => ({
+  id,
+  title,
+  slug: title,
+  summary: `${title} summary`,
+  image: null,
+  isFeatured: false,
+  updatedAt: '',
+  createdAt: '',
+})
+const post = (id: number, title: string) => ({
+  id,
+  title,
+  slug: title.toLowerCase(),
+  excerpt: `${title} excerpt`,
+  publishedAt: '2026-11-01T00:00:00.000Z',
+  updatedAt: '',
+})
+
+describe('services list block (CMS-F03-S06-AC01, AC03, AC04)', () => {
+  beforeEach(() => {
+    vi.mocked(findAllServices)
+      .mockReset()
+      .mockResolvedValue([service(1, 'Alpha'), service(2, 'Beta')])
+    vi.mocked(findFeaturedServices)
+      .mockReset()
+      .mockResolvedValue([service(2, 'Beta')])
+  })
+
+  const block = (mode: 'all' | 'featured', heading?: string) => ({
+    id: '1',
+    blockType: 'servicesList' as const,
+    mode,
+    heading,
+  })
+
+  it('should show all services in all mode', async () => {
+    const { container } = render(await ServicesList({ block: block('all') }))
+    expect([...container.querySelectorAll('h3')].map((h) => h.textContent)).toEqual([
+      'Alpha',
+      'Beta',
+    ])
+    expect(findFeaturedServices).not.toHaveBeenCalled()
+  })
+
+  it('should show only featured services in featured mode', async () => {
+    const { container } = render(await ServicesList({ block: block('featured') }))
+    expect([...container.querySelectorAll('h3')].map((h) => h.textContent)).toEqual(['Beta'])
+  })
+
+  it('should show the heading when it is set and omit it when empty', async () => {
+    const withHeading = render(await ServicesList({ block: block('all', 'Our services') }))
+    expect(withHeading.container.querySelector('h2')?.textContent).toBe('Our services')
+    const without = render(await ServicesList({ block: block('all') }))
+    expect(without.container.querySelector('h2')).toBeNull()
+  })
+
+  it('should show no items when there are no services', async () => {
+    vi.mocked(findAllServices).mockResolvedValue([])
+    const { container } = render(await ServicesList({ block: block('all') }))
+    expect(container.querySelectorAll('li')).toHaveLength(0)
+  })
+})
+
+describe('featured posts block (CMS-F03-S06-AC02, AC03, AC05)', () => {
+  const block = (heading?: string) => ({ id: '1', blockType: 'featuredPosts' as const, heading })
+
+  beforeEach(() => {
+    vi.mocked(findPublishedPosts)
+      .mockReset()
+      .mockResolvedValue([post(1, 'One'), post(2, 'Two'), post(3, 'Three')])
+  })
+
+  it('should ask for the latest 3 published posts', async () => {
+    render(await FeaturedPosts({ block: block() }))
+    expect(FEATURED_POSTS_COUNT).toBe(3)
+    expect(findPublishedPosts).toHaveBeenCalledWith(3)
+  })
+
+  it('should link each post to its blog page', async () => {
+    const { container } = render(await FeaturedPosts({ block: block('News') }))
+    expect(container.querySelector('h2')?.textContent).toBe('News')
+    expect([...container.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([
+      '/blog/one',
+      '/blog/two',
+      '/blog/three',
+    ])
+  })
+
+  it('should omit the heading when it is empty', async () => {
+    const { container } = render(await FeaturedPosts({ block: block() }))
+    expect(container.querySelector('h2')).toBeNull()
+  })
+
+  it('should show no items when there are no published posts', async () => {
+    vi.mocked(findPublishedPosts).mockResolvedValue([])
+    const { container } = render(await FeaturedPosts({ block: block() }))
+    expect(container.querySelectorAll('li')).toHaveLength(0)
+  })
+})
+
+describe('call to action block (CMS-F03-S07-AC05)', () => {
+  it('should show a button that goes to the destination', () => {
+    const { container } = render(<BlockRenderer blocks={[cta('1')]} />)
+    expect(container.querySelector('h2')?.textContent).toBe('Join us')
+    const link = container.querySelector('a')
+    expect(link?.getAttribute('href')).toBe('/contact')
+    expect(link?.textContent).toBe('Contact')
+  })
+
+  it('should show the optional text', () => {
+    const { container } = render(<BlockRenderer blocks={[{ ...cta('1'), text: 'Talk to us' }]} />)
+    expect(container.textContent).toContain('Talk to us')
+  })
+
+  it.each(['javascript:alert(1)', 'data:text/html,x'])(
+    'should not make a link of the unsafe destination %j',
+    (buttonLink) => {
+      const { container } = render(<BlockRenderer blocks={[{ ...cta('1'), buttonLink }]} />)
+      expect(container.querySelector('a')).toBeNull()
+    },
+  )
+})
+
+describe('testimonials block (CMS-F03-S08-AC02, AC03)', () => {
+  const block = (
+    entries: Array<{ id: string; quote: string; name: string; roleOrCompany?: string }>,
+  ) => ({
+    id: '1',
+    blockType: 'testimonials' as const,
+    entries,
+  })
+
+  it('should show each quote and name, with the role or company when set', () => {
+    const { container } = render(
+      <BlockRenderer
+        blocks={[
+          block([
+            { id: 'a', quote: 'Great', name: 'Ann', roleOrCompany: 'Acme' },
+            { id: 'b', quote: 'Fine', name: 'Bob' },
+          ]),
+        ]}
+      />,
+    )
+    expect([...container.querySelectorAll('blockquote')].map((q) => q.textContent)).toEqual([
+      'Great',
+      'Fine',
+    ])
+    expect(container.textContent).toContain('Ann')
+    expect(container.textContent).toContain('Acme')
+    expect(container.querySelectorAll('li')).toHaveLength(2)
+  })
+
+  it('should not break when the block has no entries', () => {
+    const { container } = render(<BlockRenderer blocks={[block([])]} />)
+    expect(container.querySelectorAll('li')).toHaveLength(0)
+  })
+})
+
+describe('contact details block (CMS-F03-S09-AC02, AC03)', () => {
+  const settings = (contactEmail: string | null, contactPhone: string | null) =>
+    vi.mocked(getSiteSettings).mockResolvedValue({ contactEmail, contactPhone } as never)
+
+  it('should show the email and phone from Site Settings', async () => {
+    settings('hi@example.com', '+84 90 123 4567')
+    const { container } = render(await ContactDetails())
+    expect([...container.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([
+      'mailto:hi@example.com',
+      'tel:+84901234567',
+    ])
+  })
+
+  it('should show only the value that is set', async () => {
+    settings('hi@example.com', null)
+    const { container } = render(await ContactDetails())
+    expect(container.querySelectorAll('a')).toHaveLength(1)
+  })
+
+  it('should show nothing when Site Settings has no contact values', async () => {
+    settings(null, null)
+    const { container } = render(<>{await ContactDetails()}</>)
+    expect(container.innerHTML).toBe('')
   })
 })
