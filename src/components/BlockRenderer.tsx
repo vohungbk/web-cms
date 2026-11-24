@@ -3,12 +3,20 @@ import Link from 'next/link'
 import { Fragment, type ReactNode } from 'react'
 
 import {
+  AboutBand,
+  AboutIntro,
+  AboutStory,
+  AboutTeam,
+  type ImageWithTextBlock,
+} from '@/components/AboutSections'
+import {
   BAND_INNER,
   BAND_PADDING,
   FEATURED_POSTS_COUNT,
   HomeLatestPosts,
   HomeServices,
   ItemTitle,
+  RICH_TEXT_BAND_INNER,
   ServiceIcon,
 } from '@/components/HomeSections'
 import { MediaImage } from '@/components/MediaImage'
@@ -121,9 +129,7 @@ function HomeHero({ block }: { block: BlockOf<'hero'> }) {
 function HomeIntroduction({ block }: { block: BlockOf<'richText'> }) {
   return (
     <section data-block-type="richText" className={`bg-surface-50 ${BAND_PADDING} desktop:py-12`}>
-      <div
-        className={`${BAND_INNER} flex flex-col gap-5 text-[1.0625rem] leading-[1.6875rem] text-text-600 tablet:text-lg tablet:leading-[1.8125rem] [&_h2]:text-[1.625rem] [&_h2]:leading-[1.9375rem] [&_h2]:font-bold [&_h2]:text-text-900 tablet:[&_h2]:text-[2rem] tablet:[&_h2]:leading-[2.375rem]`}
-      >
+      <div className={RICH_TEXT_BAND_INNER}>
         <RichTextContent block={block} />
       </div>
     </section>
@@ -335,14 +341,19 @@ const HOME_CONTAINER = 'mx-auto max-w-site px-4 tablet:px-6 desktop:px-8'
 // block never breaks the page (PUB-F08 R11). The log has the block id and slug, never its content.
 // On the Home page (`home`), the first Hero is the Figma Home hero with the page h1, and the first
 // Rich text block is the introduction band (PUB-F01 R1, R2). The page has no title above them.
+// On the About page (`about`, PUB-F02), the first Hero is the page introduction with the h1 (the
+// page title when there is no Hero), the first Image with text is Our story, the next ones are
+// the team cards, and Rich text blocks are the mission and the light bands.
 export function BlockRenderer({
   blocks,
   pageSlug,
   home = false,
+  about,
 }: {
   blocks: Page['layout']
   pageSlug?: string
   home?: boolean
+  about?: { title: string }
 }) {
   const shown = (blocks ?? [])
     .filter((block) => {
@@ -358,15 +369,38 @@ export function BlockRenderer({
     .filter((block) => block.blockType !== 'richText' || !isEmptyRichText(block.content))
   const firstHero = home ? shown.find((block) => block.blockType === 'hero') : undefined
   const firstText = home ? shown.find((block) => block.blockType === 'richText') : undefined
+  const aboutHero = about ? shown.find((block) => block.blockType === 'hero') : undefined
+  const aboutMission = about ? shown.find((block) => block.blockType === 'richText') : undefined
+  const aboutImages = about ? shown.filter((block) => block.blockType === 'imageWithText') : []
+  const [aboutStory, ...aboutTeam] = aboutImages
+  const wide = home || !!about
 
   return (
     <>
+      {about && !aboutHero && <AboutIntro heading={about.title} />}
       {shown.map((block) => {
         if (block.blockType === 'hero' && block === firstHero) {
           return <HomeHero key={block.id} block={block} />
         }
         if (block.blockType === 'richText' && block === firstText) {
           return <HomeIntroduction key={block.id} block={block} />
+        }
+        if (about && block.blockType === 'hero' && block === aboutHero) {
+          return <AboutIntro key={block.id} heading={block.heading} subheading={block.subheading} />
+        }
+        if (about && block.blockType === 'richText') {
+          return (
+            <AboutBand key={block.id} band={block !== aboutMission}>
+              <RichTextContent block={block} />
+            </AboutBand>
+          )
+        }
+        if (about && block.blockType === 'imageWithText') {
+          if (block === aboutStory) return <AboutStory key={block.id} block={block} />
+          // All the team cards are drawn together, at the place of the first one.
+          return block === aboutTeam[0] ? (
+            <AboutTeam key={block.id} blocks={aboutTeam as ImageWithTextBlock[]} />
+          ) : null
         }
         // Featured services and Latest insights are full-width bands on Home (PUB-F01 R3, R4).
         if (home && block.blockType === 'servicesList') {
@@ -382,7 +416,7 @@ export function BlockRenderer({
             <BlockContent block={block} />
           </BlockSection>
         )
-        return home ? (
+        return wide ? (
           <div key={block.id} className={HOME_CONTAINER}>
             {content}
           </div>

@@ -1,0 +1,115 @@
+import type { ReactNode } from 'react'
+
+import {
+  BAND_INNER,
+  BAND_PADDING,
+  RICH_TEXT_BAND_INNER,
+  SECTION_HEADING,
+} from '@/components/HomeSections'
+import { MediaImage } from '@/components/MediaImage'
+import { usableMedia } from '@/lib/usable-media'
+import type { Page } from '@/payload-types'
+
+type Block = NonNullable<Page['layout']>[number]
+export type ImageWithTextBlock = Extract<Block, { blockType: 'imageWithText' }>
+
+// Page introduction of the Figma About frame (PUB-F02-S01): 48 / 16 on mobile, 64 / 24 from 640 px
+// and 40 sideways from 1024 px, gap 32 (20 on desktop). The heading is the page h1. It is the
+// Hero block of the page, or the page title when the page has no Hero.
+export function AboutIntro({
+  heading,
+  subheading,
+}: {
+  heading: string
+  subheading?: string | null
+}) {
+  return (
+    <section
+      data-block-type="hero"
+      className="px-4 pt-12 pb-6 tablet:px-6 tablet:pt-16 desktop:px-10 desktop:pb-14"
+    >
+      <div className={`${BAND_INNER} flex flex-col gap-8 desktop:gap-5`}>
+        <h1 className="text-[2.25rem] leading-10 font-bold tracking-[-0.01em] tablet:text-[2.75rem] tablet:leading-[3.1875rem]">
+          {heading}
+        </h1>
+        {subheading && (
+          <p className="text-[1.0625rem] leading-[1.6875rem] text-text-600 tablet:text-lg tablet:leading-[1.8125rem]">
+            {subheading}
+          </p>
+        )}
+      </div>
+    </section>
+  )
+}
+
+// Our story of the Figma About frame: image and text side by side from 1024 px with a 64 px gap,
+// stacked below that. No top padding, because the introduction above has its own bottom padding.
+// An image that was deleted or broken is left out, or shows its alt text, and the text stays.
+export function AboutStory({ block }: { block: ImageWithTextBlock }) {
+  const image = usableMedia(block.image)
+  return (
+    <section
+      data-block-type="imageWithText"
+      data-image-position={block.imagePosition}
+      className="px-4 pb-12 tablet:px-6 tablet:pb-16 desktop:px-10 desktop:pb-20"
+    >
+      <div
+        className={`${BAND_INNER} grid items-center gap-8 ${image ? 'desktop:grid-cols-2 desktop:gap-16' : ''}`}
+      >
+        {image && (
+          <div
+            className={`overflow-hidden rounded-card ${block.imagePosition === 'right' ? 'desktop:order-2' : ''}`}
+          >
+            <MediaImage media={image} sizes="(min-width: 1024px) 568px, 100vw" />
+          </div>
+        )}
+        <div className="flex flex-col gap-4">
+          {block.heading && <h2 className={SECTION_HEADING}>{block.heading}</h2>}
+          <p className="text-base leading-[1.625rem] text-text-600 tablet:text-lg tablet:leading-[1.8125rem]">
+            {block.text}
+          </p>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+// A Rich text block of the About page: the mission is a white section, the next ones sit on the
+// light band (Our approach, surface-50). Band padding is 48 px high on desktop.
+export function AboutBand({ band, children }: { band: boolean; children: ReactNode }) {
+  return (
+    <section
+      data-block-type="richText"
+      className={`${band ? 'bg-surface-50 desktop:py-12' : ''} ${BAND_PADDING}`}
+    >
+      <div className={RICH_TEXT_BAND_INNER}>{children}</div>
+    </section>
+  )
+}
+
+// Team or profile (PUB-F02-S02): the Image with text blocks that follow the story, in a grid of
+// cards. One column, two from 640 px, three from 1024 px. There is no team collection (PUB-F02 Q1).
+// With no such block, the section is not drawn (E2).
+export function AboutTeam({ blocks }: { blocks: ImageWithTextBlock[] }) {
+  if (blocks.length === 0) return null
+  return (
+    <section data-block-type="team" className={`${BAND_PADDING} desktop:py-20`}>
+      <ul className={`${BAND_INNER} grid gap-6 tablet:grid-cols-2 desktop:grid-cols-3`}>
+        {blocks.map((block) => {
+          const image = usableMedia(block.image)
+          return (
+            <li key={block.id} data-testid="about-team-item" className="flex flex-col gap-4">
+              {image && (
+                <div className="aspect-[4/3] overflow-hidden rounded-card [&_img]:size-full [&_img]:object-cover">
+                  <MediaImage media={image} sizes="(min-width: 1024px) 384px, 100vw" />
+                </div>
+              )}
+              {block.heading && <h2 className="text-xl font-semibold">{block.heading}</h2>}
+              <p className="text-base leading-[1.625rem] text-text-600">{block.text}</p>
+            </li>
+          )
+        })}
+      </ul>
+    </section>
+  )
+}
