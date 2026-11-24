@@ -139,6 +139,28 @@ describe('validateRichTextContent (CMS-F03-S04-AC05)', () => {
   )
 })
 
+describe('Hero default call to action (PUB-F01-S05-AC03)', () => {
+  const heroField = (name: string) =>
+    PAGE_BLOCKS.find((b) => b.slug === 'hero')?.fields.find(
+      (f) => 'name' in f && f.name === name,
+    ) as {
+      defaultValue: string
+    }
+
+  it('should fill the button label with Contact us by default', () => {
+    expect(heroField('buttonLabel').defaultValue).toBe('Contact us')
+  })
+
+  it('should point the button to the Contact page by default', () => {
+    expect(heroField('buttonLink').defaultValue).toBe('/contact')
+  })
+
+  it('should accept the default label and link together', () => {
+    expect(validateHeroButtonLabel('Contact us', { buttonLink: '/contact' })).toBe(true)
+    expect(validateHeroButtonLink('/contact', { buttonLabel: 'Contact us' })).toBe(true)
+  })
+})
+
 describe('Image with text fields (CMS-F03-S05-AC05)', () => {
   it('should require an image', () => {
     expect(validateRequiredImage(null)).toBe(IMAGE_REQUIRED)

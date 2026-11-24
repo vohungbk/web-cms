@@ -36,6 +36,14 @@ describe('revalidate hooks (CMS-F02-S05-AC06)', () => {
     expect(revalidatePath.mock.calls).toEqual([['/about'], ['/sitemap.xml']])
   })
 
+  it('should refresh the site root when the Home page changes (PUB-F01 R7)', () => {
+    revalidateAfterChange({
+      doc: { slug: 'home', _status: 'published' },
+      previousDoc: { slug: 'home', _status: 'published' },
+    } as Args)
+    expect(revalidatePath.mock.calls).toEqual([['/'], ['/sitemap.xml']])
+  })
+
   it('should refresh the old and the new slug when the slug changes', () => {
     revalidateAfterChange({
       doc: { slug: 'new', _status: 'published' },
@@ -102,6 +110,13 @@ describe('sitemap (CMS-F02-S05-AC03)', () => {
     expect(await sitemap()).toEqual([
       { url: 'https://cms.example.com/about', lastModified: '2026-10-27T00:00:00.000Z' },
     ])
+  })
+
+  it('should list the Home page at the site root, not at /home (PUB-F01 R7)', async () => {
+    getEnv.mockReturnValue({ APP_ENV: 'production', SERVER_URL: 'https://cms.example.com' })
+    findPublishedPages.mockResolvedValue([{ slug: 'home', updatedAt: '2026-10-27T00:00:00.000Z' }])
+
+    expect((await sitemap())[0].url).toBe('https://cms.example.com/')
   })
 
   it('should fall back to the local address when SERVER_URL is not set', async () => {
