@@ -6,6 +6,7 @@ import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
 import sharp from 'sharp'
 
+import { Categories } from './collections/Categories'
 import { Media } from './collections/Media'
 import { SiteSettings } from './globals/SiteSettings'
 import { Pages } from './collections/Pages'
@@ -26,7 +27,7 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Users, Pages, Posts, Services, Media],
+  collections: [Users, Pages, Posts, Services, Categories, Media],
   globals: [SiteSettings],
   editor: lexicalEditor(),
   secret: env.PAYLOAD_SECRET,
