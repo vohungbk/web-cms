@@ -36,7 +36,12 @@ export async function createPost(
   tag: string,
   slug: string,
   status: 'draft' | 'published',
-  extra: { title?: string; publishedAt?: string; withContent?: boolean } = {},
+  extra: {
+    title?: string
+    publishedAt?: string
+    withContent?: boolean
+    featuredImage?: number
+  } = {},
 ) {
   const payload = await getPayload({ config })
   return payload.create({
@@ -49,6 +54,7 @@ export async function createPost(
         status === 'published' || extra.withContent ? content(paragraph(`${tag} body`)) : undefined,
       _status: status,
       ...(extra.publishedAt ? { publishedAt: extra.publishedAt } : {}),
+      ...(extra.featuredImage ? { featuredImage: extra.featuredImage } : {}),
     },
   })
 }

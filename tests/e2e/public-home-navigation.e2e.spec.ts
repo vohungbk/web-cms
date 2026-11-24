@@ -168,7 +168,9 @@ test.describe('Navigate from Home (PUB-F01-S06)', () => {
         .getByRole('link', { name: 'Blog' })
         .click()
 
-      await expect(page.getByRole('heading', { level: 1, name: 'Blog' })).toBeVisible()
+      await expect(
+        page.getByRole('heading', { level: 1, name: 'A fresh perspective on business.' }),
+      ).toBeVisible()
     })
 
     test('should open the Services page when the visitor clicks a featured service (AC02)', async ({
