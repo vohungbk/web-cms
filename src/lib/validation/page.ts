@@ -21,12 +21,12 @@ const slugSchema = z
   .min(1, SLUG_REQUIRED)
   .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, SLUG_INVALID)
 
-// Paths the site itself uses (CMS-F08 E3).
+// Paths the site itself uses (CMS-F08 E3). Services is not here: its page is a CMS page with the
+// slug services, shown at /services (PUB-F03).
 export const RESERVED_SLUGS = [
   'admin',
   'api',
   'blog',
-  'services',
   'contact',
   'sitemap.xml',
   'robots.txt',

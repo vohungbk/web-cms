@@ -33,9 +33,9 @@ export const RICH_TEXT_BAND_INNER = `${BAND_INNER} flex flex-col gap-5 text-[1.0
 // Card grid: one column, two from 640 px, three from 1024 px. Cards are 384 px wide with a 24 px gap.
 const CARD_GRID = 'grid gap-6 tablet:grid-cols-2 desktop:grid-cols-3'
 // Cards keep their own height on tablet and stretch to the tallest one on desktop.
-const CARD_LIST = `${CARD_GRID} tablet:items-start desktop:items-stretch`
-const CARD = 'rounded-card border border-border-200 bg-white'
-const CARD_TITLE = 'text-2xl leading-[1.9375rem] font-semibold'
+export const CARD_LIST = `${CARD_GRID} tablet:items-start desktop:items-stretch`
+export const CARD = 'rounded-card border border-border-200 bg-white'
+export const CARD_TITLE = 'text-2xl leading-[1.9375rem] font-semibold'
 
 // Link of the section header and of a card: Label/Button 18/24 semibold.
 const SECTION_LINK = `${TOUCH_TARGET} text-lg leading-6 font-semibold text-primary-600 hover:underline`
