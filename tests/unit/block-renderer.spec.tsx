@@ -110,10 +110,68 @@ describe('hero block (CMS-F03-S04-AC01)', () => {
   })
 })
 
+describe('hero block design (PUB-F08-S01-AC03)', () => {
+  const full = {
+    id: '1',
+    blockType: 'hero' as const,
+    heading: 'Welcome',
+    subheading: 'Sub',
+    image: media(),
+    buttonLabel: 'Contact',
+    buttonLink: '/contact',
+  }
+
+  it('should keep the heading an h2 because the page title is the only h1', () => {
+    const { container } = render(<BlockRenderer blocks={[full]} />)
+    expect(container.querySelector('h1')).toBeNull()
+    expect(container.querySelector('h2')?.textContent).toBe('Welcome')
+  })
+
+  it('should show the button as a primary button of at least 44 px', () => {
+    const { container } = render(<BlockRenderer blocks={[full]} />)
+    const classes = container.querySelector('a')?.className ?? ''
+    expect(classes).toContain('bg-primary-600')
+    expect(classes).toContain('min-h-11')
+  })
+
+  it.each([
+    ['there is an image', full, true],
+    ['there is no image', { ...full, image: null }, false],
+  ])('should use two columns on desktop only when %s', (_name, block, twoColumns) => {
+    const { container } = render(<BlockRenderer blocks={[block]} />)
+    expect(container.querySelector('section > div')?.className.includes('grid-cols-2')).toBe(
+      twoColumns,
+    )
+    expect(container.textContent).toContain('Welcome')
+  })
+})
+
 describe('rich text block (CMS-F03-S04-AC02)', () => {
   it('should show the formatted text', () => {
     const { container } = render(<BlockRenderer blocks={[richText('1')]} />)
     expect(container.querySelector('p')?.textContent).toBe('Body')
+  })
+})
+
+describe('empty rich text block (PUB-F08-S02-AC03)', () => {
+  const block = (content: unknown) => ({
+    id: 'e',
+    blockType: 'richText' as const,
+    content: content as never,
+  })
+
+  it.each([
+    ['an empty paragraph', text('')],
+    ['only spaces', text('   ')],
+    ['no content at all', null],
+  ])('should leave no blank area for a block with %s', (_name, content) => {
+    const { container } = render(<BlockRenderer blocks={[block(content), cta('2')]} />)
+    expect(types(container)).toEqual(['cta'])
+  })
+
+  it('should keep a block that has text', () => {
+    const { container } = render(<BlockRenderer blocks={[block(text('Hello'))]} />)
+    expect(types(container)).toEqual(['richText'])
   })
 })
 

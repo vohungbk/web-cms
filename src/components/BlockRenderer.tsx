@@ -3,7 +3,7 @@ import Link from 'next/link'
 
 import { MediaImage } from '@/components/MediaImage'
 import { PAGE_BLOCK_SLUGS } from '@/blocks/page-blocks'
-import { keepKnownBlocks } from '@/lib/blocks'
+import { isEmptyRichText, keepKnownBlocks } from '@/lib/blocks'
 import { formatPublishedDate } from '@/lib/format-date'
 import { findPublishedPosts } from '@/lib/published-posts'
 import { findAllServices, findFeaturedServices } from '@/lib/services'
@@ -18,27 +18,53 @@ type Block = NonNullable<Page['layout']>[number]
 type BlockOf<T extends Block['blockType']> = Extract<Block, { blockType: T }>
 
 // A button without a label, or with a link that is not safe, is left out.
-function ButtonLink({ label, link }: { label?: string | null; link?: string | null }) {
+const LINK = 'text-primary-600 hover:underline'
+// Primary button of the Figma design: 44 px high, Label/Button 16/24.
+const BUTTON =
+  'inline-flex min-h-11 items-center self-start rounded-control bg-primary-600 px-6 text-base leading-6 font-semibold text-white hover:bg-primary-700'
+
+function ButtonLink({
+  label,
+  link,
+  className = LINK,
+}: {
+  label?: string | null
+  link?: string | null
+  className?: string
+}) {
   if (!label || !link || !isSafeUrl(link)) return null
   return (
-    <a href={link} className="text-primary-600 hover:underline">
+    <a href={link} className={className}>
       {label}
     </a>
   )
 }
 
-// Minimal markup only: the look of each block belongs to PUB-F08. An image that was deleted or has
-// no file is left out (CMS-F03 E1).
+// Follows the Figma Hero (PUB-F08-S01): text on the left and image on the right from 1024 px,
+// stacked below that. The heading stays an h2 because the page title is the only h1. An image that
+// was deleted or has no file is left out (CMS-F03 E1), and the text then uses the full width.
 function Hero({ block }: { block: BlockOf<'hero'> }) {
   const image = usableMedia(block.image)
   const { buttonLabel, buttonLink } = block
   return (
-    <>
-      <h2 className={HEADING}>{block.heading}</h2>
-      {block.subheading && <p className="text-text-600">{block.subheading}</p>}
-      {image && <MediaImage media={image} />}
-      <ButtonLink label={buttonLabel} link={buttonLink} />
-    </>
+    <div className={`grid items-center gap-8 tablet:gap-12 ${image ? 'desktop:grid-cols-2' : ''}`}>
+      <div className="flex flex-col gap-6">
+        <h2 className="text-[32px] leading-[37px] font-bold desktop:text-[44px] desktop:leading-[51px]">
+          {block.heading}
+        </h2>
+        {block.subheading && (
+          <p className="text-[17px] leading-[27px] text-text-600 desktop:text-lg desktop:leading-[29px]">
+            {block.subheading}
+          </p>
+        )}
+        <ButtonLink label={buttonLabel} link={buttonLink} className={BUTTON} />
+      </div>
+      {image && (
+        <div className="overflow-hidden rounded-card">
+          <MediaImage media={image} />
+        </div>
+      )}
+    </div>
   )
 }
 
@@ -197,11 +223,14 @@ function BlockContent({ block }: { block: Block }) {
 export function BlockRenderer({ blocks }: { blocks: Page['layout'] }) {
   return (
     <>
-      {keepKnownBlocks(blocks, PAGE_BLOCK_SLUGS).map((block) => (
-        <section key={block.id} data-block-type={block.blockType} className="py-8">
-          <BlockContent block={block} />
-        </section>
-      ))}
+      {keepKnownBlocks(blocks, PAGE_BLOCK_SLUGS)
+        // An empty Rich text block leaves no blank area (PUB-F08-S02-AC03).
+        .filter((block) => block.blockType !== 'richText' || !isEmptyRichText(block.content))
+        .map((block) => (
+          <section key={block.id} data-block-type={block.blockType} className="py-8">
+            <BlockContent block={block} />
+          </section>
+        ))}
     </>
   )
 }
