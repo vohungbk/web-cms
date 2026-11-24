@@ -268,10 +268,32 @@ describe('services list block (CMS-F03-S06-AC01, AC03, AC04)', () => {
     expect(without.container.querySelector('h2')).toBeNull()
   })
 
-  it('should show no items when there are no services', async () => {
-    vi.mocked(findAllServices).mockResolvedValue([])
+  it.each(['all', 'featured'] as const)(
+    'should hide the whole block, heading included, when there are no services in mode %s (PUB-F08-S04-AC03)',
+    async (mode) => {
+      vi.mocked(findAllServices).mockResolvedValue([])
+      vi.mocked(findFeaturedServices).mockResolvedValue([])
+      const { container } = render(await ServicesList({ block: block(mode, 'Our services') }))
+      expect(container.innerHTML).toBe('')
+    },
+  )
+
+  it('should show each service as a card in its own section (PUB-F08-S04-AC01)', async () => {
+    const { container } = render(await ServicesList({ block: block('all', 'Our services') }))
+    expect(container.querySelector('section')?.dataset.blockType).toBe('servicesList')
+    expect(container.querySelectorAll('[data-testid="services-list-item"]')).toHaveLength(2)
+    expect(container.querySelector('ul')?.className).toContain('desktop:grid-cols-3')
+  })
+
+  it('should show the service image in the icon tile and leave it out when missing', async () => {
+    vi.mocked(findAllServices).mockResolvedValue([
+      { ...service(1, 'Alpha'), image: media() },
+      service(2, 'Beta'),
+    ])
     const { container } = render(await ServicesList({ block: block('all') }))
-    expect(container.querySelectorAll('li')).toHaveLength(0)
+    const [first, second] = [...container.querySelectorAll('li')]
+    expect(first.querySelector('img')?.getAttribute('alt')).toBe('A cat')
+    expect(second.querySelector('img')).toBeNull()
   })
 })
 
@@ -305,10 +327,15 @@ describe('featured posts block (CMS-F03-S06-AC02, AC03, AC05)', () => {
     expect(container.querySelector('h2')).toBeNull()
   })
 
-  it('should show no items when there are no published posts', async () => {
+  it('should hide the whole block, heading included, when there are no published posts (PUB-F08-S05-AC03)', async () => {
     vi.mocked(findPublishedPosts).mockResolvedValue([])
+    const { container } = render(await FeaturedPosts({ block: block('News') }))
+    expect(container.innerHTML).toBe('')
+  })
+
+  it('should show the block in its own section (PUB-F08-S05-AC01)', async () => {
     const { container } = render(await FeaturedPosts({ block: block() }))
-    expect(container.querySelectorAll('li')).toHaveLength(0)
+    expect(container.querySelector('section')?.dataset.blockType).toBe('featuredPosts')
   })
 })
 
@@ -364,10 +391,14 @@ describe('testimonials block (CMS-F03-S08-AC02, AC03)', () => {
     expect(container.querySelectorAll('li')).toHaveLength(2)
   })
 
-  it('should not break when the block has no entries', () => {
-    const { container } = render(<BlockRenderer blocks={[block([])]} />)
-    expect(container.querySelectorAll('li')).toHaveLength(0)
-  })
+  it.each([[[]], [undefined]])(
+    'should hide the block when it has no entries (PUB-F08-S07-AC03)',
+    (entries) => {
+      const empty = { ...block([]), entries: entries as never }
+      const { container } = render(<BlockRenderer blocks={[empty, cta('2')]} />)
+      expect(types(container)).toEqual(['cta'])
+    },
+  )
 })
 
 describe('contact details block (CMS-F03-S09-AC02, AC03)', () => {
@@ -381,6 +412,12 @@ describe('contact details block (CMS-F03-S09-AC02, AC03)', () => {
       'mailto:hi@example.com',
       'tel:+84901234567',
     ])
+  })
+
+  it('should show the values in the contact details section (PUB-F08-S08-AC01)', async () => {
+    settings('hi@example.com', '+84 90 123 4567')
+    const { container } = render(await ContactDetails())
+    expect(container.querySelector('section')?.dataset.blockType).toBe('contactDetails')
   })
 
   it('should show only the value that is set', async () => {
