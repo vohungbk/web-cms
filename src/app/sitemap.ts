@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next'
 
 import { getEnv } from '@/lib/env'
+import { publicPath } from '@/lib/home'
 import { findPublishedPages } from '@/lib/published-pages'
 import { findPublishedPosts } from '@/lib/published-posts'
 
@@ -15,7 +16,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const origin = SERVER_URL ?? LOCAL_ORIGIN
   const [pages, posts] = await Promise.all([findPublishedPages(), findPublishedPosts()])
   return [
-    ...pages.map((page) => ({ url: `${origin}/${page.slug}`, lastModified: page.updatedAt })),
+    ...pages.map((page) => ({
+      url: `${origin}${publicPath(page.slug)}`,
+      lastModified: page.updatedAt,
+    })),
     ...posts.map((post) => ({ url: `${origin}/blog/${post.slug}`, lastModified: post.updatedAt })),
   ]
 }

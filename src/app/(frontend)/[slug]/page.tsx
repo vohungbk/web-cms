@@ -4,6 +4,7 @@ import { Suspense } from 'react'
 
 import { BlockRenderer } from '@/components/BlockRenderer'
 import { PageLoading } from '@/components/PageLoading'
+import { HOME_SLUG } from '@/lib/home'
 import { findPublishedPage } from '@/lib/published-pages'
 import { getEnv } from '@/lib/env'
 import { buildMetadata, resolveCanonical } from '@/lib/seo'
@@ -30,7 +31,8 @@ export async function generateMetadata({
 export default async function PublicPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
   const page = await findPublishedPage(slug)
-  if (!page) notFound()
+  // Home is served at the site root only, so /home is not a second copy of it (PUB-F01 R7).
+  if (!page || slug === HOME_SLUG) notFound()
 
   return (
     <main className="mx-auto max-w-site px-4 py-12 tablet:px-6 desktop:px-8">
