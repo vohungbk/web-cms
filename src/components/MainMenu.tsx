@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useState } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 
 import { TOUCH_TARGET } from '@/lib/link-styles'
 
@@ -44,18 +44,48 @@ const CLOSE = 'M6 6l12 12M18 6L6 18'
 // Main menu of the header. From 1024 px the items sit in a row. Below that the hamburger opens a
 // drawer from the right with a dimmed backdrop. It works by tap, click or keyboard and never
 // needs hover (PUB-F10-S02-AC01, AC02). The drawer closes when a page opens, because the header
-// stays mounted between pages.
+// stays mounted between pages. While the drawer is open, focus stays inside it: it moves to the
+// close button, Tab wraps around, Escape closes it and focus returns to the hamburger
+// (PUB-F10-S03-AC02, PUB-F10-S04-AC03).
 export function MainMenu() {
   const pathname = usePathname()
   const [openOn, setOpenOn] = useState<string | null>(null)
   const [closing, setClosing] = useState(false)
   const open = openOn === pathname
+  const toggleRef = useRef<HTMLButtonElement>(null)
+  const closeRef = useRef<HTMLButtonElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
   // Closing plays the exit animation first. The drawer leaves the page when it ends.
   const close = () => setClosing(true)
   const finishClosing = () => {
     if (!closing) return
     setClosing(false)
     setOpenOn(null)
+  }
+
+  // Focus goes into the drawer when it opens and back to the hamburger when it has left the page.
+  const wasOpen = useRef(false)
+  useEffect(() => {
+    if (open) closeRef.current?.focus()
+    else if (wasOpen.current) toggleRef.current?.focus()
+    wasOpen.current = open
+  }, [open])
+
+  const keepFocusInside = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'Escape') return close()
+    if (event.key !== 'Tab') return
+    const items = panelRef.current?.querySelectorAll<HTMLElement>('a[href], button')
+    if (!items?.length) return
+    const first = items[0]
+    const last = items[items.length - 1]
+    const active = document.activeElement
+    if (event.shiftKey && active === first) {
+      event.preventDefault()
+      last.focus()
+    } else if (!event.shiftKey && active === last) {
+      event.preventDefault()
+      first.focus()
+    }
   }
 
   return (
@@ -84,6 +114,7 @@ export function MainMenu() {
       </ul>
 
       <button
+        ref={toggleRef}
         type="button"
         aria-expanded={open}
         aria-controls="main-menu-drawer"
@@ -100,6 +131,7 @@ export function MainMenu() {
           role="dialog"
           aria-modal="true"
           aria-label="Menu"
+          onKeyDown={keepFocusInside}
           className="fixed inset-0 z-50 desktop:hidden"
         >
           <button
@@ -111,6 +143,7 @@ export function MainMenu() {
             className={`absolute inset-0 bg-text-900/40 ${closing ? 'animate-fade-out' : 'animate-fade-in'}`}
           />
           <div
+            ref={panelRef}
             data-testid="menu-panel"
             onAnimationEnd={finishClosing}
             className={`absolute inset-y-0 right-0 flex w-[min(320px,85vw)] flex-col bg-white shadow-card ${
@@ -118,7 +151,13 @@ export function MainMenu() {
             }`}
           >
             <div className="flex min-h-20 items-center justify-end border-b border-border-200 px-4">
-              <button type="button" aria-label="Close menu" onClick={close} className={ICON_BUTTON}>
+              <button
+                ref={closeRef}
+                type="button"
+                aria-label="Close menu"
+                onClick={close}
+                className={ICON_BUTTON}
+              >
                 <Icon path={CLOSE} />
               </button>
             </div>
