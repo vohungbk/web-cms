@@ -40,7 +40,7 @@ pnpm generate:types     # regenerate src/payload-types.ts
 pnpm outdated           # dependency freshness
 ```
 
-Checks (run in `implement-story` step 6): `pnpm typecheck && pnpm lint && pnpm format:check && pnpm build`. Tests run once, there, and only the tests the change affects: `pnpm test --changed main` and `pnpm test:e2e --only-changed=main`. Nothing else runs tests: not `create-pr`, not the push hook. CI runs the full suite.
+Checks (run in `implement-story` step 6): `pnpm typecheck && pnpm lint && pnpm format:check && pnpm build`. Tests run once, there, and only the spec files added or edited in the change, named one by one: `pnpm test <file> <file>` and `pnpm test:e2e <file> <file>`. Never `--changed main` or `--only-changed=main`: they pull in unrelated specs. Nothing else runs tests: not `create-pr`, not the push hook. CI runs the full suite.
 
 Local setup, environment variables and database: see `README.md` and `docs/environments.md`. CI and Vercel: `docs/deployment.md`.
 
