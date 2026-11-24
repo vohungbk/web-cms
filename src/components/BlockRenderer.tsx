@@ -4,6 +4,7 @@ import { Fragment, type ReactNode } from 'react'
 
 import {
   AboutBand,
+  AboutCta,
   AboutIntro,
   AboutStory,
   AboutTeam,
@@ -343,7 +344,8 @@ const HOME_CONTAINER = 'mx-auto max-w-site px-4 tablet:px-6 desktop:px-8'
 // Rich text block is the introduction band (PUB-F01 R1, R2). The page has no title above them.
 // On the About page (`about`, PUB-F02), the first Hero is the page introduction with the h1 (the
 // page title when there is no Hero), the first Image with text is Our story, the next ones are
-// the team cards, and Rich text blocks are the mission and the light bands.
+// the team cards, Rich text blocks are the mission and the light bands, and the Call to action
+// block is the Contact invitation band.
 export function BlockRenderer({
   blocks,
   pageSlug,
@@ -393,6 +395,17 @@ export function BlockRenderer({
             <AboutBand key={block.id} band={block !== aboutMission}>
               <RichTextContent block={block} />
             </AboutBand>
+          )
+        }
+        if (about && block.blockType === 'cta') {
+          return (
+            <AboutCta key={block.id} heading={block.heading} text={block.text}>
+              <ButtonLink
+                label={block.buttonLabel}
+                link={block.buttonLink}
+                className={`${BUTTON} min-h-12 shrink-0 desktop:self-center`}
+              />
+            </AboutCta>
           )
         }
         if (about && block.blockType === 'imageWithText') {

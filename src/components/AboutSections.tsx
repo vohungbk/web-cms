@@ -113,3 +113,34 @@ export function AboutTeam({ blocks }: { blocks: ImageWithTextBlock[] }) {
     </section>
   )
 }
+
+// Contact invitation of the Figma About frame (PUB-F02-S03): the Call to action block as a light
+// band. Text and button sit side by side from 1024 px (gap 48, button centred), and stack below
+// that (gap 32). Padding is 48 / 16 on mobile, 64 / 24 from 640 px, and 56 / 40 on desktop. The
+// button is passed in, so a missing label or an unsafe link leaves the band with text only.
+export function AboutCta({
+  heading,
+  text,
+  children,
+}: {
+  heading: string
+  text?: string | null
+  children: ReactNode
+}) {
+  return (
+    <section
+      data-block-type="cta"
+      className="bg-primary-50 px-4 py-12 tablet:px-6 tablet:py-16 desktop:px-10 desktop:py-14"
+    >
+      <div
+        className={`${BAND_INNER} flex flex-col gap-8 desktop:flex-row desktop:items-center desktop:gap-12`}
+      >
+        <div className="flex flex-col gap-3 desktop:flex-1">
+          <h2 className={SECTION_HEADING}>{heading}</h2>
+          {text && <p className="text-base leading-[1.625rem] text-text-600">{text}</p>}
+        </div>
+        {children}
+      </div>
+    </section>
+  )
+}
