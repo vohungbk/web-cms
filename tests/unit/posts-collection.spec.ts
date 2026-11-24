@@ -68,6 +68,23 @@ describe('posts fields (CMS-F04-S02, S05)', () => {
   })
 })
 
+describe('posts categories (CMS-F11-S04)', () => {
+  it('should take many categories from the categories collection (S04-AC01, AC03)', () => {
+    expect(field(Posts, 'categories')).toMatchObject({
+      type: 'relationship',
+      relationTo: 'categories',
+      hasMany: true,
+    })
+  })
+
+  it('should not require a category, so a post can have none (S04-AC02, AC04)', () => {
+    const categories = field(Posts, 'categories')
+    expect(categories).not.toMatchObject({ required: true })
+    expect(categories).not.toHaveProperty('minRows')
+    expect(categories).not.toHaveProperty('validate')
+  })
+})
+
 describe('posts access and locking (CMS-F04-S10, S11, S12)', () => {
   it.each(OPERATIONS)('should allow %s for a signed-in administrator (S11-AC03)', (operation) => {
     expect(Posts.access?.[operation]).toBe(isAuthenticated)
