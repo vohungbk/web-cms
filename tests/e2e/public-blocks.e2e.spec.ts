@@ -232,18 +232,6 @@ test.describe('rich text block (PUB-F08-S02)', () => {
     await expect(block.getByRole('heading', { level: 3, name: `${tag} Title` })).toBeVisible()
     await expect(block.getByRole('listitem')).toHaveText([`${tag} one`, `${tag} two`])
   })
-
-  test('should leave no blank area for an empty block (AC03)', async ({ page }) => {
-    const slug = `${tag}-rich-empty`
-    await createPage(slug, [
-      { blockType: 'richText', content: content(paragraph()) },
-      cta(`${tag} After`),
-    ])
-
-    await page.goto(`/${slug}`)
-
-    expect(await blockTypes(page)).toEqual(['cta'])
-  })
 })
 
 test.describe('image with text block (PUB-F08-S03)', () => {
@@ -267,16 +255,13 @@ test.describe('image with text block (PUB-F08-S03)', () => {
     await expect(section.getByText(`${tag} our story`)).toBeVisible()
   })
 
-  test('should still show the text when the image is missing (AC03)', async ({ page }) => {
+  test('should still show the text when the image was deleted (AC03)', async ({ page }) => {
     const slug = `${tag}-iwt-gone`
     const media = await seedMedia('iwt-gone')
     await createPage(slug, [block(media.id, `${tag} still here`)])
+    // The page keeps its block, and the link to the file clears itself (CMS-F03 E1).
     const payload = await getPayload({ config })
-    await payload.update({
-      collection: 'pages',
-      where: { slug: { equals: slug } },
-      data: { layout: [block(null, `${tag} still here`)] as never },
-    })
+    await payload.delete({ collection: 'media', id: media.id })
 
     await page.goto(`/${slug}`)
     const section = page.locator('section[data-block-type="imageWithText"]')

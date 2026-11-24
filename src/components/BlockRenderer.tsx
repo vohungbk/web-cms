@@ -1,5 +1,6 @@
 import { RichText } from '@payloadcms/richtext-lexical/react'
 import Link from 'next/link'
+import type { ReactNode } from 'react'
 
 import { MediaImage } from '@/components/MediaImage'
 import { PAGE_BLOCK_SLUGS } from '@/blocks/page-blocks'
@@ -93,28 +94,54 @@ function ImageWithText({ block }: { block: BlockOf<'imageWithText'> }) {
 // The Featured posts block always shows the latest 3 published posts (CMS-F03 Q1, F5).
 export const FEATURED_POSTS_COUNT = 3
 
+// Blocks that read data (services, posts, testimonials, contact details) draw their own section, so
+// that a block with nothing to show leaves no heading and no blank area (PUB-F08 E3, E4).
+function BlockSection({ type, children }: { type: Block['blockType']; children: ReactNode }) {
+  return (
+    <section data-block-type={type} className="py-8">
+      {children}
+    </section>
+  )
+}
+
+// Follows the Figma Featured services and Services catalogue sections: cards in three columns from
+// 1024 px, two from 640 px. The icon tile shows the service image when it has one.
 export async function ServicesList({ block }: { block: BlockOf<'servicesList'> }) {
   const services = await (block.mode === 'featured' ? findFeaturedServices() : findAllServices())
+  if (services.length === 0) return null
   return (
-    <>
-      {block.heading && <h2 className={HEADING}>{block.heading}</h2>}
-      <ul className="mt-4 flex flex-col gap-6">
+    <BlockSection type="servicesList">
+      {block.heading && (
+        <h2 className="text-[26px] leading-[31px] font-bold desktop:text-[32px] desktop:leading-[38px]">
+          {block.heading}
+        </h2>
+      )}
+      <ul className="mt-8 grid gap-6 tablet:grid-cols-2 desktop:grid-cols-3">
         {services.map((service) => (
-          <li key={service.id} data-testid="services-list-item">
-            {service.image && <MediaImage media={service.image} />}
-            <h3 className="text-xl font-semibold">{service.title}</h3>
-            <p className="text-text-600">{service.summary}</p>
+          <li
+            key={service.id}
+            data-testid="services-list-item"
+            className="flex flex-col gap-4 rounded-card border border-border-200 bg-white p-8"
+          >
+            {service.image && (
+              <div className="size-12 overflow-hidden rounded-control bg-primary-50 [&_img]:size-full [&_img]:object-cover">
+                <MediaImage media={service.image} sizes="48px" />
+              </div>
+            )}
+            <h3 className="text-2xl leading-[31px] font-semibold">{service.title}</h3>
+            <p className="text-base leading-[26px] text-text-600">{service.summary}</p>
           </li>
         ))}
       </ul>
-    </>
+    </BlockSection>
   )
 }
 
 export async function FeaturedPosts({ block }: { block: BlockOf<'featuredPosts'> }) {
   const posts = await findPublishedPosts(FEATURED_POSTS_COUNT)
+  if (posts.length === 0) return null
   return (
-    <>
+    <BlockSection type="featuredPosts">
       {block.heading && <h2 className={HEADING}>{block.heading}</h2>}
       <ul className="mt-4 flex flex-col gap-6">
         {posts.map((post) => (
@@ -133,7 +160,7 @@ export async function FeaturedPosts({ block }: { block: BlockOf<'featuredPosts'>
           </li>
         ))}
       </ul>
-    </>
+    </BlockSection>
   )
 }
 
@@ -148,45 +175,52 @@ function Cta({ block }: { block: BlockOf<'cta'> }) {
   )
 }
 
+// A block with no entries is hidden (PUB-F08-S07-AC03).
 function Testimonials({ block }: { block: BlockOf<'testimonials'> }) {
+  const entries = block.entries ?? []
+  if (entries.length === 0) return null
   return (
-    <ul className="flex flex-col gap-6">
-      {(block.entries ?? []).map((entry) => (
-        <li key={entry.id}>
-          <blockquote>{entry.quote}</blockquote>
-          <p className="font-semibold">{entry.name}</p>
-          {entry.roleOrCompany && <p className="text-text-600">{entry.roleOrCompany}</p>}
-        </li>
-      ))}
-    </ul>
+    <BlockSection type="testimonials">
+      <ul className="flex flex-col gap-6">
+        {entries.map((entry) => (
+          <li key={entry.id}>
+            <blockquote>{entry.quote}</blockquote>
+            <p className="font-semibold">{entry.name}</p>
+            {entry.roleOrCompany && <p className="text-text-600">{entry.roleOrCompany}</p>}
+          </li>
+        ))}
+      </ul>
+    </BlockSection>
   )
 }
 
-// No values of its own: the email and phone come from Site Settings (CMS-F03-S09). Nothing shows
-// while both are empty.
+// No values of its own: the email and phone come from Site Settings (CMS-F03-S09). The whole block
+// is hidden while both are empty.
 export async function ContactDetails() {
   const { contactEmail, contactPhone } = await getSiteSettings()
   if (!contactEmail && !contactPhone) return null
   return (
-    <ul className="flex flex-col gap-2">
-      {contactEmail && (
-        <li>
-          <a href={`mailto:${contactEmail}`} className="text-primary-600 hover:underline">
-            {contactEmail}
-          </a>
-        </li>
-      )}
-      {contactPhone && (
-        <li>
-          <a
-            href={`tel:${contactPhone.replace(/\s/g, '')}`}
-            className="text-primary-600 hover:underline"
-          >
-            {contactPhone}
-          </a>
-        </li>
-      )}
-    </ul>
+    <BlockSection type="contactDetails">
+      <ul className="flex flex-col gap-2">
+        {contactEmail && (
+          <li>
+            <a href={`mailto:${contactEmail}`} className="text-primary-600 hover:underline">
+              {contactEmail}
+            </a>
+          </li>
+        )}
+        {contactPhone && (
+          <li>
+            <a
+              href={`tel:${contactPhone.replace(/\s/g, '')}`}
+              className="text-primary-600 hover:underline"
+            >
+              {contactPhone}
+            </a>
+          </li>
+        )}
+      </ul>
+    </BlockSection>
   )
 }
 
@@ -218,6 +252,14 @@ function BlockContent({ block }: { block: Block }) {
   }
 }
 
+// These blocks draw their own section, because they may have nothing to show.
+const OWN_SECTION: Array<Block['blockType']> = [
+  'servicesList',
+  'featuredPosts',
+  'testimonials',
+  'contactDetails',
+]
+
 // Shows the blocks in the stored order (CMS-F03 R7). A block of a type that no longer exists is
 // skipped, so old data never breaks the page (E4).
 export function BlockRenderer({ blocks }: { blocks: Page['layout'] }) {
@@ -226,11 +268,15 @@ export function BlockRenderer({ blocks }: { blocks: Page['layout'] }) {
       {keepKnownBlocks(blocks, PAGE_BLOCK_SLUGS)
         // An empty Rich text block leaves no blank area (PUB-F08-S02-AC03).
         .filter((block) => block.blockType !== 'richText' || !isEmptyRichText(block.content))
-        .map((block) => (
-          <section key={block.id} data-block-type={block.blockType} className="py-8">
-            <BlockContent block={block} />
-          </section>
-        ))}
+        .map((block) =>
+          OWN_SECTION.includes(block.blockType) ? (
+            <BlockContent key={block.id} block={block} />
+          ) : (
+            <BlockSection key={block.id} type={block.blockType}>
+              <BlockContent block={block} />
+            </BlockSection>
+          ),
+        )}
     </>
   )
 }
