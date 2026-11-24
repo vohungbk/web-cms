@@ -362,10 +362,25 @@ export interface Post {
    */
   featuredImage?: (number | null) | Media;
   author?: string | null;
+  /**
+   * Optional. A post can have no category, one or many.
+   */
+  categories?: (number | Category)[] | null;
   publishedAt?: string | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories".
+ */
+export interface Category {
+  id: number;
+  name: string;
+  slug: string;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -400,17 +415,6 @@ export interface Service {
    */
   sortOrder: number;
   isFeatured?: boolean | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "categories".
- */
-export interface Category {
-  id: number;
-  name: string;
-  slug: string;
   updatedAt: string;
   createdAt: string;
 }
@@ -635,6 +639,7 @@ export interface PostsSelect<T extends boolean = true> {
   content?: T;
   featuredImage?: T;
   author?: T;
+  categories?: T;
   publishedAt?: T;
   updatedAt?: T;
   createdAt?: T;
