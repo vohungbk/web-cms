@@ -47,13 +47,18 @@ The ticket already has acceptance criteria (AC). Do not rewrite stories or ACs.
 ## Phase 2: Explore and plan
 
 1. Explore the repo for the code each AC touches. Follow `CLAUDE.md`, `.claude/rules/typescript-standards.md` and `.claude/rules/web-security.md`. Read the Next.js guide in `node_modules/next/dist/docs/` before using a Next.js API (see `AGENTS.md`).
-2. Output a plan with:
+2. **UI tickets: read the design first.** If the ticket has a `**Design:**` line (or the change touches `src/app/(frontend)`, `globals.css` or a component), open every linked Figma frame before writing the plan. Do not design from the code. Cover Mobile, Tablet and Desktop.
+   - Read the real numbers per breakpoint: width and height, padding, gap, radius, font family, size, weight and line height, colors (token names), icon sizes. Read the layer properties, do not estimate from a screenshot.
+   - If a state has no frame (for example the open menu), do not invent it. List it as an open question with a recommended answer.
+   - If you cannot read the design (no access, tool limit), stop and tell the user. Do not go on from guesses.
+3. Output a plan with:
+   - Design (UI tickets): a table of the numbers you read, per breakpoint, with the Figma node id of each frame. The user approves these numbers with the plan.
    - Data and schema impact: Payload collections or globals, a new migration (`pnpm migrate:create`), regenerated `src/payload-types.ts`, new environment variables (`.env.example` and `src/lib/env.ts`)
    - Impact surface (what else may break, such as the home page, the `/admin` sign-in, CI, deployment)
    - Dependencies to add, each at its latest stable version, and any package that may have to be held back
    - Security notes (per `.claude/rules/web-security.md`: access control on collections and endpoints, Zod validation at the boundary, secrets only through `getEnv()`, nothing sensitive in logs)
    - Open questions, each with a recommended answer
-3. Do not edit any file in this phase.
+4. Do not edit any file in this phase.
 
 ## Phase 3: HARD GATE
 
@@ -78,6 +83,7 @@ Stop after the plan. Ask: "Approve this plan?"
    - Types come from `pnpm generate:types`. No hand-written duplicates. A schema change needs a new migration. Do not edit existing migrations.
    - Business logic stays out of React components. Server Components by default.
    - Use design tokens from `globals.css`, not raw hex values.
+   - UI: build exactly the numbers in the approved design table. Do not add text, labels, icons or elements the design does not have, and do not pick your own sizes, radius or weights. If the design has no frame for a state, ask before building it.
    - Do not add dependencies the plan did not list. When one is approved, install it with `pnpm add <pkg>@latest`. If it is not compatible, use the newest version that works and record it for the pull request table.
 5. Run `/simplify` and apply the fixes. Run only 2 review agents: **Reuse** and **Simplification**. Do not run the Efficiency and Altitude agents. If the code is already shared or minimal, say so and move on.
 6. Verify at the end, after step 5, because it changes the code. Follow `.claude/rules/definition-of-done.md` and show the exit codes. A check that fails is covered by the failure limit above:
@@ -92,6 +98,7 @@ Stop after the plan. Ask: "Approve this plan?"
 7. Right after step 6 is green, start the dev server for the user to review. Do not ask first.
    - Check the port first: `lsof -i :3000`. If another process owns it, do not stop that process. Start on another port: `pnpm dev --port 3100`.
    - Run it in the background from the repo root. Remember the port you used.
+   - UI changes: before you tell the user it matches the design, measure the running page in the built-in browser at the Figma widths (375, 768, 1280) with `getBoundingClientRect` and `getComputedStyle`. Compare each number with the design table. Say "matches" only when the numbers match. When one differs, fix it, or list it as a difference. Never report a number you measured as matching when it does not.
    - Check the app answers: `curl -s -o /dev/null -w "%{http_code}" http://localhost:<port>/` and `http://localhost:<port>/admin`. The server stops at startup if the database or an environment variable is invalid. If so, report the message.
    - Do not invent a login and do not create admin users. If the feature needs a signed-in admin, tell the user to create the first user at `/admin`. Test API changes with `curl` and tell the user how you called them. Do not hardcode credentials or commit temporary helpers.
    - Give the user the URLs, the pages and endpoints to check, and anything known to be missing (for example a page that 404s because another feature owns it).
@@ -104,3 +111,4 @@ Stop after the plan. Ask: "Approve this plan?"
 ## Output
 
 - List which checks from Phase 4 step 6 ran and their exit codes. Say plainly what failed or was skipped.
+- UI tickets: list the design numbers you measured against the design table, and any that differ.
