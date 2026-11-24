@@ -1,9 +1,9 @@
-import { LinkFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
 import type { GlobalConfig } from 'payload'
 
 import { isAuthenticated } from '@/access/is-authenticated'
 import { rejectWhenLockedByAnother } from '@/hooks/reject-locked-settings'
 import { revalidateAfterSettingsChange } from '@/hooks/revalidate-site-settings'
+import { customLinkEditor } from '@/lib/rich-text-editor'
 import { SOCIAL_PLATFORMS } from '@/lib/social-platforms'
 import {
   validateContactEmail,
@@ -65,12 +65,7 @@ export const SiteSettings: GlobalConfig = {
       name: 'footerContent',
       type: 'richText',
       label: 'Footer content',
-      editor: lexicalEditor({
-        features: ({ defaultFeatures }) => [
-          ...defaultFeatures.filter((feature) => feature.key !== 'link'),
-          LinkFeature({ enabledCollections: [] }),
-        ],
-      }),
+      editor: customLinkEditor,
     },
     // Social links (CMS-F07-S04): add, edit and remove rows in the admin. Each row needs both values.
     {

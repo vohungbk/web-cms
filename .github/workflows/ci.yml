@@ -55,6 +55,9 @@ jobs:
         run: pnpm format:check
       - name: Tests
         run: pnpm test
+      # The build renders pages that read the database (sitemap), so the tables must exist.
+      - name: Migrate database
+        run: pnpm migrate
       - name: Build
         run: pnpm build
       - name: Audit (fail on critical)

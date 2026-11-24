@@ -5,6 +5,7 @@ import { getPayload } from 'payload'
 import config from '../../src/payload.config'
 import type { Page as CmsPage } from '../../src/payload-types'
 import { createTestAdmin, type TestAdmin } from './helpers/admin-user'
+import { content, paragraph } from './helpers/posts'
 
 let admin: TestAdmin
 // Unique per run, so the specs never clash with real pages. Every slug starts with it.
@@ -22,7 +23,16 @@ const LABELS = [
   'Contact details',
 ]
 
-type BlockType = NonNullable<CmsPage['layout']>[number]['blockType']
+// Image with text needs an image from Media, so these specs build it in its own file.
+type BlockType = Exclude<NonNullable<CmsPage['layout']>[number]['blockType'], 'imageWithText'>
+
+// Hero and Rich text have required fields (CMS-F03-S04), so a stored block needs valid data.
+const blockOf = (blockType: BlockType) =>
+  blockType === 'hero'
+    ? { blockType, heading: 'Heading' }
+    : blockType === 'richText'
+      ? { blockType, content: content(paragraph('Text')) }
+      : { blockType }
 
 test.beforeAll(async () => {
   admin = await createTestAdmin()
@@ -55,7 +65,7 @@ async function createPage(
       title: `${tag} ${slug}`,
       slug,
       _status: status,
-      layout: types.map((blockType) => ({ blockType })),
+      layout: types.map(blockOf),
     },
   })
 }
