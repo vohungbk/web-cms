@@ -23,7 +23,6 @@ The ticket already has acceptance criteria (AC). Do not rewrite stories or ACs.
 ## Rules that always apply
 
 - Use the active `gh` account. Never run `gh auth switch`, `gh auth login` or change git user settings. If a command fails because of the account (403, 404, "must be a collaborator"), stop and tell the user.
-- One ticket, one branch, one pull request. Never commit or push to `main`.
 - Ask the user before pushing, before opening the pull request, before changing repository settings and before creating cloud resources (Vercel, Neon).
 - Never put real tokens or passwords in files, logs, commits, chat or `curl` commands. Never read `.env`.
 - Follow `CLAUDE.md` and `.claude/rules/*`. Do not build anything outside the ticket.
@@ -33,9 +32,6 @@ The ticket already has acceptance criteria (AC). Do not rewrite stories or ACs.
 ## Phase 1: Read the ticket
 
 1. Sync `main` first, before anything else:
-   - Run `git status --short` and `git branch --show-current`.
-   - If the working tree has uncommitted changes, stop and ask the user. Do not stash, discard or carry them over silently.
-   - If the current branch already matches `<type>/<issue>-<slug>` for this issue, skip the sync and continue on it.
    - Otherwise run `git switch main` then `git pull --ff-only`. If the pull cannot fast-forward, or `main` has no remote yet, stop and tell the user.
 2. Parse the issue number from `$ARGUMENTS`.
 3. Run `gh issue view <number> --repo vohungbk/web-cms`.
@@ -104,16 +100,6 @@ Stop after the plan. Ask: "Approve this plan?"
    - Commit format follows `.claude/rules/git-workflow.md`: short, imperative subject, `Refs #<n>` in the body, no emojis. Put tests in a separate commit from the feature code.
    - To push and open the pull request, use the `create-pr` skill when the user asks. It re-verifies, scans for secrets, captures screenshot evidence, fills `.github/PULL_REQUEST_TEMPLATE.md` (`Closes #<n>`, the AC table with real status, impact assessment, evidence, package table) and moves the board to `In review`. Ask the user before pushing.
    - Do not merge the pull request. The user reviews and merges. After the user merges, set the board to `Done` if the board did not do it by itself.
-
-## Board statuses
-
-`Backlog`, `Ready`, `In progress`, `In review`, `Done`. The helper script validates the name, looks up the board and field IDs by name, and supports `--dry-run`.
-
-| Moment                            | Status        |
-| --------------------------------- | ------------- |
-| User approved the plan            | `In progress` |
-| Pull request opened (`create-pr`) | `In review`   |
-| Pull request merged by the user   | `Done`        |
 
 ## Output
 
