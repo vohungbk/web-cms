@@ -249,7 +249,7 @@ describe('services list block (CMS-F03-S06-AC01, AC03, AC04)', () => {
 
   it('should show all services in all mode', async () => {
     const { container } = render(await ServicesList({ block: block('all') }))
-    expect([...container.querySelectorAll('h3')].map((h) => h.textContent)).toEqual([
+    expect([...container.querySelectorAll('h2')].map((h) => h.textContent)).toEqual([
       'Alpha',
       'Beta',
     ])
@@ -258,14 +258,15 @@ describe('services list block (CMS-F03-S06-AC01, AC03, AC04)', () => {
 
   it('should show only featured services in featured mode', async () => {
     const { container } = render(await ServicesList({ block: block('featured') }))
-    expect([...container.querySelectorAll('h3')].map((h) => h.textContent)).toEqual(['Beta'])
+    expect([...container.querySelectorAll('h2')].map((h) => h.textContent)).toEqual(['Beta'])
   })
 
   it('should show the heading when it is set and omit it when empty', async () => {
     const withHeading = render(await ServicesList({ block: block('all', 'Our services') }))
     expect(withHeading.container.querySelector('h2')?.textContent).toBe('Our services')
     const without = render(await ServicesList({ block: block('all') }))
-    expect(without.container.querySelector('h2')).toBeNull()
+    expect(without.container.querySelectorAll('h2')).toHaveLength(2)
+    expect(without.container.querySelector('h3')).toBeNull()
   })
 
   it.each(['all', 'featured'] as const)(
@@ -285,14 +286,14 @@ describe('services list block (CMS-F03-S06-AC01, AC03, AC04)', () => {
     expect(container.querySelector('ul')?.className).toContain('desktop:grid-cols-3')
   })
 
-  it('should show the service image in the icon tile and leave it out when missing', async () => {
+  it('should show the service image in the icon tile as decorative and leave it out when missing (PUB-F10-S07-AC02)', async () => {
     vi.mocked(findAllServices).mockResolvedValue([
       { ...service(1, 'Alpha'), image: media() },
       service(2, 'Beta'),
     ])
     const { container } = render(await ServicesList({ block: block('all') }))
     const [first, second] = [...container.querySelectorAll('li')]
-    expect(first.querySelector('img')?.getAttribute('alt')).toBe('A cat')
+    expect(first.querySelector('img')?.getAttribute('alt')).toBe('')
     expect(second.querySelector('img')).toBeNull()
   })
 })
@@ -324,7 +325,8 @@ describe('featured posts block (CMS-F03-S06-AC02, AC03, AC05)', () => {
 
   it('should omit the heading when it is empty', async () => {
     const { container } = render(await FeaturedPosts({ block: block() }))
-    expect(container.querySelector('h2')).toBeNull()
+    expect(container.querySelectorAll('h2')).toHaveLength(3)
+    expect(container.querySelector('h3')).toBeNull()
   })
 
   it('should hide the whole block, heading included, when there are no published posts (PUB-F08-S05-AC03)', async () => {
@@ -430,5 +432,45 @@ describe('contact details block (CMS-F03-S09-AC02, AC03)', () => {
     settings(null, null)
     const { container } = render(<>{await ContactDetails()}</>)
     expect(container.innerHTML).toBe('')
+  })
+})
+
+describe('headings in rich text (PUB-F10-S05-AC02)', () => {
+  const heading = (tag: string, value: string) => ({
+    type: 'heading',
+    tag,
+    version: 1,
+    children: [{ type: 'text', version: 1, text: value, format: 0, mode: 'normal', style: '' }],
+  })
+  const withHeadings = (...nodes: unknown[]) => ({
+    id: 'r',
+    blockType: 'richText' as const,
+    content: {
+      root: {
+        type: 'root',
+        version: 1,
+        format: '' as const,
+        indent: 0,
+        direction: 'ltr' as const,
+        children: nodes,
+      },
+    },
+  })
+
+  it('should show a saved H1 as an h2 so the page keeps one h1', () => {
+    const { container } = render(
+      <BlockRenderer blocks={[withHeadings(heading('h1', 'Old title')) as never]} />,
+    )
+
+    expect(container.querySelector('h1')).toBeNull()
+    expect(container.querySelector('h2')?.textContent).toBe('Old title')
+  })
+
+  it.each(['h2', 'h3', 'h4'])('should keep an %s as it is', (tag) => {
+    const { container } = render(
+      <BlockRenderer blocks={[withHeadings(heading(tag, 'Section')) as never]} />,
+    )
+
+    expect(container.querySelector(tag)?.textContent).toBe('Section')
   })
 })
