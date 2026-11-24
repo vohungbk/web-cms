@@ -1,7 +1,9 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import { Suspense } from 'react'
 
 import { BlockRenderer } from '@/components/BlockRenderer'
+import { PageLoading } from '@/components/PageLoading'
 import { findPublishedPage } from '@/lib/published-pages'
 import { getEnv } from '@/lib/env'
 import { buildMetadata, resolveCanonical } from '@/lib/seo'
@@ -33,7 +35,9 @@ export default async function PublicPage({ params }: { params: Promise<{ slug: s
   return (
     <main className="mx-auto max-w-site px-4 py-12 tablet:px-6 desktop:px-8">
       <h1 className="text-[32px] leading-tight font-bold tablet:text-[44px]">{page.title}</h1>
-      <BlockRenderer blocks={page.layout} />
+      <Suspense fallback={<PageLoading />}>
+        <BlockRenderer blocks={page.layout} pageSlug={slug} />
+      </Suspense>
     </main>
   )
 }
