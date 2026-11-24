@@ -26,13 +26,23 @@ const LABELS = [
 // Image with text needs an image from Media, so these specs build it in its own file.
 type BlockType = Exclude<NonNullable<CmsPage['layout']>[number]['blockType'], 'imageWithText'>
 
-// Hero and Rich text have required fields (CMS-F03-S04), so a stored block needs valid data.
-const blockOf = (blockType: BlockType) =>
-  blockType === 'hero'
-    ? { blockType, heading: 'Heading' }
-    : blockType === 'richText'
-      ? { blockType, content: content(paragraph('Text')) }
-      : { blockType }
+// Blocks with required fields (CMS-F03-S04, S06 to S08) need valid data to be stored.
+const blockOf = (blockType: BlockType): NonNullable<CmsPage['layout']>[number] => {
+  switch (blockType) {
+    case 'hero':
+      return { blockType, heading: 'Heading' }
+    case 'richText':
+      return { blockType, content: content(paragraph('Text')) }
+    case 'servicesList':
+      return { blockType, mode: 'all' }
+    case 'cta':
+      return { blockType, heading: 'Heading', buttonLabel: 'Go', buttonLink: '/contact' }
+    case 'testimonials':
+      return { blockType, entries: [{ quote: 'Great', name: 'Ann' }] }
+    default:
+      return { blockType }
+  }
+}
 
 test.beforeAll(async () => {
   admin = await createTestAdmin()
@@ -113,10 +123,10 @@ test.describe('add a block (CMS-F03-S01)', () => {
     await page.goto(`${LIST_URL}/${doc.id}`)
 
     await openAddMenu(page)
-    await page.getByRole('button', { name: 'Call to action', exact: true }).click()
+    await page.getByRole('button', { name: 'Contact details', exact: true }).click()
     await save(page)
 
-    expect(await storedTypes(slug)).toContain('cta')
+    expect(await storedTypes(slug)).toContain('contactDetails')
   })
 
   test('should place the new block at the end of the layout (AC03)', async ({ page }) => {
@@ -125,12 +135,12 @@ test.describe('add a block (CMS-F03-S01)', () => {
     await page.goto(`${LIST_URL}/${doc.id}`)
 
     await openAddMenu(page)
-    await page.getByRole('button', { name: 'Testimonials', exact: true }).click()
+    await page.getByRole('button', { name: 'Contact details', exact: true }).click()
     await expect(rowLabels(page)).toHaveCount(4)
-    await expect(rowLabels(page).last()).toContainText('Testimonials')
+    await expect(rowLabels(page).last()).toContainText('Contact details')
     await save(page)
 
-    expect(await storedTypes(slug)).toEqual(['hero', 'richText', 'cta', 'testimonials'])
+    expect(await storedTypes(slug)).toEqual(['hero', 'richText', 'cta', 'contactDetails'])
   })
 })
 

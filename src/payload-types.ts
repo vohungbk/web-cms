@@ -216,21 +216,64 @@ export interface Page {
             blockType: 'imageWithText';
           }
         | {
+            /**
+             * Optional. Up to 100 characters.
+             */
+            heading?: string | null;
+            mode: 'all' | 'featured';
             id?: string | null;
             blockName?: string | null;
             blockType: 'servicesList';
           }
         | {
+            /**
+             * Optional. Up to 100 characters. The block shows the latest 3 published posts.
+             */
+            heading?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'featuredPosts';
           }
         | {
+            /**
+             * Up to 100 characters.
+             */
+            heading: string;
+            /**
+             * Optional. Up to 250 characters.
+             */
+            text?: string | null;
+            /**
+             * Up to 50 characters.
+             */
+            buttonLabel: string;
+            /**
+             * A web address, email, phone, path such as /contact, or #anchor.
+             */
+            buttonLink: string;
             id?: string | null;
             blockName?: string | null;
             blockType: 'cta';
           }
         | {
+            /**
+             * Add at least one testimonial.
+             */
+            entries: {
+              /**
+               * Up to 500 characters.
+               */
+              quote: string;
+              /**
+               * Up to 100 characters.
+               */
+              name: string;
+              /**
+               * Optional. Up to 100 characters.
+               */
+              roleOrCompany?: string | null;
+              id?: string | null;
+            }[];
             id?: string | null;
             blockName?: string | null;
             blockType: 'testimonials';
@@ -509,24 +552,39 @@ export interface PagesSelect<T extends boolean = true> {
         servicesList?:
           | T
           | {
+              heading?: T;
+              mode?: T;
               id?: T;
               blockName?: T;
             };
         featuredPosts?:
           | T
           | {
+              heading?: T;
               id?: T;
               blockName?: T;
             };
         cta?:
           | T
           | {
+              heading?: T;
+              text?: T;
+              buttonLabel?: T;
+              buttonLink?: T;
               id?: T;
               blockName?: T;
             };
         testimonials?:
           | T
           | {
+              entries?:
+                | T
+                | {
+                    quote?: T;
+                    name?: T;
+                    roleOrCompany?: T;
+                    id?: T;
+                  };
               id?: T;
               blockName?: T;
             };

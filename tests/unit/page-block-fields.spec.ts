@@ -18,6 +18,21 @@ import {
   validateRequiredImage,
   validateRichTextContent,
   validateImageWithTextText,
+  CTA_BUTTON_LABEL_REQUIRED,
+  CTA_BUTTON_LINK_REQUIRED,
+  CTA_TEXT_TOO_LONG,
+  TESTIMONIAL_NAME_REQUIRED,
+  TESTIMONIAL_NAME_TOO_LONG,
+  TESTIMONIAL_QUOTE_REQUIRED,
+  TESTIMONIAL_QUOTE_TOO_LONG,
+  TESTIMONIAL_ROLE_TOO_LONG,
+  validateCtaButtonLabel,
+  validateCtaButtonLink,
+  validateCtaText,
+  validateOptionalBlockHeading,
+  validateTestimonialName,
+  validateTestimonialQuote,
+  validateTestimonialRole,
 } from '@/lib/validation/page-blocks'
 
 const fieldNames = (slug: string) =>
@@ -141,5 +156,104 @@ describe('Image with text fields (CMS-F03-S05-AC05)', () => {
     ) as { options: Array<{ value: string }>; defaultValue: string }
     expect(select.options.map((o) => o.value)).toEqual(['left', 'right'])
     expect(select.defaultValue).toBe('left')
+  })
+})
+
+describe('Services list and Featured posts fields (CMS-F03-S06-AC01, AC02, AC04, AC05)', () => {
+  it('should give the Services list a heading and a mode', () => {
+    expect(fieldNames('servicesList')).toEqual(['heading', 'mode'])
+  })
+
+  it('should offer the modes all and featured, all by default', () => {
+    const select = PAGE_BLOCKS.find((b) => b.slug === 'servicesList')?.fields.find(
+      (f) => 'name' in f && f.name === 'mode',
+    ) as { options: Array<{ value: string }>; defaultValue: string; required: boolean }
+    expect(select.options.map((o) => o.value)).toEqual(['all', 'featured'])
+    expect(select.defaultValue).toBe('all')
+    expect(select.required).toBe(true)
+  })
+
+  it('should give Featured posts only an optional heading', () => {
+    expect(fieldNames('featuredPosts')).toEqual(['heading'])
+  })
+
+  it.each(['', undefined, null, 'x'.repeat(100)])('should accept the block heading %j', (value) => {
+    expect(validateOptionalBlockHeading(value)).toBe(true)
+  })
+
+  it('should reject a block heading of 101 characters', () => {
+    expect(validateOptionalBlockHeading('x'.repeat(101))).toBe(HERO_HEADING_TOO_LONG)
+  })
+})
+
+describe('CTA fields (CMS-F03-S07-AC01 to AC04)', () => {
+  it('should give the CTA a heading, text, button label and button link', () => {
+    expect(fieldNames('cta')).toEqual(['heading', 'text', 'buttonLabel', 'buttonLink'])
+  })
+
+  it.each(['', '   ', undefined, null])('should require a button label for %j', (value) => {
+    expect(validateCtaButtonLabel(value)).toBe(CTA_BUTTON_LABEL_REQUIRED)
+  })
+
+  it.each(['', '   ', undefined, null])('should require a button link for %j', (value) => {
+    expect(validateCtaButtonLink(value)).toBe(CTA_BUTTON_LINK_REQUIRED)
+  })
+
+  it.each(['/contact', 'https://example.com', 'mailto:a@b.com', 'tel:+84901234567', '#team'])(
+    'should accept the destination %j',
+    (link) => {
+      expect(validateCtaButtonLink(link)).toBe(true)
+    },
+  )
+
+  it.each(['javascript:alert(1)', 'data:text/html,x', 'contact'])(
+    'should reject the destination %j',
+    (link) => {
+      expect(validateCtaButtonLink(link)).toBe(BLOCK_LINK_INVALID)
+    },
+  )
+
+  it('should accept an empty or short text and reject 251 characters', () => {
+    expect(validateCtaText('')).toBe(true)
+    expect(validateCtaText('x'.repeat(250))).toBe(true)
+    expect(validateCtaText('x'.repeat(251))).toBe(CTA_TEXT_TOO_LONG)
+  })
+})
+
+describe('Testimonials fields (CMS-F03-S08-AC02, AC03)', () => {
+  const entries = () =>
+    PAGE_BLOCKS.find((b) => b.slug === 'testimonials')?.fields.find(
+      (f) => 'name' in f && f.name === 'entries',
+    ) as { minRows: number; fields: Array<{ name: string }> }
+
+  it('should need at least one entry with a quote, name and role or company', () => {
+    expect(entries().minRows).toBe(1)
+    expect(entries().fields.map((f) => f.name)).toEqual(['quote', 'name', 'roleOrCompany'])
+  })
+
+  it.each(['', '  ', undefined])('should require a quote for %j', (value) => {
+    expect(validateTestimonialQuote(value)).toBe(TESTIMONIAL_QUOTE_REQUIRED)
+  })
+
+  it.each(['', '  ', undefined])('should require a name for %j', (value) => {
+    expect(validateTestimonialName(value)).toBe(TESTIMONIAL_NAME_REQUIRED)
+  })
+
+  it('should limit the quote, name and role or company', () => {
+    expect(validateTestimonialQuote('x'.repeat(500))).toBe(true)
+    expect(validateTestimonialQuote('x'.repeat(501))).toBe(TESTIMONIAL_QUOTE_TOO_LONG)
+    expect(validateTestimonialName('x'.repeat(101))).toBe(TESTIMONIAL_NAME_TOO_LONG)
+    expect(validateTestimonialRole('x'.repeat(101))).toBe(TESTIMONIAL_ROLE_TOO_LONG)
+  })
+
+  it('should accept an empty role or company', () => {
+    expect(validateTestimonialRole('')).toBe(true)
+    expect(validateTestimonialRole(undefined)).toBe(true)
+  })
+})
+
+describe('Contact details fields (CMS-F03-S09-AC02)', () => {
+  it('should have no values of its own', () => {
+    expect(fieldNames('contactDetails')).toEqual([])
   })
 })

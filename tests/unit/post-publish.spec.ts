@@ -77,7 +77,12 @@ describe('revalidate hooks (CMS-F04-S08, S09)', () => {
       doc: { slug: 'news', _status: 'published' },
       previousDoc: { slug: 'news', _status: 'draft' },
     } as ChangeArgs)
-    expect(revalidatePath.mock.calls).toEqual([['/blog/news'], ['/blog'], ['/sitemap.xml']])
+    expect(revalidatePath.mock.calls).toEqual([
+      ['/blog/news'],
+      ['/blog'],
+      ['/sitemap.xml'],
+      ['/', 'layout'],
+    ])
   })
 
   it('should refresh the same paths when a post is unpublished (S09-AC01)', () => {
@@ -85,7 +90,12 @@ describe('revalidate hooks (CMS-F04-S08, S09)', () => {
       doc: { slug: 'news', _status: 'draft' },
       previousDoc: { slug: 'news', _status: 'published' },
     } as ChangeArgs)
-    expect(revalidatePath.mock.calls).toEqual([['/blog/news'], ['/blog'], ['/sitemap.xml']])
+    expect(revalidatePath.mock.calls).toEqual([
+      ['/blog/news'],
+      ['/blog'],
+      ['/sitemap.xml'],
+      ['/', 'layout'],
+    ])
   })
 
   it('should refresh the old slug when a published post is renamed', () => {
@@ -98,6 +108,7 @@ describe('revalidate hooks (CMS-F04-S08, S09)', () => {
       '/blog/old',
       '/blog',
       '/sitemap.xml',
+      '/',
     ])
   })
 
@@ -111,7 +122,12 @@ describe('revalidate hooks (CMS-F04-S08, S09)', () => {
 
   it('should refresh the Blog and the sitemap when a post is deleted', () => {
     revalidateAfterPostDelete({ doc: { slug: 'gone' } } as DeleteArgs)
-    expect(revalidatePath.mock.calls).toEqual([['/blog/gone'], ['/blog'], ['/sitemap.xml']])
+    expect(revalidatePath.mock.calls).toEqual([
+      ['/blog/gone'],
+      ['/blog'],
+      ['/sitemap.xml'],
+      ['/', 'layout'],
+    ])
   })
 
   it('should register the hooks on the posts collection', () => {
