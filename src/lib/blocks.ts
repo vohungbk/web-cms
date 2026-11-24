@@ -29,3 +29,35 @@ export function keepKnownBlocks<T extends WithBlockType>(
     (block) => typeof block.blockType === 'string' && knownTypes.includes(block.blockType),
   )
 }
+
+type Filled = string | null | undefined
+const blank = (value: Filled) => !value?.trim()
+
+type RenderableBlock = WithBlockType & {
+  heading?: Filled
+  text?: Filled
+  buttonLabel?: Filled
+  buttonLink?: Filled
+  entries?: Array<{ quote?: Filled; name?: Filled }> | null
+}
+
+// Fields a block cannot be shown without (PUB-F08-S12-AC02). A deleted image is not here: the block
+// stays and only the image is left out (CMS-F03 E1).
+const REQUIRED_FIELDS: Record<string, Array<'heading' | 'text' | 'buttonLabel' | 'buttonLink'>> = {
+  hero: ['heading'],
+  imageWithText: ['text'],
+  cta: ['heading', 'buttonLabel', 'buttonLink'],
+}
+
+/** The first required field a block lacks, or null when the block has all its data. */
+export function missingField(block: RenderableBlock) {
+  const required = REQUIRED_FIELDS[block.blockType ?? ''] ?? []
+  return required.find((field) => blank(block[field])) ?? null
+}
+
+/** A testimonial entry without a quote or a name is left out; the block hides when none is left. */
+export function keepCompleteEntries<T extends { quote?: Filled; name?: Filled }>(
+  entries: readonly T[] | null | undefined,
+) {
+  return (entries ?? []).filter((entry) => !blank(entry.quote) && !blank(entry.name))
+}

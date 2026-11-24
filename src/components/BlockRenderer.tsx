@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 
 import { MediaImage } from '@/components/MediaImage'
 import { PAGE_BLOCK_SLUGS } from '@/blocks/page-blocks'
-import { isEmptyRichText, keepKnownBlocks } from '@/lib/blocks'
+import { isEmptyRichText, keepCompleteEntries, missingField } from '@/lib/blocks'
 import { formatPublishedDate } from '@/lib/format-date'
 import { findPublishedPosts } from '@/lib/published-posts'
 import { findAllServices, findFeaturedServices } from '@/lib/services'
@@ -177,7 +177,7 @@ function Cta({ block }: { block: BlockOf<'cta'> }) {
 
 // A block with no entries is hidden (PUB-F08-S07-AC03).
 function Testimonials({ block }: { block: BlockOf<'testimonials'> }) {
-  const entries = block.entries ?? []
+  const entries = keepCompleteEntries(block.entries)
   if (entries.length === 0) return null
   return (
     <BlockSection type="testimonials">
@@ -260,12 +260,23 @@ const OWN_SECTION: Array<Block['blockType']> = [
   'contactDetails',
 ]
 
-// Shows the blocks in the stored order (CMS-F03 R7). A block of a type that no longer exists is
-// skipped, so old data never breaks the page (E4).
-export function BlockRenderer({ blocks }: { blocks: Page['layout'] }) {
+// Shows the blocks in the stored order (CMS-F03 R7). A block of a type that no longer exists, or
+// one that lacks data it cannot be shown without, is skipped and logged on the server, so one bad
+// block never breaks the page (PUB-F08 R11). The log has the block id and slug, never its content.
+export function BlockRenderer({ blocks, pageSlug }: { blocks: Page['layout']; pageSlug?: string }) {
+  const shown = (blocks ?? []).filter((block) => {
+    const reason = skipReason(block)
+    if (reason) {
+      console.warn(
+        `[block-renderer] skipped block type=${block.blockType} id=${block.id} page=${pageSlug ?? ''}: ${reason}`,
+      )
+    }
+    return !reason
+  })
+
   return (
     <>
-      {keepKnownBlocks(blocks, PAGE_BLOCK_SLUGS)
+      {shown
         // An empty Rich text block leaves no blank area (PUB-F08-S02-AC03).
         .filter((block) => block.blockType !== 'richText' || !isEmptyRichText(block.content))
         .map((block) =>
@@ -279,4 +290,10 @@ export function BlockRenderer({ blocks }: { blocks: Page['layout'] }) {
         )}
     </>
   )
+}
+
+function skipReason(block: Block) {
+  if (!PAGE_BLOCK_SLUGS.includes(block.blockType)) return 'unknown type'
+  const field = missingField(block)
+  return field && `missing ${field}`
 }
