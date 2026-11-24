@@ -14,11 +14,19 @@ export async function findPublishedPosts(limit?: number) {
   const { docs } = await payload.find({
     collection: 'posts',
     draft: false,
-    depth: 0,
+    // depth 1 loads the file of the featured image, which the Home cards show.
+    depth: 1,
     ...(limit ? { limit } : {}),
     pagination: false,
     sort: ['-publishedAt', 'title', 'id'],
-    select: { title: true, slug: true, excerpt: true, publishedAt: true, updatedAt: true },
+    select: {
+      title: true,
+      slug: true,
+      excerpt: true,
+      publishedAt: true,
+      updatedAt: true,
+      featuredImage: true,
+    },
     where: PUBLISHED,
   })
   return docs
