@@ -103,6 +103,16 @@ export const Posts: CollectionConfig = {
       },
     },
     { name: 'author', type: 'text', validate: validatePostAuthor },
+    // CMS-F11-S04: zero, one or many categories (Q1). Optional, so a post saves without any.
+    // Deleting a category removes it from its posts and keeps the posts (CMS-F11-S05 E2): the
+    // relation rows are deleted with the category by the database (on delete cascade).
+    {
+      name: 'categories',
+      type: 'relationship',
+      relationTo: 'categories',
+      hasMany: true,
+      admin: { description: 'Optional. A post can have no category, one or many.' },
+    },
     // Set on first publish and editable (F7, Q6). A post that was never published has no date, so
     // the field stays hidden until there is one (S06 AC04).
     {
