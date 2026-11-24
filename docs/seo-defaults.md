@@ -13,3 +13,11 @@ default. If there is no default either, the fallback below applies (CMS-F08 R2).
 - A deleted SEO image clears itself on the page, so the default social image is used.
 - Saving Site Settings refreshes every public page, so new defaults apply on the next render.
 - Saving or publishing a page refreshes its public URL, so new values show on the next render.
+
+## Home page
+
+- Home is the CMS page with the slug `home`. It is served at `/`, never at `/home`.
+- Its title, description and social image follow the same rules as every page: its own SEO value,
+  then the Site Settings default, then the fallback in the table above.
+- Its canonical address is the site root (`SERVER_URL` + `/`) unless the page sets its own.
+- Social data is sent as Open Graph tags: `og:title`, `og:description` and `og:image`.

@@ -17,6 +17,7 @@ vi.mock('@/lib/env', () => ({ getEnv: () => ({ SERVER_URL: 'https://cms.example.
 
 import HomePage, { generateMetadata } from '@/app/(frontend)/page'
 import { HomeFallback } from '@/components/HomeFallback'
+import { PageLoading } from '@/components/PageLoading'
 import { HOME_SLUG, publicPath } from '@/lib/home'
 
 beforeEach(() => {
@@ -52,6 +53,16 @@ describe('home page (PUB-F01-S01-AC01, AC02)', () => {
     render(await HomePage())
 
     expect(screen.getByRole('heading', { level: 1, name: 'Web CMS' })).toBeTruthy()
+  })
+})
+
+describe('home page loading state (PUB-F01-S10-AC01)', () => {
+  it('should show the loading placeholder while the blocks load', async () => {
+    findPublishedPage.mockResolvedValue({ title: 'Home', layout: [] })
+
+    const main = (await HomePage()) as { props: { children: { props: { fallback: unknown } } } }
+
+    expect((main.props.children.props.fallback as { type: unknown }).type).toBe(PageLoading)
   })
 })
 

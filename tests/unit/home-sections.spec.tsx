@@ -71,10 +71,10 @@ describe('Home featured services (PUB-F01-S03)', () => {
     ])
   })
 
-  it('should link each service card to its service page', async () => {
+  it('should open the Services page from every service card (S06-AC02)', async () => {
     const { container } = render(await HomeServices({ block: servicesBlock('How we help') }))
 
-    expect(links(container)).toEqual(['/services', '/services/alpha', '/services/beta'])
+    expect(links(container)).toEqual(['/services', '/services', '/services'])
   })
 
   it('should draw nothing, heading and link included, when no service is featured (AC03, AC05)', async () => {
@@ -95,9 +95,10 @@ describe('Home featured services (PUB-F01-S03)', () => {
   it('should name each Explore service link by its service for screen readers', async () => {
     const { container } = render(await HomeServices({ block: servicesBlock('How we help') }))
 
-    expect(container.querySelector('a[href="/services/alpha"]')?.textContent).toContain(
-      'Explore service: Alpha',
-    )
+    const cardLinks = [...container.querySelectorAll('li a')].map((a) => a.textContent)
+
+    expect(cardLinks[0]).toContain('Explore service: Alpha')
+    expect(cardLinks[1]).toContain('Explore service: Beta')
   })
 })
 

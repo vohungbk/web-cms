@@ -103,7 +103,8 @@ export async function HomeServices({ block }: { block: BlockOf<'servicesList'> }
               {service.image && <ServiceIcon image={service.image} />}
               <ItemTitle underHeading={!!block.heading}>{service.title}</ItemTitle>
               <p className="text-base leading-[1.625rem] text-text-600">{service.summary}</p>
-              <Link href={`/services/${service.slug}`} className={SECTION_LINK}>
+              {/* Every card opens the Services page (PUB-F01 Nav-1, S06-AC02). */}
+              <Link href="/services" className={SECTION_LINK}>
                 Explore service
                 <span className="sr-only">: {service.title}</span>
                 <span aria-hidden="true" className="ml-2">
