@@ -13,23 +13,26 @@ import type { Page } from '@/payload-types'
 type Block = NonNullable<Page['layout']>[number]
 export type ImageWithTextBlock = Extract<Block, { blockType: 'imageWithText' }>
 
-// Page introduction of the Figma About frame (PUB-F02-S01): 48 / 16 on mobile, 64 / 24 from 640 px
+// Page introduction of the Figma About and Services frames (PUB-F02-S01, PUB-F03-S01): 48 / 16 on mobile, 64 / 24 from 640 px
 // and 40 sideways from 1024 px, gap 32 (20 on desktop). The heading is the page h1. It is the
 // Hero block of the page, or the page title when the page has no Hero.
-export function AboutIntro({
+export function PageIntro({
   heading,
   subheading,
+  bottom = 'pb-6 desktop:pb-14',
 }: {
   heading: string
   subheading?: string | null
+  // Bottom padding: About sits on its story (24 / 56 px), Services above its catalogue (48 / 64 / 56 px).
+  bottom?: string
 }) {
   return (
     <section
       data-block-type="hero"
-      className="px-4 pt-12 pb-6 tablet:px-6 tablet:pt-16 desktop:px-10 desktop:pb-14"
+      className={`px-4 pt-12 tablet:px-6 tablet:pt-16 desktop:px-10 ${bottom}`}
     >
       <div className={`${BAND_INNER} flex flex-col gap-8 desktop:gap-5`}>
-        <h1 className="text-[2.25rem] leading-10 font-bold tracking-[-0.01em] tablet:text-[2.75rem] tablet:leading-[3.1875rem]">
+        <h1 className="text-[2.25rem] leading-10 font-bold tracking-[-0.01em] tablet:text-[2.75rem] tablet:tracking-[-0.005em] tablet:leading-[3.1875rem]">
           {heading}
         </h1>
         {subheading && (
@@ -76,7 +79,7 @@ export function AboutStory({ block }: { block: ImageWithTextBlock }) {
 
 // A Rich text block of the About page: the mission is a white section, the next ones sit on the
 // light band (Our approach, surface-50). Band padding is 48 px high on desktop.
-export function AboutBand({ band, children }: { band: boolean; children: ReactNode }) {
+export function PageBand({ band, children }: { band: boolean; children: ReactNode }) {
   return (
     <section
       data-block-type="richText"
@@ -114,11 +117,11 @@ export function AboutTeam({ blocks }: { blocks: ImageWithTextBlock[] }) {
   )
 }
 
-// Contact invitation of the Figma About frame (PUB-F02-S03): the Call to action block as a light
+// Contact invitation of the Figma About and Services frames (PUB-F02-S03, PUB-F03-S02): the Call to action block as a light
 // band. Text and button sit side by side from 1024 px (gap 48, button centred), and stack below
 // that (gap 32). Padding is 48 / 16 on mobile, 64 / 24 from 640 px, and 56 / 40 on desktop. The
 // button is passed in, so a missing label or an unsafe link leaves the band with text only.
-export function AboutCta({
+export function CtaBand({
   heading,
   text,
   children,

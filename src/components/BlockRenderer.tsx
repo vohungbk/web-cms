@@ -3,9 +3,9 @@ import Link from 'next/link'
 import { Fragment, type ReactNode } from 'react'
 
 import {
-  AboutBand,
-  AboutCta,
-  AboutIntro,
+  PageBand,
+  CtaBand,
+  PageIntro,
   AboutStory,
   AboutTeam,
   type ImageWithTextBlock,
@@ -346,16 +346,21 @@ const HOME_CONTAINER = 'mx-auto max-w-site px-4 tablet:px-6 desktop:px-8'
 // page title when there is no Hero), the first Image with text is Our story, the next ones are
 // the team cards, Rich text blocks are the mission and the light bands, and the Call to action
 // block is the Contact invitation band.
+// On the Services page (`services`, PUB-F03), the first Hero is the page introduction (the page
+// title when there is no Hero), the services catalogue follows it, and the other blocks come after.
+// Services list blocks are left out, because the catalogue is that list.
 export function BlockRenderer({
   blocks,
   pageSlug,
   home = false,
   about,
+  services,
 }: {
   blocks: Page['layout']
   pageSlug?: string
   home?: boolean
   about?: { title: string }
+  services?: { title: string; catalogue: ReactNode }
 }) {
   const shown = (blocks ?? [])
     .filter((block) => {
@@ -375,11 +380,22 @@ export function BlockRenderer({
   const aboutMission = about ? shown.find((block) => block.blockType === 'richText') : undefined
   const aboutImages = about ? shown.filter((block) => block.blockType === 'imageWithText') : []
   const [aboutStory, ...aboutTeam] = aboutImages
-  const wide = home || !!about
+  const servicesHero = services ? shown.find((block) => block.blockType === 'hero') : undefined
+  const wide = home || !!about || !!services
 
   return (
     <>
-      {about && !aboutHero && <AboutIntro heading={about.title} />}
+      {about && !aboutHero && <PageIntro heading={about.title} />}
+      {services && (
+        <>
+          <PageIntro
+            heading={servicesHero?.heading ?? services.title}
+            subheading={servicesHero?.subheading}
+            bottom="pb-12 tablet:pb-16 desktop:pb-14"
+          />
+          {services.catalogue}
+        </>
+      )}
       {shown.map((block) => {
         if (block.blockType === 'hero' && block === firstHero) {
           return <HomeHero key={block.id} block={block} />
@@ -388,24 +404,25 @@ export function BlockRenderer({
           return <HomeIntroduction key={block.id} block={block} />
         }
         if (about && block.blockType === 'hero' && block === aboutHero) {
-          return <AboutIntro key={block.id} heading={block.heading} subheading={block.subheading} />
+          return <PageIntro key={block.id} heading={block.heading} subheading={block.subheading} />
         }
-        if (about && block.blockType === 'richText') {
+        if (services && (block === servicesHero || block.blockType === 'servicesList')) return null
+        if ((about || services) && block.blockType === 'richText') {
           return (
-            <AboutBand key={block.id} band={block !== aboutMission}>
+            <PageBand key={block.id} band={!!services || block !== aboutMission}>
               <RichTextContent block={block} />
-            </AboutBand>
+            </PageBand>
           )
         }
-        if (about && block.blockType === 'cta') {
+        if ((about || services) && block.blockType === 'cta') {
           return (
-            <AboutCta key={block.id} heading={block.heading} text={block.text}>
+            <CtaBand key={block.id} heading={block.heading} text={block.text}>
               <ButtonLink
                 label={block.buttonLabel}
                 link={block.buttonLink}
                 className={`${BUTTON} min-h-12 shrink-0 desktop:self-center`}
               />
-            </AboutCta>
+            </CtaBand>
           )
         }
         if (about && block.blockType === 'imageWithText') {
