@@ -8,12 +8,14 @@ const PUBLISHED = { _status: { equals: 'published' } } as const
 
 // Local API calls skip access rules, so the published filter is what keeps drafts private.
 // Newest first (CMS-F04 R6). Any list of posts, such as a Featured posts block, builds on this.
-export async function findPublishedPosts() {
+// `limit` keeps only the newest posts, for example the latest 3 of a Featured posts block.
+export async function findPublishedPosts(limit?: number) {
   const payload = await getPayload({ config })
   const { docs } = await payload.find({
     collection: 'posts',
     draft: false,
     depth: 0,
+    ...(limit ? { limit } : {}),
     pagination: false,
     sort: ['-publishedAt', 'title', 'id'],
     select: { title: true, slug: true, excerpt: true, publishedAt: true, updatedAt: true },

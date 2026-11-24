@@ -1,8 +1,13 @@
 import { RichText } from '@payloadcms/richtext-lexical/react'
+import Link from 'next/link'
 
 import { MediaImage } from '@/components/MediaImage'
 import { PAGE_BLOCK_SLUGS } from '@/blocks/page-blocks'
 import { keepKnownBlocks } from '@/lib/blocks'
+import { formatPublishedDate } from '@/lib/format-date'
+import { findPublishedPosts } from '@/lib/published-posts'
+import { findAllServices, findFeaturedServices } from '@/lib/services'
+import { getSiteSettings } from '@/lib/site-settings'
 import { isSafeUrl, safeLinkConverters } from '@/lib/safe-link-converter'
 import { usableMedia } from '@/lib/usable-media'
 import type { Page } from '@/payload-types'
@@ -11,6 +16,16 @@ const HEADING = 'text-[28px] leading-tight font-bold'
 
 type Block = NonNullable<Page['layout']>[number]
 type BlockOf<T extends Block['blockType']> = Extract<Block, { blockType: T }>
+
+// A button without a label, or with a link that is not safe, is left out.
+function ButtonLink({ label, link }: { label?: string | null; link?: string | null }) {
+  if (!label || !link || !isSafeUrl(link)) return null
+  return (
+    <a href={link} className="text-primary-600 hover:underline">
+      {label}
+    </a>
+  )
+}
 
 // Minimal markup only: the look of each block belongs to PUB-F08. An image that was deleted or has
 // no file is left out (CMS-F03 E1).
@@ -22,11 +37,7 @@ function Hero({ block }: { block: BlockOf<'hero'> }) {
       <h2 className={HEADING}>{block.heading}</h2>
       {block.subheading && <p className="text-text-600">{block.subheading}</p>}
       {image && <MediaImage media={image} />}
-      {buttonLabel && buttonLink && isSafeUrl(buttonLink) && (
-        <a href={buttonLink} className="text-primary-600 hover:underline">
-          {buttonLabel}
-        </a>
-      )}
+      <ButtonLink label={buttonLabel} link={buttonLink} />
     </>
   )
 }
@@ -53,6 +64,106 @@ function ImageWithText({ block }: { block: BlockOf<'imageWithText'> }) {
   )
 }
 
+// The Featured posts block always shows the latest 3 published posts (CMS-F03 Q1, F5).
+export const FEATURED_POSTS_COUNT = 3
+
+export async function ServicesList({ block }: { block: BlockOf<'servicesList'> }) {
+  const services = await (block.mode === 'featured' ? findFeaturedServices() : findAllServices())
+  return (
+    <>
+      {block.heading && <h2 className={HEADING}>{block.heading}</h2>}
+      <ul className="mt-4 flex flex-col gap-6">
+        {services.map((service) => (
+          <li key={service.id} data-testid="services-list-item">
+            {service.image && <MediaImage media={service.image} />}
+            <h3 className="text-xl font-semibold">{service.title}</h3>
+            <p className="text-text-600">{service.summary}</p>
+          </li>
+        ))}
+      </ul>
+    </>
+  )
+}
+
+export async function FeaturedPosts({ block }: { block: BlockOf<'featuredPosts'> }) {
+  const posts = await findPublishedPosts(FEATURED_POSTS_COUNT)
+  return (
+    <>
+      {block.heading && <h2 className={HEADING}>{block.heading}</h2>}
+      <ul className="mt-4 flex flex-col gap-6">
+        {posts.map((post) => (
+          <li key={post.id} data-testid="featured-post-item">
+            <h3 className="text-xl font-semibold">
+              <Link href={`/blog/${post.slug}`} className="hover:text-primary-700">
+                {post.title}
+              </Link>
+            </h3>
+            {post.publishedAt && (
+              <time dateTime={post.publishedAt} className="text-text-600">
+                {formatPublishedDate(post.publishedAt)}
+              </time>
+            )}
+            <p>{post.excerpt}</p>
+          </li>
+        ))}
+      </ul>
+    </>
+  )
+}
+
+function Cta({ block }: { block: BlockOf<'cta'> }) {
+  const { buttonLabel, buttonLink } = block
+  return (
+    <>
+      <h2 className={HEADING}>{block.heading}</h2>
+      {block.text && <p className="text-text-600">{block.text}</p>}
+      <ButtonLink label={buttonLabel} link={buttonLink} />
+    </>
+  )
+}
+
+function Testimonials({ block }: { block: BlockOf<'testimonials'> }) {
+  return (
+    <ul className="flex flex-col gap-6">
+      {(block.entries ?? []).map((entry) => (
+        <li key={entry.id}>
+          <blockquote>{entry.quote}</blockquote>
+          <p className="font-semibold">{entry.name}</p>
+          {entry.roleOrCompany && <p className="text-text-600">{entry.roleOrCompany}</p>}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+// No values of its own: the email and phone come from Site Settings (CMS-F03-S09). Nothing shows
+// while both are empty.
+export async function ContactDetails() {
+  const { contactEmail, contactPhone } = await getSiteSettings()
+  if (!contactEmail && !contactPhone) return null
+  return (
+    <ul className="flex flex-col gap-2">
+      {contactEmail && (
+        <li>
+          <a href={`mailto:${contactEmail}`} className="text-primary-600 hover:underline">
+            {contactEmail}
+          </a>
+        </li>
+      )}
+      {contactPhone && (
+        <li>
+          <a
+            href={`tel:${contactPhone.replace(/\s/g, '')}`}
+            className="text-primary-600 hover:underline"
+          >
+            {contactPhone}
+          </a>
+        </li>
+      )}
+    </ul>
+  )
+}
+
 function BlockContent({ block }: { block: Block }) {
   switch (block.blockType) {
     case 'hero':
@@ -66,6 +177,16 @@ function BlockContent({ block }: { block: Block }) {
       )
     case 'imageWithText':
       return <ImageWithText block={block} />
+    case 'servicesList':
+      return <ServicesList block={block} />
+    case 'featuredPosts':
+      return <FeaturedPosts block={block} />
+    case 'cta':
+      return <Cta block={block} />
+    case 'testimonials':
+      return <Testimonials block={block} />
+    case 'contactDetails':
+      return <ContactDetails />
     default:
       return null
   }
