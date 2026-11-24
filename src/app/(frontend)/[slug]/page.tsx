@@ -34,7 +34,7 @@ export default async function PublicPage({ params }: { params: Promise<{ slug: s
 
   return (
     <main className="mx-auto max-w-site px-4 py-12 tablet:px-6 desktop:px-8">
-      <h1 className="text-[32px] leading-tight font-bold tablet:text-[44px]">{page.title}</h1>
+      <h1 className="text-[2rem] leading-tight font-bold tablet:text-[2.75rem]">{page.title}</h1>
       <Suspense fallback={<PageLoading />}>
         <BlockRenderer blocks={page.layout} pageSlug={slug} />
       </Suspense>

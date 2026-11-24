@@ -1,6 +1,7 @@
 import { RichText } from '@payloadcms/richtext-lexical/react'
 
 import { LINK } from '@/lib/link-styles'
+import { headingConverters } from '@/lib/rich-text-headings'
 import { safeLinkConverters } from '@/lib/safe-link-converter'
 import { socialLabel } from '@/lib/social-platforms'
 import { getSiteSettings } from '@/lib/site-settings'
@@ -20,6 +21,7 @@ export async function SiteFooter() {
             converters={({ defaultConverters }) => ({
               ...defaultConverters,
               ...safeLinkConverters,
+              ...headingConverters,
             })}
           />
         )}

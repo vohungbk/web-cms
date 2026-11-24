@@ -87,6 +87,8 @@
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    /* An endless animation, such as the loading pulse, plays once and stops. */
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }

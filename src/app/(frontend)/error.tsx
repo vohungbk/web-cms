@@ -7,7 +7,7 @@ import Link from 'next/link'
 export default function ErrorPage({ retry }: { error: unknown; retry: () => void }) {
   return (
     <main className="mx-auto flex max-w-site flex-col items-start gap-4 px-4 py-12 tablet:px-6 desktop:px-8">
-      <h1 className="text-[32px] leading-tight font-bold tablet:text-[44px]">
+      <h1 className="text-[2rem] leading-tight font-bold tablet:text-[2.75rem]">
         Something went wrong
       </h1>
       <p className="text-lg text-text-600">

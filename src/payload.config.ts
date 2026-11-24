@@ -1,5 +1,4 @@
 import { postgresAdapter } from '@payloadcms/db-postgres'
-import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
 import path from 'path'
 import { buildConfig } from 'payload'
@@ -15,6 +14,7 @@ import { Services } from './collections/Services'
 import { Users } from './collections/Users'
 import { emailFor } from './lib/email'
 import { getEnv } from './lib/env'
+import { defaultRichTextEditor } from './lib/rich-text-editor'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -29,7 +29,7 @@ export default buildConfig({
   },
   collections: [Users, Pages, Posts, Services, Categories, Media],
   globals: [SiteSettings],
-  editor: lexicalEditor(),
+  editor: defaultRichTextEditor,
   secret: env.PAYLOAD_SECRET,
   serverURL: env.SERVER_URL ?? '',
   email: emailFor(env.APP_ENV),

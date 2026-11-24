@@ -12,7 +12,7 @@ export default async function BlogPage() {
 
   return (
     <main className="mx-auto max-w-site px-4 py-12 tablet:px-6 desktop:px-8">
-      <h1 className="text-[32px] leading-tight font-bold tablet:text-[44px]">Blog</h1>
+      <h1 className="text-[2rem] leading-tight font-bold tablet:text-[2.75rem]">Blog</h1>
       {posts.length === 0 ? (
         <p className="mt-6 text-lg text-text-600">No posts yet.</p>
       ) : (

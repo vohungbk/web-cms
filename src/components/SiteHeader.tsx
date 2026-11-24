@@ -19,7 +19,8 @@ export async function SiteHeader() {
         >
           {logo ? (
             <span className="block size-8 shrink-0 overflow-hidden rounded-control [&_img]:size-full [&_img]:object-cover">
-              <MediaImage media={{ ...logo, caption: null }} sizes="128px" />
+              {/* The site name sits next to the logo, so the logo is decorative. */}
+              <MediaImage media={{ ...logo, caption: null }} sizes="128px" decorative />
             </span>
           ) : (
             // Default avatar of the Figma header: 32 px tile, radius 8, with the first letter.
