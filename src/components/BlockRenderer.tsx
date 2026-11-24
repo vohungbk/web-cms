@@ -2,6 +2,15 @@ import { RichText } from '@payloadcms/richtext-lexical/react'
 import Link from 'next/link'
 import { Fragment, type ReactNode } from 'react'
 
+import {
+  BAND_INNER,
+  BAND_PADDING,
+  FEATURED_POSTS_COUNT,
+  HomeLatestPosts,
+  HomeServices,
+  ItemTitle,
+  ServiceIcon,
+} from '@/components/HomeSections'
 import { MediaImage } from '@/components/MediaImage'
 import { PAGE_BLOCK_SLUGS } from '@/blocks/page-blocks'
 import { isEmptyRichText, keepCompleteEntries, missingField } from '@/lib/blocks'
@@ -69,11 +78,6 @@ function Hero({ block }: { block: BlockOf<'hero'> }) {
     </div>
   )
 }
-
-// Band padding of the Figma Home sections: 48 / 16 on mobile, 64 / 24 from 640 px, and 40 sideways
-// from 1024 px. The content inside is 1200 px wide (max-w-site), so it lines up with the 1280 px frame.
-const BAND_PADDING = 'px-4 py-12 tablet:px-6 tablet:py-16 desktop:px-10'
-const BAND_INNER = 'mx-auto max-w-site'
 
 // Hero of the Figma Home frame. The Home page has no title above it, so the heading is the h1.
 // Two equal columns from 1024 px (588 px each, gap 24, text column padded 40 on the right),
@@ -161,23 +165,8 @@ function ImageWithText({ block }: { block: BlockOf<'imageWithText'> }) {
   )
 }
 
-// The Featured posts block always shows the latest 3 published posts (CMS-F03 Q1, F5).
-export const FEATURED_POSTS_COUNT = 3
-
-// Titles of the items in a list sit one level under the block heading. Without a block heading
-// they are h2, so the page never jumps from h1 to h3 (PUB-F10-S05-AC02).
-function ItemTitle({
-  underHeading,
-  className,
-  children,
-}: {
-  underHeading: boolean
-  className: string
-  children: ReactNode
-}) {
-  const Tag = underHeading ? 'h3' : 'h2'
-  return <Tag className={className}>{children}</Tag>
-}
+// The Featured posts block always shows the latest 3 published posts (CMS-F03 Q1, F5). Defined with the Home sections and kept exported from here for the specs.
+export { FEATURED_POSTS_COUNT }
 
 // Blocks that read data (services, posts, testimonials, contact details) draw their own section, so
 // that a block with nothing to show leaves no heading and no blank area (PUB-F08 E3, E4).
@@ -208,11 +197,7 @@ export async function ServicesList({ block }: { block: BlockOf<'servicesList'> }
             data-testid="services-list-item"
             className="flex flex-col gap-4 rounded-card border border-border-200 bg-white p-8"
           >
-            {service.image && (
-              <div className="size-12 overflow-hidden rounded-control bg-primary-50 [&_img]:size-full [&_img]:object-cover">
-                <MediaImage media={service.image} sizes="48px" decorative />
-              </div>
-            )}
+            {service.image && <ServiceIcon image={service.image} />}
             <ItemTitle
               underHeading={!!block.heading}
               className="text-2xl leading-[1.9375rem] font-semibold"
@@ -382,6 +367,13 @@ export function BlockRenderer({
         }
         if (block.blockType === 'richText' && block === firstText) {
           return <HomeIntroduction key={block.id} block={block} />
+        }
+        // Featured services and Latest insights are full-width bands on Home (PUB-F01 R3, R4).
+        if (home && block.blockType === 'servicesList') {
+          return <HomeServices key={block.id} block={block} />
+        }
+        if (home && block.blockType === 'featuredPosts') {
+          return <HomeLatestPosts key={block.id} block={block} />
         }
         const content = OWN_SECTION.includes(block.blockType) ? (
           <BlockContent block={block} />
