@@ -7,6 +7,9 @@ import {
 
 export type ContactDeliveryMode = 'email' | 'stored' | 'both'
 
+// Only the email mode keeps no record, so only then the Submissions screens have nothing to show.
+export const storesSubmissions = (mode: ContactDeliveryMode) => mode !== 'email'
+
 // The two ways to deliver an accepted message. Sending the email (CMS-F09-S06) and saving the
 // record (CMS-F09-S07) plug in here.
 export type ContactDelivery = {
@@ -53,7 +56,7 @@ export async function handleContactSubmission(
   if (!(await takeSlot())) return { status: 'limited' }
 
   // Storage is the source of truth and comes first (CMS-F09 Q4). If it fails, nothing is emailed.
-  const saved = mode !== 'email'
+  const saved = storesSubmissions(mode)
   if (saved) {
     try {
       await delivery.store(checked.data)

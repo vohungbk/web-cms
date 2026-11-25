@@ -1,6 +1,7 @@
 import type { Payload } from 'payload'
 
 import { sendContactEmail } from '@/lib/contact-email'
+import { purgeExpiredSubmissions } from '@/lib/contact-retention'
 import type { ContactDelivery } from '@/lib/contact-submission'
 import type { Env } from '@/lib/env'
 
@@ -13,6 +14,10 @@ export const createContactDelivery = (
   // The Local API skips access rules: the collection lets nobody but the server create a record.
   store: async (submission) => {
     await payload.create({ collection: 'contactSubmissions', data: submission })
+    // Old records go when a new one comes in. A failed clean-up must not fail the visitor.
+    await purgeExpiredSubmissions(payload).catch(() =>
+      payload.logger.error('Removing expired contact submissions failed.'),
+    )
   },
   email: (submission) =>
     sendContactEmail(submission, {
