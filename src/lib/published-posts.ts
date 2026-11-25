@@ -77,6 +77,7 @@ export const findPublishedPost = cache(async (slug: string) => {
       author: true,
       publishedAt: true,
       featuredImage: true,
+      seo: true,
     },
     where: { ...PUBLISHED, slug: { equals: slug } },
   })

@@ -4,7 +4,12 @@ import { isAuthenticated } from '@/access/is-authenticated'
 import { revalidateAfterPostChange, revalidateAfterPostDelete } from '@/hooks/revalidate-post'
 import { setPublishedDate } from '@/hooks/set-published-date'
 import { normalizeSlug } from '@/lib/slug'
-import { validateSlugPattern, validateTitle } from '@/lib/validation/page'
+import {
+  validateSeoDescription,
+  validateSeoTitle,
+  validateSlugPattern,
+  validateTitle,
+} from '@/lib/validation/page'
 import {
   POST_EXCERPT_MAX,
   POST_SLUG_IN_USE,
@@ -120,6 +125,28 @@ export const Posts: CollectionConfig = {
       type: 'date',
       label: 'Published date',
       admin: { condition: (data) => Boolean(data?.publishedAt) },
+    },
+    // PUB-F05-S07: all optional. An empty value falls back to the title, the excerpt and the
+    // featured image of the post, then to the Site Settings defaults. The canonical URL belongs to
+    // PUB-F09.
+    {
+      name: 'seo',
+      type: 'group',
+      label: 'SEO',
+      admin: {
+        description: 'Leave a field empty to use the title, the excerpt and the featured image.',
+      },
+      fields: [
+        { name: 'title', type: 'text', label: 'SEO title', validate: validateSeoTitle },
+        {
+          name: 'description',
+          type: 'textarea',
+          label: 'SEO description',
+          validate: validateSeoDescription,
+        },
+        // If the image is deleted from Media, the link clears itself and the next fallback is used.
+        { name: 'image', type: 'upload', relationTo: 'media', label: 'SEO image' },
+      ],
     },
   ],
 }

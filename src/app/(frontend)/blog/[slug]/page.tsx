@@ -1,12 +1,17 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import { Suspense } from 'react'
 
+import { PageLoading } from '@/components/PageLoading'
 import { PostDetail } from '@/components/PostDetail'
 import { findPublishedPost } from '@/lib/published-posts'
+import { buildMetadata, postSeo } from '@/lib/seo'
 
 // Safety net. Publishing also revalidates the path at once (src/hooks/revalidate-post.ts).
 export const revalidate = 60
 
+// The SEO values of the post win. Empty ones fall back to the title, the excerpt and the featured
+// image, then to the Site Settings defaults (PUB-F05-S07).
 export async function generateMetadata({
   params,
 }: {
@@ -14,10 +19,11 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params
   const post = await findPublishedPost(slug)
-  return post ? { title: post.title, description: post.excerpt } : {}
+  return post ? buildMetadata(postSeo(post)) : {}
 }
 
-// Post page (PUB-F05). A draft, an unpublished post or an unknown address is a 404. SEO belongs to PUB-F09.
+// Post page (PUB-F05). A draft, an unpublished post or an unknown address is a 404. The check runs
+// before the placeholder, so the status is 404 and not 200 (see PageLoading).
 export default async function PostPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
   const post = await findPublishedPost(slug)
@@ -25,7 +31,9 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
 
   return (
     <main>
-      <PostDetail post={post} />
+      <Suspense fallback={<PageLoading />}>
+        <PostDetail post={post} />
+      </Suspense>
     </main>
   )
 }
