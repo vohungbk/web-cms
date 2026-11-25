@@ -1,8 +1,8 @@
 ---
 name: create-pr
-description: Verify the current branch, push it and open a pull request to main using the PR template, for a ticket in vohungbk/web-cms. Use when the user asks to create, open or raise a PR (for example "create PR for #313"); never on its own. Runs the checks, scans for secrets, captures screenshot evidence for UI changes, fills the template from the ticket's acceptance criteria, pushes, and moves the board to In review. Never merges.
+description: Verify the current branch, push it and open a pull request to main using the PR template, for a ticket in vohungbk/web-cms. Use when the user asks to create, open or raise a PR (for example "create PR for #313"); never on its own. Runs the checks, scans for secrets, captures screenshot evidence for UI changes, fills the template from the ticket's acceptance criteria, pushes Never merges.
 argument-hint: <issue-number>
-allowed-tools: Bash(gh issue view:*), Bash(gh pr:*), Bash(gh api:*), Bash(gh repo view:*), Bash(lsof:*), Bash(curl:*), Bash(kill:*), Bash(cp:*), Bash(base64:*), Bash(test -f:*), mcp__Claude_Browser__navigate, mcp__Claude_Browser__computer, mcp__Claude_Browser__read_page, mcp__Claude_Browser__find, mcp__Claude_Browser__resize_window, mcp__Claude_Browser__tabs_context, Bash(git status), Bash(git diff:*), Bash(git log:*), Bash(git branch:*), Bash(git rev-parse:*), Bash(git merge-base:*), Bash(git ls-remote:*), Bash(git push -u origin:*), Bash(pnpm build), Bash(pnpm lint), Bash(pnpm typecheck), Bash(pnpm format:check), Bash(pnpm test), Bash(pnpm test:e2e), Bash(pnpm dev:*), Bash(pnpm audit:*), Bash(pnpm outdated:*), Bash(.claude/skills/implement-story/scripts/set-board-status.sh:*), mcp__ccd_pr__get_status, mcp__ccd_pr__bind_pr, Read, Write
+allowed-tools: Bash(gh issue view:*), Bash(gh pr:*), Bash(gh api:*), Bash(gh repo view:*), Bash(lsof:*), Bash(curl:*), Bash(kill:*), Bash(cp:*), Bash(base64:*), Bash(test -f:*), mcp__Claude_Browser__navigate, mcp__Claude_Browser__computer, mcp__Claude_Browser__read_page, mcp__Claude_Browser__find, mcp__Claude_Browser__resize_window, mcp__Claude_Browser__tabs_context, Bash(git status), Bash(git diff:*), Bash(git log:*), Bash(git branch:*), Bash(git rev-parse:*), Bash(git merge-base:*), Bash(git ls-remote:*), Bash(git push -u origin:*), Bash(pnpm build), Bash(pnpm lint), Bash(pnpm typecheck), Bash(pnpm format:check), Bash(pnpm test), Bash(pnpm test:e2e), Bash(pnpm dev:*), Bash(pnpm audit:*), mcp__ccd_pr__get_status, mcp__ccd_pr__bind_pr, Read, Write
 ---
 
 Create a pull request for ticket: $ARGUMENTS
@@ -69,5 +69,4 @@ Run this only because the user asked for it. Pushing is outward-facing.
 
 ## Output
 
-- The PR link, base branch and board status.
-- The AC table as written in the PR.
+- The PR link.
