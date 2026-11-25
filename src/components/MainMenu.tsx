@@ -6,8 +6,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 
 import { TOUCH_TARGET } from '@/lib/link-styles'
 
-// Items of the Figma Site header. Services and Contact have no page yet and open the not found
-// page until their features are built. It moves to the CMS when a navigation feature exists.
+// Items of the Figma Site header. It moves to the CMS when a navigation feature exists.
 export const MENU_ITEMS = [
   { label: 'Home', href: '/' },
   { label: 'About', href: '/about' },

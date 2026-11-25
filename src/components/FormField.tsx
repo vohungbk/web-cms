@@ -1,40 +1,81 @@
-import { useId, type ComponentProps } from 'react'
+import { useId, type ComponentProps, type ReactNode } from 'react'
 
-type FormFieldProps = Omit<ComponentProps<'input'>, 'aria-invalid' | 'aria-describedby'> & {
-  label: string
-  error?: string
-}
+type FieldOwnProps = { label: string; error?: string }
+type FormFieldProps = Omit<ComponentProps<'input'>, 'aria-invalid' | 'aria-describedby'> &
+  FieldOwnProps
+type TextAreaFieldProps = Omit<ComponentProps<'textarea'>, 'aria-invalid' | 'aria-describedby'> &
+  FieldOwnProps
 
-// Text field of the Figma Contact form: 14/20 medium label, 48 px input with radius 8 and a 1 px
-// border that turns error/700 with an error, and 14/21 error text 8 px below. The label is linked
-// by `htmlFor`. A required field keeps the native `required` attribute, which assistive technology
-// reads. The error is linked to the input and announced when it appears (PUB-F10-S06). The Figma
-// form has no asterisk: it says "All fields are required." once, so the mark is not visual.
-// Focus ring: global rule.
-export function FormField({ label, error, id, className = '', ...input }: FormFieldProps) {
+const CONTROL =
+  'w-full rounded-control border bg-white px-4 text-base leading-[1.625rem] text-text-900'
+
+// Label, control and error of one field. The label is linked by `htmlFor`. The error is linked to
+// the control and announced when it appears (PUB-F10-S06). Focus ring: global rule.
+function Field({
+  label,
+  error,
+  id,
+  className,
+  base,
+  children,
+}: FieldOwnProps & {
+  id?: string
+  className: string
+  base: string
+  children: (props: {
+    id: string
+    className: string
+    'aria-invalid'?: true
+    'aria-describedby'?: string
+  }) => ReactNode
+}) {
   const generatedId = useId()
-  const inputId = id ?? generatedId
-  const errorId = `${inputId}-error`
+  const controlId = id ?? generatedId
+  const errorId = `${controlId}-error`
 
   return (
     <div className="flex flex-col gap-2">
-      <label htmlFor={inputId} className="text-sm leading-5 font-medium text-text-900">
+      <label htmlFor={controlId} className="text-sm leading-5 font-medium text-text-900">
         {label}
       </label>
-      <input
-        {...input}
-        id={inputId}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? errorId : undefined}
-        className={`h-12 w-full rounded-control border bg-white px-4 text-base leading-[1.625rem] text-text-900 ${
-          error ? 'border-error-700' : 'border-border-300'
-        } ${className}`}
-      />
+      {children({
+        id: controlId,
+        'aria-invalid': error ? true : undefined,
+        'aria-describedby': error ? errorId : undefined,
+        className: `${base} ${CONTROL} ${error ? 'border-error-700' : 'border-border-300'} ${className}`,
+      })}
       {error && (
         <p id={errorId} role="alert" className="text-sm leading-[1.3125rem] text-error-700">
           {error}
         </p>
       )}
     </div>
+  )
+}
+
+// Text field of the Figma Contact form: 14/20 medium label, 48 px input with radius 8 and a 1 px
+// border that turns error/700 with an error, and 14/21 error text 8 px below. A required field
+// keeps the native `required` attribute, which assistive technology reads. The Figma form has no
+// asterisk: it says "All fields are required." once, so the mark is not visual.
+export function FormField({ label, error, id, className = '', ...input }: FormFieldProps) {
+  return (
+    <Field label={label} error={error} id={id} className={className} base="h-12">
+      {(control) => <input {...input} {...control} />}
+    </Field>
+  )
+}
+
+// Message field of the Figma Contact form: same label and border, 120 px high with padding 12 / 16.
+export function TextAreaField({
+  label,
+  error,
+  id,
+  className = '',
+  ...textarea
+}: TextAreaFieldProps) {
+  return (
+    <Field label={label} error={error} id={id} className={className} base="min-h-30 py-3">
+      {(control) => <textarea {...textarea} {...control} />}
+    </Field>
   )
 }
