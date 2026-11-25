@@ -18,6 +18,7 @@ import * as migration_20261124_042527_add_categories from './20261124_042527_add
 import * as migration_20261124_044046_assign_categories_to_posts from './20261124_044046_assign_categories_to_posts';
 import * as migration_20261124_131842_add_hero_default_cta from './20261124_131842_add_hero_default_cta';
 import * as migration_20261125_035156_add_post_seo from './20261125_035156_add_post_seo';
+import * as migration_20261125_041514_add_contact_rate_limits from './20261125_041514_add_contact_rate_limits';
 
 export const migrations = [
   {
@@ -118,6 +119,11 @@ export const migrations = [
   {
     up: migration_20261125_035156_add_post_seo.up,
     down: migration_20261125_035156_add_post_seo.down,
-    name: '20261125_035156_add_post_seo'
+    name: '20261125_035156_add_post_seo',
+  },
+  {
+    up: migration_20261125_041514_add_contact_rate_limits.up,
+    down: migration_20261125_041514_add_contact_rate_limits.down,
+    name: '20261125_041514_add_contact_rate_limits'
   },
 ];

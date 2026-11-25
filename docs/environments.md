@@ -25,6 +25,11 @@ Rules:
 | `SERVER_URL`            | no                  | Public address of the site, for links in emails                                                |
 | `TEST_DATABASE_URL`     | no                  | Separate empty database for integration tests                                                  |
 | `BLOB_READ_WRITE_TOKEN` | staging, production | Token of the Vercel Blob store for uploaded media. Without it (local only), files stay on disk |
+| `CONTACT_DELIVERY_MODE` | no                  | Where an accepted contact message goes: `email`, `stored` or `both`. Empty means `both`        |
+| `RESEND_API_KEY`        | no                  | Key of the email provider (Resend) for contact messages. Server only                           |
+| `CONTACT_TO_EMAIL`      | no                  | Email address that receives contact messages. Server only                                      |
+
+`RESEND_API_KEY` and `CONTACT_TO_EMAIL` become required with the email delivery of contact messages (CMS-F09-S06). Until then the contact endpoint (`POST /api/contact`) checks every submission, but it does not deliver one.
 
 `SERVER_URL` is an address with no path, such as `https://cms.example.com`, and it must use `https://` in production. Without it, the link in a password reset email is a relative path that does not work from an inbox. It becomes required when email sending is set up for real.
 
