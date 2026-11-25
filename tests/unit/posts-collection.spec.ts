@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import { isAuthenticated } from '@/access/is-authenticated'
 import { POST_LOCK_SECONDS, Posts } from '@/collections/Posts'
-import { validateTitle } from '@/lib/validation/page'
+import { validateSeoDescription, validateSeoTitle, validateTitle } from '@/lib/validation/page'
 import { validatePostAuthor, validatePostExcerpt } from '@/lib/validation/post'
 
 const OPERATIONS = ['create', 'read', 'update', 'delete'] as const
@@ -12,6 +12,26 @@ const check = (access: Access, user: unknown) => access({ req: { user } } as Par
 
 const field = (config: CollectionConfig, name: string) =>
   config.fields.find((f): f is Field & { name: string } => 'name' in f && f.name === name)
+
+describe('posts SEO fields (PUB-F05-S07)', () => {
+  const seo = field(Posts, 'seo') as unknown as { type: string; fields: Field[] }
+  const inner = (name: string) =>
+    seo.fields.find((f): f is Field & { name: string } => 'name' in f && f.name === name)
+
+  it('should group an optional SEO title, description and image', () => {
+    expect(seo.type).toBe('group')
+    for (const name of ['title', 'description', 'image']) {
+      expect(inner(name)).toBeDefined()
+      expect(inner(name)).not.toMatchObject({ required: true })
+    }
+    expect(inner('image')).toMatchObject({ type: 'upload', relationTo: 'media' })
+  })
+
+  it('should validate the SEO title and description with the shared rules', () => {
+    expect(inner('title')).toMatchObject({ validate: validateSeoTitle })
+    expect(inner('description')).toMatchObject({ validate: validateSeoDescription })
+  })
+})
 
 describe('posts collection (CMS-F04-S01)', () => {
   it('should use the posts slug and show the title as the document name', () => {

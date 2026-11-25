@@ -367,6 +367,14 @@ export interface Post {
    */
   categories?: (number | Category)[] | null;
   publishedAt?: string | null;
+  /**
+   * Leave a field empty to use the title, the excerpt and the featured image.
+   */
+  seo?: {
+    title?: string | null;
+    description?: string | null;
+    image?: (number | null) | Media;
+  };
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -641,6 +649,13 @@ export interface PostsSelect<T extends boolean = true> {
   author?: T;
   categories?: T;
   publishedAt?: T;
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   _status?: T;

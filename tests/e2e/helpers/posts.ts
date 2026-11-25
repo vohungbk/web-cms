@@ -41,6 +41,7 @@ export async function createPost(
     publishedAt?: string
     withContent?: boolean
     featuredImage?: number
+    seo?: { title?: string; description?: string; image?: number }
   } = {},
 ) {
   const payload = await getPayload({ config })
@@ -55,6 +56,7 @@ export async function createPost(
       _status: status,
       ...(extra.publishedAt ? { publishedAt: extra.publishedAt } : {}),
       ...(extra.featuredImage ? { featuredImage: extra.featuredImage } : {}),
+      ...(extra.seo ? { seo: extra.seo } : {}),
     },
   })
 }
