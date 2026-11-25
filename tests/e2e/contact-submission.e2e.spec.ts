@@ -1,40 +1,27 @@
-import { randomBytes } from 'node:crypto'
 import { expect, test } from '@playwright/test'
 import { getPayload } from 'payload'
 
 import config from '../../src/payload.config'
 import { hashClient } from '../../src/lib/contact-rate-limit'
 import { getEnv } from '../../src/lib/env'
+import { createContactTestRun } from './helpers/contact-visitors'
 
 // CMS-F09-S04 (Validate submission on server), S05 (Reject spam), S09 (Provider secrets stay
-// server-side) and S11 (Reject oversized message). The delivery paths belong to CMS-F09-S06 and
-// S07, so a message that passes every check gets either 200 or the generic 500 here. Each test uses
+// server-side) and S11 (Reject oversized message). What happens to an accepted message is covered in
+// contact-delivery: here it only matters that it passes every check, which is a 200, or the generic
+// 500 when the mode is email and no email can be sent. Each test uses
 // its own visitor address (the first value of x-forwarded-for), and the spec removes their counters.
-const run = randomBytes(2).readUInt16BE() % 200
-const addresses: string[] = []
-let nextHost = 1
+const { tag, newVisitor, cleanup } = createContactTestRun('198.51')
 
-const newVisitor = () => {
-  const address = `198.51.${run}.${nextHost++}`
-  addresses.push(address)
-  return { 'x-forwarded-for': address }
-}
-
+// Accepted submissions are stored now, so this run's records carry the tag in their email.
 const valid = {
   name: 'Alex Morgan',
-  email: 'user@example.com',
+  email: `${tag}@example.com`,
   message: 'Hello, I have a question.',
 }
 const PASSED_CHECKS = [200, 500]
 
-test.afterAll(async () => {
-  const payload = await getPayload({ config })
-  const secret = getEnv().PAYLOAD_SECRET
-  await payload.delete({
-    collection: 'contactRateLimits',
-    where: { clientHash: { in: addresses.map((address) => hashClient(address, secret)) } },
-  })
-})
+test.afterAll(cleanup)
 
 test.describe('visitor', () => {
   test('should reject invalid name, email and message with a message for each (S04 AC01, AC02)', async ({
@@ -169,20 +156,21 @@ test.describe('visitor', () => {
     expect(totalDocs).toBe(0)
   })
 
-  test('should answer a failed delivery with the generic error and no detail (S09 AC02, AC03)', async ({
+  test('should answer an accepted message with a short success and no detail (S09 AC02, AC03)', async ({
     request,
   }) => {
     const response = await request.post('/api/contact', { headers: newVisitor(), data: valid })
 
-    // No delivery path exists yet, so an accepted message ends here with the generic answer.
-    if (response.status() === 200) return
-    expect(response.status()).toBe(500)
-    expect(await response.text()).toBe(
-      JSON.stringify({
+    // Only the email mode, with no way to send, ends in the generic error. The other modes store.
+    if (response.status() === 500) {
+      expect(await response.json()).toEqual({
         ok: false,
         error: 'Sorry, we could not send your message. Please try again.',
-      }),
-    )
+      })
+      return
+    }
+    expect(response.status()).toBe(200)
+    expect(await response.json()).toEqual({ ok: true })
   })
 
   test('should not let anyone read or write the rate limit records through the API (S09 AC01)', async ({

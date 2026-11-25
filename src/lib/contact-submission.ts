@@ -52,13 +52,25 @@ export async function handleContactSubmission(
 
   if (!(await takeSlot())) return { status: 'limited' }
 
-  try {
-    // Storage comes first, so a message that is saved is never lost to a failed email.
-    if (mode !== 'email') await delivery.store(checked.data)
-    if (mode !== 'stored') await delivery.email(checked.data)
-  } catch {
-    log('Contact message delivery failed.')
-    return { status: 'failed' }
+  // Storage is the source of truth and comes first (CMS-F09 Q4). If it fails, nothing is emailed.
+  const saved = mode !== 'email'
+  if (saved) {
+    try {
+      await delivery.store(checked.data)
+    } catch {
+      log('Contact message storage failed.')
+      return { status: 'failed' }
+    }
+  }
+
+  if (mode !== 'stored') {
+    try {
+      await delivery.email(checked.data)
+    } catch {
+      log('Contact email delivery failed.')
+      // A saved message is still success. With no copy saved, the visitor must try again.
+      if (!saved) return { status: 'failed' }
+    }
   }
   return { status: 'accepted' }
 }

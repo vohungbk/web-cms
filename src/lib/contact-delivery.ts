@@ -1,10 +1,23 @@
+import type { Payload } from 'payload'
+
+import { sendContactEmail } from '@/lib/contact-email'
 import type { ContactDelivery } from '@/lib/contact-submission'
+import type { Env } from '@/lib/env'
 
-// Placeholder until the two paths exist: sending the email is CMS-F09-S06 and saving the record is
-// CMS-F09-S07. Until then an accepted message is not delivered, so the visitor gets the generic
-// error and nothing is lost silently.
-const notSetUp = async () => {
-  throw new Error('This delivery path is not set up yet.')
-}
-
-export const contactDelivery: ContactDelivery = { store: notSetUp, email: notSetUp }
+// The two ways to deliver an accepted message: save a record (CMS-F09-S07) and send an email
+// (CMS-F09-S06). Which of them runs is the delivery mode (R11).
+export const createContactDelivery = (
+  payload: Payload,
+  env: Pick<Env, 'RESEND_API_KEY' | 'CONTACT_TO_EMAIL' | 'CONTACT_FROM_EMAIL'>,
+): ContactDelivery => ({
+  // The Local API skips access rules: the collection lets nobody but the server create a record.
+  store: async (submission) => {
+    await payload.create({ collection: 'contactSubmissions', data: submission })
+  },
+  email: (submission) =>
+    sendContactEmail(submission, {
+      apiKey: env.RESEND_API_KEY,
+      to: env.CONTACT_TO_EMAIL,
+      from: env.CONTACT_FROM_EMAIL,
+    }),
+})

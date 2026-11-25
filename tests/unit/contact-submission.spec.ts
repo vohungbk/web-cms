@@ -143,3 +143,54 @@ describe('contact submission logs (CMS-F09-S09-AC03)', () => {
     }
   })
 })
+
+describe('contact submission with a failed delivery path (CMS-F09-S06-AC03, S08)', () => {
+  it('should still succeed and log the failure when email fails after the message was stored (S06 AC03, S08 AC01)', async () => {
+    email.mockRejectedValue(new Error('provider down'))
+
+    const outcome = await submit(valid, 'both')
+
+    expect(outcome).toEqual({ status: 'accepted' })
+    expect(store).toHaveBeenCalledWith(valid)
+    expect(log).toHaveBeenCalledTimes(1)
+  })
+
+  it('should return an error and send no email when storage fails (S07 AC05, S08 AC02)', async () => {
+    store.mockRejectedValue(new Error('database down'))
+
+    const outcome = await submit(valid, 'both')
+
+    expect(outcome).toEqual({ status: 'failed' })
+    expect(email).not.toHaveBeenCalled()
+  })
+
+  it('should return an error when storage fails in stored mode (S07 AC05)', async () => {
+    store.mockRejectedValue(new Error('database down'))
+
+    expect(await submit(valid, 'stored')).toEqual({ status: 'failed' })
+  })
+
+  it('should return an error when email fails and nothing was stored, in email mode (S08 AC02)', async () => {
+    email.mockRejectedValue(new Error('provider down'))
+
+    expect(await submit(valid, 'email')).toEqual({ status: 'failed' })
+  })
+
+  it('should log the failure without the message, the address or the error text (S08 AC04)', async () => {
+    store.mockRejectedValue(new Error('password=hunter2 refused'))
+
+    await submit(valid, 'both')
+
+    const logged = JSON.stringify(log.mock.calls)
+    for (const secret of ['hunter2', valid.name, valid.email, valid.message]) {
+      expect(logged).not.toContain(secret)
+    }
+  })
+
+  it('should accept the same submission on a retry once the path works again (S08 AC05)', async () => {
+    store.mockRejectedValueOnce(new Error('database down'))
+
+    expect(await submit(valid, 'both')).toEqual({ status: 'failed' })
+    expect(await submit(valid, 'both')).toEqual({ status: 'accepted' })
+  })
+})

@@ -52,6 +52,15 @@ describe('contact email settings (CMS-F09-S09)', () => {
     )
   })
 
+  it('should accept a sender that is an email address and refuse one that is not', () => {
+    expect(parseEnv({ ...valid, CONTACT_FROM_EMAIL: 'site@example.com' }).CONTACT_FROM_EMAIL).toBe(
+      'site@example.com',
+    )
+    expect(() => parseEnv({ ...valid, CONTACT_FROM_EMAIL: 'nope' })).toThrow(
+      /CONTACT_FROM_EMAIL must be an email address/,
+    )
+  })
+
   it('should name the variable and not its value when the recipient is not an email address', () => {
     expect(() => parseEnv({ ...valid, CONTACT_TO_EMAIL: 'not-an-address' })).toThrow(
       /CONTACT_TO_EMAIL must be an email address/,
@@ -73,7 +82,7 @@ const sources = (dir = join(root, 'src')): Array<{ path: string; text: string }>
   })
 
 describe('provider secrets stay on the server (CMS-F09-S09-AC01, AC02, AC03)', () => {
-  const NAMES = ['RESEND_API_KEY', 'CONTACT_TO_EMAIL']
+  const NAMES = ['RESEND_API_KEY', 'CONTACT_TO_EMAIL', 'CONTACT_FROM_EMAIL']
   const SERVER_ONLY = [
     '@/lib/env',
     '@/payload.config',
@@ -82,12 +91,12 @@ describe('provider secrets stay on the server (CMS-F09-S09-AC01, AC02, AC03)', (
     '@/lib/contact-submission',
   ]
 
-  it('should read the provider settings only in the environment module', () => {
+  it('should read the provider settings only in the environment module and the delivery module', () => {
     const users = sources()
       .filter(({ text }) => NAMES.some((name) => text.includes(name)))
       .map(({ path }) => path)
 
-    expect(users).toEqual(['src/lib/env.ts'])
+    expect(users.sort()).toEqual(['src/lib/contact-delivery.ts', 'src/lib/env.ts'])
   })
 
   it('should never give a provider setting a public prefix', () => {

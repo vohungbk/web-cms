@@ -16,6 +16,13 @@ function isSiteOrigin(value: string) {
   }
 }
 
+const optionalEmail = z
+  .string()
+  .optional()
+  .refine((value) => !value || z.email().safeParse(value).success, {
+    error: 'must be an email address',
+  })
+
 export const envSchema = z
   .object({
     APP_ENV: z.enum(['local', 'staging', 'production'], {
@@ -52,12 +59,10 @@ export const envSchema = z
     // Key of the email provider (Resend) and the address that receives contact messages (CMS-F09 Q2).
     // Both are secrets or personal data: server only, never read in a client component.
     RESEND_API_KEY: z.string().optional(),
-    CONTACT_TO_EMAIL: z
-      .string()
-      .optional()
-      .refine((value) => !value || z.email().safeParse(value).success, {
-        error: 'must be an email address',
-      }),
+    CONTACT_TO_EMAIL: optionalEmail,
+    // The sender of those emails. Resend only sends from an address of a verified domain, so it is
+    // set for staging and production. Without it the shared test sender of Resend is used.
+    CONTACT_FROM_EMAIL: optionalEmail,
   })
   .superRefine((env, context) => {
     if (env.APP_ENV === 'production' && env.SERVER_URL && !env.SERVER_URL.startsWith('https://')) {

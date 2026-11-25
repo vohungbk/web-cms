@@ -1,6 +1,6 @@
 import { getPayload } from 'payload'
 
-import { contactDelivery } from '@/lib/contact-delivery'
+import { createContactDelivery } from '@/lib/contact-delivery'
 import { hashClient, takeContactSlot } from '@/lib/contact-rate-limit'
 import { handleContactSubmission } from '@/lib/contact-submission'
 import { getEnv } from '@/lib/env'
@@ -45,7 +45,7 @@ export async function POST(request: Request) {
   const payload = await getPayload({ config })
   const outcome = await handleContactSubmission(input, {
     mode: env.CONTACT_DELIVERY_MODE,
-    delivery: contactDelivery,
+    delivery: createContactDelivery(payload, env),
     takeSlot: () =>
       takeContactSlot(payload, hashClient(clientAddress(request), env.PAYLOAD_SECRET)),
     log: (message) => payload.logger.error(message),
