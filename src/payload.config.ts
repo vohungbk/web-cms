@@ -7,6 +7,7 @@ import sharp from 'sharp'
 
 import { Categories } from './collections/Categories'
 import { ContactRateLimits } from './collections/ContactRateLimits'
+import { ContactSubmissions } from './collections/ContactSubmissions'
 import { Media } from './collections/Media'
 import { SiteSettings } from './globals/SiteSettings'
 import { Pages } from './collections/Pages'
@@ -28,7 +29,16 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Users, Pages, Posts, Services, Categories, Media, ContactRateLimits],
+  collections: [
+    Users,
+    Pages,
+    Posts,
+    Services,
+    Categories,
+    Media,
+    ContactSubmissions,
+    ContactRateLimits,
+  ],
   globals: [SiteSettings],
   editor: defaultRichTextEditor,
   secret: env.PAYLOAD_SECRET,
