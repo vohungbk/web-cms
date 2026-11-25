@@ -41,6 +41,23 @@ export const envSchema = z
     // Token of the Vercel Blob store that holds uploaded media. Local development can leave it
     // out and keep files on disk. Staging and production need it (checked below).
     BLOB_READ_WRITE_TOKEN: z.string().optional(),
+    // Where an accepted contact message goes: email, the database, or both (CMS-F09 R11, Q1).
+    // An empty value counts as not set.
+    CONTACT_DELIVERY_MODE: z.preprocess(
+      (value) => (value === '' ? undefined : value),
+      z
+        .enum(['email', 'stored', 'both'], { error: 'must be one of: email, stored, both' })
+        .default('both'),
+    ),
+    // Key of the email provider (Resend) and the address that receives contact messages (CMS-F09 Q2).
+    // Both are secrets or personal data: server only, never read in a client component.
+    RESEND_API_KEY: z.string().optional(),
+    CONTACT_TO_EMAIL: z
+      .string()
+      .optional()
+      .refine((value) => !value || z.email().safeParse(value).success, {
+        error: 'must be an email address',
+      }),
   })
   .superRefine((env, context) => {
     if (env.APP_ENV === 'production' && env.SERVER_URL && !env.SERVER_URL.startsWith('https://')) {
