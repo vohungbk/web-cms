@@ -1,10 +1,4 @@
-import { getPayload } from 'payload'
-
-import { createContactDelivery } from '@/lib/contact-delivery'
-import { hashClient, takeContactSlot } from '@/lib/contact-rate-limit'
-import { handleContactSubmission } from '@/lib/contact-submission'
-import { getEnv } from '@/lib/env'
-import config from '@/payload.config'
+import { processContact } from '@/lib/contact-handler'
 
 // The largest body the endpoint reads. A full message is at most 2000 characters (8 KB in the
 // widest encoding), so anything bigger is not a contact message (CMS-F09 E5).
@@ -15,11 +9,6 @@ const GENERIC_ERROR = 'Sorry, we could not send your message. Please try again.'
 const LIMIT_ERROR = 'Too many messages. Please try again later.'
 
 const fail = (status: number, error: string) => Response.json({ ok: false, error }, { status })
-
-// Vercel puts the address of the visitor first in this header. Without it, all visitors share one
-// counter, which is the safe side for a limit.
-const clientAddress = (request: Request) =>
-  request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
 
 async function readJson(request: Request): Promise<unknown | undefined> {
   const text = await request.text()
@@ -41,15 +30,7 @@ export async function POST(request: Request) {
   const input = await readJson(request)
   if (input === undefined) return fail(413, GENERIC_ERROR)
 
-  const env = getEnv()
-  const payload = await getPayload({ config })
-  const outcome = await handleContactSubmission(input, {
-    mode: env.CONTACT_DELIVERY_MODE,
-    delivery: createContactDelivery(payload, env),
-    takeSlot: () =>
-      takeContactSlot(payload, hashClient(clientAddress(request), env.PAYLOAD_SECRET)),
-    log: (message) => payload.logger.error(message),
-  })
+  const outcome = await processContact(input, request.headers.get('x-forwarded-for'))
 
   switch (outcome.status) {
     case 'accepted':

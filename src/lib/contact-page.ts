@@ -26,6 +26,8 @@ export const CONTACT_FORM_COPY = {
   messageLabel: 'Message',
   messagePlaceholder: 'Tell us a little about your business and how we can help.',
   send: 'Send',
+  // Copy of the spec until the client confirms the wording (PUB-F06 Q5).
+  success: 'Thank you. Your message has been sent.',
   privacyBefore: 'We’ll only use your details to respond to your enquiry. Read our ',
   privacyLink: 'Privacy policy',
   privacyAfter: ' for more information.',

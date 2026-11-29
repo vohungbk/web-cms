@@ -6,13 +6,14 @@ export const CONTACT_EMAIL_MAX = 254
 export const CONTACT_MESSAGE_MIN = 10
 export const CONTACT_MESSAGE_MAX = 2000
 
-// Messages are plain English; the final copy belongs to PUB-F06.
+// Messages are plain English. The email and the too short message follow the Figma Contact
+// frames (PUB-F06-S03); the final copy belongs to PUB-F06.
 export const CONTACT_NAME_REQUIRED = 'Please enter your name.'
 export const CONTACT_NAME_TOO_LONG = `Name can have at most ${CONTACT_NAME_MAX} characters.`
-export const CONTACT_EMAIL_INVALID = 'Please enter a valid email address.'
+export const CONTACT_EMAIL_INVALID = 'Enter a valid email address.'
 export const CONTACT_EMAIL_TOO_LONG = `Email can have at most ${CONTACT_EMAIL_MAX} characters.`
 export const CONTACT_MESSAGE_REQUIRED = 'Please enter a message.'
-export const CONTACT_MESSAGE_TOO_SHORT = `Message needs at least ${CONTACT_MESSAGE_MIN} characters.`
+export const CONTACT_MESSAGE_TOO_SHORT = `Please enter at least ${CONTACT_MESSAGE_MIN} characters.`
 export const CONTACT_MESSAGE_TOO_LONG = `Message can have at most ${CONTACT_MESSAGE_MAX} characters.`
 
 // Hidden field of the form. People never fill it, bots often do (CMS-F09 R6).
