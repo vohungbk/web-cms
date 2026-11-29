@@ -6,6 +6,7 @@ import { CONTACT_FORM_COPY, PRIVACY_PATH } from '@/lib/contact-page'
 
 const getSiteSettings = vi.hoisted(() => vi.fn())
 vi.mock('@/lib/site-settings', () => ({ getSiteSettings }))
+vi.mock('@/app/(frontend)/contact/actions', () => ({ sendContact: vi.fn() }))
 
 const settings = (overrides: Record<string, unknown> = {}) => ({
   siteName: 'Acme',
@@ -59,15 +60,6 @@ describe('contact page form (PUB-F06-S01, S02)', () => {
     await renderPage()
 
     expect(screen.queryByRole('alert')).toBeNull()
-  })
-
-  it('should not reload the page or send the data when Send is clicked', async () => {
-    await renderPage()
-    const submit = new Event('submit', { bubbles: true, cancelable: true })
-
-    form().dispatchEvent(submit)
-
-    expect(submit.defaultPrevented).toBe(true)
   })
 })
 
