@@ -3,7 +3,7 @@ import type { ContactFieldErrors } from '@/lib/validation/contact'
 export type ContactFormValues = { name: string; email: string; message: string }
 
 // Result of sending the form. `failed` covers everything that is not a field error (spam, limit,
-// delivery); its screen belongs to PUB-F06-S07, so for now the form only keeps the values.
+// delivery, a lost connection): the form shows one fixed message and keeps the values.
 export type ContactFormState = {
   status: 'idle' | 'success' | 'invalid' | 'failed'
   errors: ContactFieldErrors

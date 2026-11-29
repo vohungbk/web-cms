@@ -8,25 +8,10 @@ import { createContactTestRun } from './helpers/contact-visitors'
 // PUB-F06-S03 (Validate form fields), S04 (Submit valid message) and S12 (Submit without
 // JavaScript). The records of a run carry the tag in their email, and the spec removes them and
 // the counters of its visitors. Each test is a visitor with an address of its own.
-const { tag, newVisitor, cleanup } = createContactTestRun('203.0')
-
-const valid = (name: string) => ({
-  name: `${tag} ${name}`,
-  email: `${tag}-${name}@example.com`,
-  message: `${tag} message of ${name}, long enough to pass.`,
-})
+const { newVisitor, valid, storedCount, cleanup } = createContactTestRun('203.0')
 
 // With only the email mode nothing is stored, so a valid message cannot be counted.
 const storesMessages = getEnv().CONTACT_DELIVERY_MODE !== 'email'
-
-const storedCount = async () => {
-  const payload = await getPayload({ config })
-  const { totalDocs } = await payload.count({
-    collection: 'contactSubmissions',
-    where: { email: { like: tag } },
-  })
-  return totalDocs
-}
 
 async function openForm(page: Page) {
   await page.setExtraHTTPHeaders(newVisitor())
