@@ -23,6 +23,23 @@ export function createContactTestRun(addressBase: string) {
     return { 'x-forwarded-for': address }
   }
 
+  // A visitor's name, email and message, each carrying the tag so the run can find its records.
+  const valid = (name: string) => ({
+    name: `${tag} ${name}`,
+    email: `${tag}-${name}@example.com`,
+    message: `${tag} message of ${name}, long enough to pass.`,
+  })
+
+  // How many messages of this run are stored.
+  const storedCount = async () => {
+    const payload = await getPayload({ config })
+    const { totalDocs } = await payload.count({
+      collection: 'contactSubmissions',
+      where: { email: { like: tag } },
+    })
+    return totalDocs
+  }
+
   // Removes the messages of this run and the counters of its visitors.
   const cleanup = async () => {
     const payload = await getPayload({ config })
@@ -34,5 +51,5 @@ export function createContactTestRun(addressBase: string) {
     })
   }
 
-  return { tag, newVisitor, cleanup }
+  return { tag, newVisitor, valid, storedCount, cleanup }
 }

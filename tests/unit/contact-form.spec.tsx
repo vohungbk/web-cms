@@ -161,3 +161,122 @@ describe('contact form sending (PUB-F06-S04, S03 AC07)', () => {
     expect(screen.queryByRole('status')).toBeNull()
   })
 })
+
+const success = { status: 'success', errors: {}, values: { name: '', email: '', message: '' } }
+const failed = { status: 'failed', errors: {}, values: valid }
+const sendButton = () => screen.getByRole('button') as HTMLButtonElement
+
+// An action that stays open until the test settles it, to look at the form while it sends.
+const pendingSend = () => {
+  let settle: (state: unknown) => void = () => {}
+  sendContact.mockReturnValue(new Promise((resolve) => (settle = resolve)))
+  return (state: unknown) => act(async () => settle(state))
+}
+
+describe('contact form while sending (PUB-F06-S05)', () => {
+  it('should disable Send and show Sending... with a progress indicator (AC01)', async () => {
+    pendingSend()
+    fill(valid)
+    await send()
+
+    expect(sendButton().disabled).toBe(true)
+    expect(sendButton().textContent).toBe(CONTACT_FORM_COPY.sending)
+    expect(sendButton().querySelector('span[aria-hidden="true"]')).toBeTruthy()
+  })
+
+  it('should send only once when the visitor submits twice (AC02, AC03)', async () => {
+    pendingSend()
+    fill(valid)
+    await send()
+    await send()
+    await send()
+
+    expect(sendContact).toHaveBeenCalledTimes(1)
+  })
+
+  it('should enable Send again when the message is accepted (AC04)', async () => {
+    const settle = pendingSend()
+    fill(valid)
+    await send()
+    await settle(success)
+
+    expect(sendButton().disabled).toBe(false)
+    expect(sendButton().textContent).toBe(CONTACT_FORM_COPY.send)
+  })
+
+  it('should enable Send again when the send fails (AC04)', async () => {
+    const settle = pendingSend()
+    fill(valid)
+    await send()
+    await settle(failed)
+
+    expect(sendButton().disabled).toBe(false)
+  })
+
+  it('should not show the previous result while a new send is open', async () => {
+    sendContact.mockResolvedValueOnce(failed)
+    fill(valid)
+    await send()
+    expect(screen.getByRole('alert')).toBeTruthy()
+
+    pendingSend()
+    await send()
+
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+})
+
+describe('contact form when the send fails (PUB-F06-S07)', () => {
+  const FAILURE_MESSAGE = 'Sorry, we could not send your message. Please try again.'
+
+  it('should show the error message when delivery fails (AC01, AC05)', async () => {
+    sendContact.mockResolvedValue(failed)
+    fill(valid)
+    await send()
+
+    expect(screen.getByRole('alert').textContent).toBe(FAILURE_MESSAGE)
+  })
+
+  it('should keep the entered values when delivery fails (AC02)', async () => {
+    sendContact.mockResolvedValue(failed)
+    fill(valid)
+    await send()
+
+    expect(field('Name').value).toBe(valid.name)
+    expect(field('Email').value).toBe(valid.email)
+    expect(field('Message').value).toBe(valid.message)
+  })
+
+  it('should offer Try again and send again with the same values (AC03)', async () => {
+    sendContact.mockResolvedValueOnce(failed).mockResolvedValueOnce(success)
+    fill(valid)
+    await send()
+    expect(sendButton().textContent).toBe(CONTACT_FORM_COPY.retry)
+
+    await send()
+
+    expect(sendContact).toHaveBeenCalledTimes(2)
+    expect(screen.getByRole('status').textContent).toBe(CONTACT_FORM_COPY.success)
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('should show the error message and keep the values when the connection fails (AC04)', async () => {
+    sendContact.mockRejectedValue(new Error('fetch failed'))
+    fill(valid)
+    await send()
+
+    expect(screen.getByRole('alert').textContent).toBe(FAILURE_MESSAGE)
+    expect(field('Name').value).toBe(valid.name)
+    expect(field('Message').value).toBe(valid.message)
+    expect(sendButton().disabled).toBe(false)
+  })
+
+  it('should show no technical detail of the failure (AC06)', async () => {
+    sendContact.mockRejectedValue(new Error('ECONNRESET at 10.0.0.5:5432 password=secret'))
+    fill(valid)
+    await send()
+
+    const text = screen.getByRole('alert').textContent ?? ''
+    expect(text).not.toMatch(/ECONNRESET|10\.0\.0\.5|secret|Error/)
+  })
+})
