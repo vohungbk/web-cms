@@ -12,7 +12,7 @@ import { content, paragraph } from './helpers/posts'
 // from Contact). Site Settings and the About page are single records, so the specs run one after
 // the other. The settings are changed through the running server, so its cache is refreshed the
 // way an administrator's save does, and the original values are put back. An About page that
-// already exists is moved aside and put back. Sending a message belongs to PUB-F06-S03 and S04.
+// already exists is moved aside and put back. Sending a message is in public-contact-form (PUB-F06-S03, S04, S12).
 test.describe.configure({ mode: 'serial' })
 
 const tag = `e2e${randomBytes(3).toString('hex')}`
@@ -334,7 +334,8 @@ test.describe('Navigate from Contact (PUB-F06-S13)', () => {
     await page.goto('/contact')
     await form(page).getByLabel('Name').fill('Alex Morgan')
     await form(page).getByLabel('Email').fill('alex@example.com')
-    await form(page).getByLabel('Message').fill('Hello, I have a question.')
+    // Too short, so the form stops here and no message is stored by this test.
+    await form(page).getByLabel('Message').fill('Hi')
 
     await form(page).getByRole('button', { name: 'Send' }).click()
 
