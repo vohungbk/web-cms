@@ -2,7 +2,8 @@ import Link from 'next/link'
 
 import {
   BAND_INNER,
-  CARD,
+  CARD_IMAGE,
+  CARD_LINK,
   CARD_LIST,
   ItemTitle,
   SECTION_BAND,
@@ -47,9 +48,12 @@ export function ProjectCard({
 }) {
   const image = project.coverImage
   return (
-    <li data-testid="project-item" className={`${CARD} relative flex flex-col overflow-hidden`}>
+    <li
+      data-testid="project-item"
+      className={`${CARD_LINK} relative flex flex-col overflow-hidden`}
+    >
       {image && (
-        <div className={`${imageClassName} overflow-hidden [&_img]:size-full [&_img]:object-cover`}>
+        <div className={`${imageClassName} ${CARD_IMAGE}`}>
           <MediaImage media={image} sizes="(min-width: 1024px) 384px, 100vw" decorative />
         </div>
       )}
@@ -79,7 +83,7 @@ function Chip({ href, current, children }: { href: string; current: boolean; chi
       className={`${CHIP} ${
         current
           ? 'border-primary-600 bg-primary-600 text-white'
-          : 'border-border-200 text-text-600 hover:text-primary-700'
+          : 'border-border-200 text-text-600 transition-colors hover:border-primary-600 hover:text-primary-700'
       }`}
     >
       {children}
@@ -164,7 +168,7 @@ export async function HomeFeaturedProjects() {
   const projects = await findFeaturedProjects()
   if (projects.length === 0) return null
   return (
-    <section data-block-type="featuredProjects" className={SECTION_BAND}>
+    <section data-block-type="featuredProjects" className={`reveal ${SECTION_BAND}`}>
       <div className={`${BAND_INNER} flex flex-col gap-8`}>
         <SectionHeader heading="Featured projects" linkLabel="View all projects" href="/projects" />
         <ul className={CARD_LIST}>

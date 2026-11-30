@@ -13,8 +13,10 @@ export async function SiteHeader() {
   // A site with no section information shows the full menu.
   const items = sections ? menuItemsFor(sections) : MENU_ITEMS
 
+  // Sticky, not fixed, so the header keeps its place in the flow and never covers content. The
+  // background is solid: a blur filter here would trap the fixed menu drawer inside the header.
   return (
-    <header className="relative border-b border-border-200">
+    <header className="sticky top-0 z-40 border-b border-border-200 bg-white">
       <div className="mx-auto flex min-h-20 max-w-site desktop:min-h-22 items-center px-4 tablet:px-6 desktop:px-8">
         <Link
           href="/"
@@ -23,7 +25,7 @@ export async function SiteHeader() {
           {logo ? (
             <span className="block size-8 shrink-0 overflow-hidden rounded-control [&_img]:size-full [&_img]:object-cover">
               {/* The site name sits next to the logo, so the logo is decorative. */}
-              <MediaImage media={{ ...logo, caption: null }} sizes="128px" decorative />
+              <MediaImage media={{ ...logo, caption: null }} sizes="128px" decorative priority />
             </span>
           ) : (
             // Default avatar of the Figma header: 32 px tile, radius 8, with the first letter.

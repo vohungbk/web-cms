@@ -35,14 +35,14 @@ export function ServiceDetail({ service }: { service: Service }) {
           <div
             className={`${BAND_INNER} aspect-video overflow-hidden rounded-card desktop:aspect-auto desktop:h-[424px] [&_img]:size-full [&_img]:object-cover`}
           >
-            <MediaImage media={image} sizes="(min-width: 1280px) 1200px, 100vw" />
+            <MediaImage media={image} sizes="(min-width: 1280px) 1200px, 100vw" priority />
           </div>
         </section>
       )}
       {description && !isEmptyRichText(description) && (
         <section className="px-4 py-12 tablet:px-6 tablet:py-16 desktop:px-10">
           <div className={BAND_INNER}>
-            <div className="max-w-[752px] text-base leading-[1.625rem] text-text-600 [&_h2]:mt-4 [&_h2]:text-[1.625rem] [&_h2]:leading-[1.9375rem] [&_h2]:font-bold [&_h2]:text-text-900 tablet:[&_h2]:text-[2rem] tablet:[&_h2]:leading-[2.375rem]">
+            <div className="max-w-[752px] text-base leading-[1.625rem] text-text-600 [&_h2]:mt-4 [&_h2]:text-[1.625rem] [&_h2]:leading-[1.9375rem] [&_h2]:font-bold [&_h2]:text-text-900 tablet:[&_h2]:text-[2rem] tablet:[&_h2]:leading-[2.375rem] [&_:is(ul,ol)]:flex [&_:is(ul,ol)]:flex-col [&_:is(ul,ol)]:gap-2 [&_:is(ul,ol)]:pl-6 [&_ul]:list-disc [&_ol]:list-decimal">
               {/* The editor wraps the content in its own div, so the spacing goes on that div. */}
               <RichText
                 className="flex flex-col gap-4"

@@ -88,6 +88,7 @@ export function ProjectDetail({ project }: { project: ProjectData }) {
               <MediaImage
                 media={{ ...image, caption: null }}
                 sizes="(min-width: 1280px) 1200px, 100vw"
+                priority
               />
             </div>
           )}
