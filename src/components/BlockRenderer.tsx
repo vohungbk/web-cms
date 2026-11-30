@@ -109,7 +109,7 @@ function HomeHero({ block, landing = false }: { block: BlockOf<'hero'>; landing?
         className={`${BAND_INNER} grid items-center gap-8 ${image ? 'desktop:grid-cols-2 desktop:gap-6' : ''}`}
       >
         <div className={`flex flex-col gap-6 ${image ? 'desktop:pr-10' : ''}`}>
-          <h1 className="text-[2.25rem] leading-10 font-bold tracking-[-0.01em] tablet:text-[2.75rem] tablet:leading-[3.1875rem] tablet:tracking-[-0.005em] desktop:text-[3.5rem] desktop:leading-[3.875rem] desktop:tracking-[-0.01em]">
+          <h1 className="text-[2.25rem] leading-10 font-bold text-balance tracking-[-0.01em] tablet:text-[2.75rem] tablet:leading-[3.1875rem] tablet:tracking-[-0.005em] desktop:text-[3.5rem] desktop:leading-[3.875rem] desktop:tracking-[-0.01em]">
             {block.heading}
           </h1>
           {block.subheading && (
@@ -125,11 +125,12 @@ function HomeHero({ block, landing = false }: { block: BlockOf<'hero'>; landing?
         </div>
         {image && (
           <div
-            className={`aspect-video overflow-hidden rounded-card [&_img]:size-full [&_img]:object-cover ${
+            className={`aspect-video overflow-hidden rounded-card shadow-lift [&_img]:size-full [&_img]:object-cover ${
               landing ? 'desktop:aspect-[588/440]' : 'desktop:aspect-[588/464]'
             }`}
           >
-            <MediaImage media={image} sizes="(min-width: 1024px) 588px, 100vw" />
+            {/* The hero is the first screen of the page, so its image loads first. */}
+            <MediaImage media={image} sizes="(min-width: 1024px) 588px, 100vw" priority />
           </div>
         )}
       </div>
@@ -153,6 +154,7 @@ function HomeIntroduction({ block }: { block: BlockOf<'richText'> }) {
 function RichTextContent({ block }: { block: BlockOf<'richText'> }) {
   return (
     <RichText
+      className="flex flex-col gap-5"
       data={block.content}
       converters={({ defaultConverters }) => ({
         ...defaultConverters,
@@ -276,16 +278,25 @@ function Testimonials({ block }: { block: BlockOf<'testimonials'> }) {
   const entries = keepCompleteEntries(block.entries)
   if (entries.length === 0) return null
   return (
-    <section data-block-type="testimonials" aria-label="Testimonials" className="py-8">
+    <section data-block-type="testimonials" aria-label="Testimonials" className="reveal py-8">
       <ul className="grid gap-6 tablet:grid-cols-2 desktop:grid-cols-3">
         {entries.map((entry) => {
           const photo = usableMedia(entry.photo)
           return (
-            <li key={entry.id} className={`${CARD} flex flex-col gap-4 p-6`}>
-              <blockquote className="text-base leading-[1.625rem] text-text-900 [overflow-wrap:anywhere]">
+            <li
+              key={entry.id}
+              className={`${CARD} flex flex-col gap-5 bg-surface-50 p-6 desktop:p-8`}
+            >
+              <span
+                aria-hidden="true"
+                className="text-5xl leading-none font-bold text-primary-600/30 select-none"
+              >
+                &ldquo;
+              </span>
+              <blockquote className="-mt-4 text-base leading-[1.625rem] text-text-900 [overflow-wrap:anywhere] desktop:text-lg desktop:leading-[1.8125rem]">
                 {entry.quote}
               </blockquote>
-              <div className="flex items-center gap-3">
+              <div className="mt-auto flex items-center gap-3 border-t border-border-200 pt-5">
                 {photo && (
                   <span className="block size-12 shrink-0 overflow-hidden rounded-full [&_img]:size-full [&_img]:object-cover">
                     <MediaImage media={{ ...photo, caption: null }} sizes="48px" decorative />
@@ -472,7 +483,8 @@ export function BlockRenderer({
         if (block === landingHero) {
           return <HomeHero key={block.id} block={block} landing />
         }
-        if (landing && block.blockType === 'imageWithText') {
+        // On Home, an Image with text block is a full-width band like the Landing support section.
+        if ((landing || home) && block.blockType === 'imageWithText') {
           return <LandingSupport key={block.id} block={block} />
         }
         if (landing && block.blockType === 'servicesList') {
@@ -499,7 +511,7 @@ export function BlockRenderer({
             </div>
           )
         }
-        if (custom && block.blockType === 'cta') {
+        if ((custom || home) && block.blockType === 'cta') {
           return (
             <CtaBand key={block.id} heading={block.heading} text={block.text}>
               <ButtonLink

@@ -9,6 +9,7 @@
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
 
   --color-primary-50: #eef3ff;
+  --color-primary-100: #dbe5ff;
   --color-primary-600: #1f4fd8;
   --color-primary-700: #1a40ae;
   --color-accent-600: #0f766e;
@@ -23,11 +24,17 @@
   --color-error-700: #b91c1c;
   --color-error-50: #fef2f2;
   --color-warning-700: #b45309;
+  /* Dark ink for the footer. Text on it uses ink-200 (body) and white (headings). */
+  --color-ink-900: #0f172a;
+  --color-ink-700: #1e293b;
+  --color-ink-200: #cbd5e1;
 
   --radius-control: 8px;
   --radius-card: 12px;
 
   --shadow-card: 0 1px 2px 0 rgb(17 24 39 / 0.06), 0 1px 3px 0 rgb(17 24 39 / 0.08);
+  /* Hover state of a card that opens a page, and the large images of a hero. */
+  --shadow-lift: 0 12px 32px -12px rgb(17 24 39 / 0.22), 0 2px 6px 0 rgb(17 24 39 / 0.06);
 
   /* mobile: below 640, tablet: 640 to 1023, desktop: from 1024 */
   --breakpoint-*: initial;
@@ -62,10 +69,18 @@
       opacity: 0;
     }
   }
+  @keyframes reveal {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+  }
 }
 
 @layer base {
   html {
+    /* A sticky header never covers the target of an in-page link. */
+    scroll-padding-top: 6rem;
     font-family: var(--font-sans);
     color: var(--color-text-900);
     background-color: #ffffff;
@@ -82,6 +97,23 @@
   }
 }
 
+/*
+ * Section reveal: a block fades and rises once as it scrolls into view. It runs on the browser's
+ * scroll timeline, so it needs no JavaScript. A browser without that support, and a visitor who
+ * asks for reduced motion, see the content at once.
+ */
+@layer components {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .reveal {
+        animation: reveal linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 35%;
+      }
+    }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -90,5 +122,6 @@
     /* An endless animation, such as the loading pulse, plays once and stops. */
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

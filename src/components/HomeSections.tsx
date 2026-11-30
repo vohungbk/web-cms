@@ -25,16 +25,21 @@ export const FEATURED_POSTS_COUNT = 3
 
 // Heading of a Home section: Heading Mobile/H2 26/31, then H2 32/38 from 640 px.
 export const SECTION_HEADING =
-  'text-[1.625rem] leading-[1.9375rem] font-bold tablet:text-[2rem] tablet:leading-[2.375rem]'
+  'text-[1.625rem] leading-[1.9375rem] font-bold text-balance tablet:text-[2rem] tablet:leading-[2.375rem]'
 
 // Inner column of a Rich text band: body 17/27 (18/29 from 640 px) and Figma H2 headings inside it.
-export const RICH_TEXT_BAND_INNER = `${BAND_INNER} flex flex-col gap-5 text-[1.0625rem] leading-[1.6875rem] text-text-600 tablet:text-lg tablet:leading-[1.8125rem] [&_h2]:text-[1.625rem] [&_h2]:leading-[1.9375rem] [&_h2]:font-bold [&_h2]:text-text-900 tablet:[&_h2]:text-[2rem] tablet:[&_h2]:leading-[2.375rem]`
+export const RICH_TEXT_BAND_INNER = `${BAND_INNER} flex flex-col gap-5 text-[1.0625rem] leading-[1.6875rem] text-text-600 tablet:text-lg tablet:leading-[1.8125rem] [&_h2]:text-[1.625rem] [&_h2]:leading-[1.9375rem] [&_h2]:font-bold [&_h2]:text-text-900 tablet:[&_h2]:text-[2rem] tablet:[&_h2]:leading-[2.375rem] [&_:is(ul,ol)]:flex [&_:is(ul,ol)]:flex-col [&_:is(ul,ol)]:gap-2 [&_:is(ul,ol)]:pl-6 [&_ul]:list-disc [&_ol]:list-decimal`
 
 // Card grid: one column, two from 640 px, three from 1024 px. Cards are 384 px wide with a 24 px gap.
 const CARD_GRID = 'grid gap-6 tablet:grid-cols-2 desktop:grid-cols-3'
 // Cards keep their own height on tablet and stretch to the tallest one on desktop.
 export const CARD_LIST = `${CARD_GRID} tablet:items-start desktop:items-stretch`
 export const CARD = 'rounded-card border border-border-200 bg-white'
+// A card that opens a page lifts a little on hover and on keyboard focus. The image inside zooms
+// slowly. `group` on the card drives the image. Reduced motion shortens both to nothing.
+export const CARD_LINK = `${CARD} group transition-[box-shadow,border-color] duration-200 hover:border-border-300 hover:shadow-lift focus-within:border-border-300 focus-within:shadow-lift`
+export const CARD_IMAGE =
+  'overflow-hidden [&_img]:size-full [&_img]:object-cover [&_img]:transition-transform [&_img]:duration-500 group-hover:[&_img]:scale-[1.03]'
 export const CARD_TITLE = 'text-2xl leading-[1.9375rem] font-semibold'
 
 // Link of the section header and of a card: Label/Button 18/24 semibold.
@@ -93,7 +98,7 @@ export async function HomeServices({ block }: { block: BlockOf<'servicesList'> }
   const services = await (block.mode === 'featured' ? findFeaturedServices() : findAllServices())
   if (services.length === 0) return null
   return (
-    <section data-block-type="servicesList" className={SECTION_BAND}>
+    <section data-block-type="servicesList" className={`reveal ${SECTION_BAND}`}>
       <div className={`${BAND_INNER} flex flex-col gap-8`}>
         <SectionHeader heading={block.heading} linkLabel="All services" href="/services" />
         <ul className={CARD_LIST}>
@@ -101,7 +106,7 @@ export async function HomeServices({ block }: { block: BlockOf<'servicesList'> }
             <li
               key={service.id}
               data-testid="services-list-item"
-              className={`${CARD} flex flex-col gap-6 p-8`}
+              className={`${CARD_LINK} flex flex-col gap-6 p-8`}
             >
               {service.image && <ServiceIcon image={service.image} />}
               <ItemTitle underHeading={!!block.heading}>{service.title}</ItemTitle>
@@ -141,9 +146,9 @@ export function PostCard({
 }) {
   const image = usableMedia(post.featuredImage)
   return (
-    <li data-testid={testId} className={`${CARD} relative flex flex-col overflow-hidden`}>
+    <li data-testid={testId} className={`${CARD_LINK} relative flex flex-col overflow-hidden`}>
       {image && (
-        <div className={`${imageClassName} overflow-hidden [&_img]:size-full [&_img]:object-cover`}>
+        <div className={`${imageClassName} ${CARD_IMAGE}`}>
           <MediaImage media={image} sizes="(min-width: 1024px) 384px, 100vw" decorative />
         </div>
       )}
@@ -173,7 +178,7 @@ export async function HomeLatestPosts({ block }: { block: BlockOf<'featuredPosts
   const posts = await findPublishedPosts(FEATURED_POSTS_COUNT)
   if (posts.length === 0) return null
   return (
-    <section data-block-type="featuredPosts" className={`bg-surface-50 ${SECTION_BAND}`}>
+    <section data-block-type="featuredPosts" className={`reveal bg-surface-50 ${SECTION_BAND}`}>
       <div className={`${BAND_INNER} flex flex-col gap-8`}>
         <SectionHeader heading={block.heading} linkLabel="All articles" href="/blog" />
         <ul className={CARD_LIST}>

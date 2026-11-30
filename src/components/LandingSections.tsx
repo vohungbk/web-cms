@@ -28,7 +28,7 @@ export function LandingSupport({ block }: { block: ImageWithTextBlock }) {
     <section
       data-block-type="imageWithText"
       data-image-position={block.imagePosition}
-      className={SECTION_BAND}
+      className={`reveal ${SECTION_BAND}`}
     >
       <div
         className={`${BAND_INNER} grid items-center gap-8 ${image ? 'desktop:grid-cols-2 desktop:gap-16' : ''}`}
@@ -44,7 +44,9 @@ export function LandingSupport({ block }: { block: ImageWithTextBlock }) {
         )}
         <div className="flex flex-col gap-6">
           {block.heading && <h2 className={SECTION_HEADING}>{block.heading}</h2>}
-          <p className="text-base leading-[1.625rem] text-text-600">{block.text}</p>
+          <p className="text-base leading-[1.625rem] text-text-600 tablet:text-lg tablet:leading-[1.8125rem]">
+            {block.text}
+          </p>
         </div>
       </div>
     </section>

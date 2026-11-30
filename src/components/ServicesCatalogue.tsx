@@ -1,6 +1,6 @@
 import Link from 'next/link'
 
-import { BAND_INNER, CARD, CARD_LIST, ItemTitle, ServiceIcon } from '@/components/HomeSections'
+import { BAND_INNER, CARD_LINK, CARD_LIST, ItemTitle, ServiceIcon } from '@/components/HomeSections'
 import { TEXT_LINK } from '@/lib/link-styles'
 import { findAllServices } from '@/lib/services'
 
@@ -27,7 +27,7 @@ export async function ServicesCatalogue() {
               <li
                 key={service.id}
                 data-testid="services-catalogue-item"
-                className={`${CARD} relative flex flex-col gap-6 p-8`}
+                className={`${CARD_LINK} relative flex flex-col gap-6 p-8`}
               >
                 {service.image && <ServiceIcon image={service.image} />}
                 <div className="flex flex-col gap-3">

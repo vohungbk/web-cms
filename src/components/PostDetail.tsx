@@ -48,6 +48,7 @@ export function PostDetail({ post }: { post: Post }) {
               <MediaImage
                 media={{ ...image, caption: null }}
                 sizes="(min-width: 1280px) 1200px, 100vw"
+                priority
               />
             </div>
           )}

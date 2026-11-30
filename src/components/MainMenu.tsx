@@ -92,12 +92,14 @@ export function MainMenu({ items = MENU_ITEMS }: { items?: MenuItem[] }) {
               <Link
                 href={href}
                 aria-current={current ? 'page' : undefined}
-                className={`${TOUCH_TARGET} px-3 font-semibold ${
+                className={`${TOUCH_TARGET} relative px-3 font-semibold transition-colors ${
                   button
                     ? 'rounded-control bg-primary-600 px-6 text-white hover:bg-primary-700'
-                    : current
-                      ? 'text-primary-600'
-                      : 'hover:text-primary-700'
+                    : `after:absolute after:inset-x-3 after:bottom-1.5 after:h-0.5 after:rounded-full after:bg-primary-600 after:transition-transform after:duration-200 ${
+                        current
+                          ? 'text-primary-600'
+                          : 'after:scale-x-0 hover:text-primary-700 hover:after:scale-x-100'
+                      }`
                 }`}
               >
                 {label}

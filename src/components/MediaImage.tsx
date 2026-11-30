@@ -12,10 +12,13 @@ export function MediaImage({
   media,
   sizes = '(min-width: 1024px) 768px, 100vw',
   decorative = false,
+  priority = false,
 }: {
   media: Pick<Media, 'url' | 'alt' | 'caption' | 'width' | 'height'>
   sizes?: string
   decorative?: boolean
+  // The image of the first screen loads first, so the largest paint is not delayed.
+  priority?: boolean
 }) {
   if (!media.url || !media.width || !media.height) return null
 
@@ -26,6 +29,7 @@ export function MediaImage({
       width={media.width}
       height={media.height}
       sizes={sizes}
+      priority={priority}
       className="h-auto w-full"
     />
   )
