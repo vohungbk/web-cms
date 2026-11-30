@@ -166,7 +166,9 @@ describe('post page states (PUB-F05-S10)', () => {
     await expect(PostPage(params('a-clearer-plan'))).rejects.toThrow('connection string leaked')
 
     render(<ErrorPage error={new Error('connection string leaked')} retry={() => {}} />)
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Something went wrong')
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
+      'Something didn’t go as planned.',
+    )
     expect(document.body.textContent).not.toContain('connection string leaked')
   })
 

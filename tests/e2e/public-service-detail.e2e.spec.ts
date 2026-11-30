@@ -205,6 +205,8 @@ test.describe('Return to services (PUB-F03-S06)', () => {
     await expect(page).toHaveURL(/\/services$/)
     await expect(cards(page).filter({ hasText: `${tag} b` })).toBeVisible()
     expect(await ownTitles(page)).toEqual(before)
-    await expect(page.getByRole('heading', { name: 'Something went wrong' })).toHaveCount(0)
+    await expect(
+      page.getByRole('heading', { name: 'Something didn’t go as planned.' }),
+    ).toHaveCount(0)
   })
 })
