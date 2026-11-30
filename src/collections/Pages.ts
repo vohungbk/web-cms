@@ -1,6 +1,6 @@
 import type { CollectionConfig, TextFieldSingleValidation } from 'payload'
 
-import { isAuthenticated } from '@/access/is-authenticated'
+import { canManageContent } from '@/access/can-manage-content'
 import { PAGE_BLOCKS } from '@/blocks/page-blocks'
 import { revalidateAfterChange, revalidateAfterDelete } from '@/hooks/revalidate-page'
 import { MAX_BLOCKS } from '@/lib/blocks'
@@ -50,10 +50,10 @@ export const Pages: CollectionConfig = {
     },
   },
   access: {
-    create: isAuthenticated,
-    read: isAuthenticated,
-    update: isAuthenticated,
-    delete: isAuthenticated,
+    create: canManageContent,
+    read: canManageContent,
+    update: canManageContent,
+    delete: canManageContent,
   },
   lockDocuments: { duration: PAGE_LOCK_SECONDS },
   hooks: {

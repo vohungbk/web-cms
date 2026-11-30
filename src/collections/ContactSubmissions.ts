@@ -1,7 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { denyAll } from '@/access/deny-all'
-import { isAuthenticated } from '@/access/is-authenticated'
+import { isAdministrator } from '@/access/is-administrator'
 import { storesSubmissions } from '@/lib/contact-submission'
 import { getEnv } from '@/lib/env'
 import {
@@ -39,9 +39,9 @@ export const ContactSubmissions: CollectionConfig = {
   defaultSort: '-createdAt',
   access: {
     create: denyAll,
-    read: isAuthenticated,
+    read: isAdministrator,
     update: denyAll,
-    delete: isAuthenticated,
+    delete: isAdministrator,
   },
   fields: [
     { name: 'name', type: 'text', required: true, maxLength: CONTACT_NAME_MAX },

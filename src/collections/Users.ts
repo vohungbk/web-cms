@@ -1,7 +1,12 @@
 import type { CollectionBeforeOperationHook, CollectionConfig } from 'payload'
 import { ValidationError } from 'payload'
 
-import { isAuthenticated } from '@/access/is-authenticated'
+import { isAdministrator, roleOf } from '@/access/is-administrator'
+import { readOwnUser } from '@/access/own-user'
+import {
+  keepLastAdministratorOnDelete,
+  keepLastAdministratorOnDemote,
+} from '@/hooks/protect-last-administrator'
 import { USER_ROLES } from '@/lib/roles'
 import { SESSION_LIFETIME_SECONDS } from '@/lib/session'
 import { MAX_FAILED_SIGN_INS, SIGN_IN_LOCK_MS } from '@/lib/sign-in-limits'
@@ -31,6 +36,8 @@ export const Users: CollectionConfig = {
   admin: {
     useAsTitle: 'email',
     defaultColumns: ['email', 'role'],
+    // Editors do not manage users: the menu entry and the screens are not found for them.
+    hidden: ({ user }) => roleOf(user) !== 'administrator',
   },
   auth: {
     tokenExpiration: SESSION_LIFETIME_SECONDS,
@@ -38,13 +45,17 @@ export const Users: CollectionConfig = {
     lockTime: SIGN_IN_LOCK_MS,
   },
   access: {
-    create: isAuthenticated,
-    read: isAuthenticated,
-    update: isAuthenticated,
-    delete: isAuthenticated,
+    // CMS-F12-S03: only an administrator creates or deletes users. An editor reads and updates
+    // only their own record (password, account page); they cannot change their role (field access).
+    create: isAdministrator,
+    read: readOwnUser,
+    update: readOwnUser,
+    delete: isAdministrator,
   },
   hooks: {
     beforeOperation: [validateLoginInput],
+    beforeChange: [keepLastAdministratorOnDemote],
+    beforeDelete: [keepLastAdministratorOnDelete],
   },
   fields: [
     // CMS-F12-S01: shown in the Users list. There is no default, so a user is never created with
@@ -55,6 +66,8 @@ export const Users: CollectionConfig = {
       label: 'Role',
       required: true,
       options: [...USER_ROLES],
+      // An editor must not raise their own role.
+      access: { create: isAdministrator, update: isAdministrator },
     },
   ],
 }
