@@ -49,7 +49,15 @@ describe('contact form action (PUB-F06-S03 AC07, S04, S12)', () => {
     expect(state).toEqual({ status: 'invalid', errors, values: { ...valid, email: 'user@' } })
   })
 
-  it.each(['limited', 'rejected', 'failed'])(
+  it('should return the limited state without a field error when the rate limit is used up (S09 AC02)', async () => {
+    processContact.mockResolvedValue({ status: 'limited' })
+
+    const state = await sendContact(INITIAL_CONTACT_STATE, form(valid))
+
+    expect(state).toEqual({ status: 'limited', errors: {}, values: valid })
+  })
+
+  it.each(['rejected', 'failed'])(
     'should keep the values and show no field error when the outcome is %s',
     async (status) => {
       processContact.mockResolvedValue({ status })
