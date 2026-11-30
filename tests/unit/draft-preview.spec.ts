@@ -39,6 +39,13 @@ vi.mock('next/navigation', () => ({
   redirect: (url: string) => {
     throw new Error(`NEXT_REDIRECT ${url}`)
   },
+  notFound: () => {
+    throw new Error('NEXT_NOT_FOUND')
+  },
+  // Like Next.js: control-flow errors pass through, others stay with the caller.
+  unstable_rethrow: (error: unknown) => {
+    if (error instanceof Error && error.message.startsWith('NEXT_')) throw error
+  },
 }))
 
 import { GET } from '@/app/(frontend)/api/preview/route'
@@ -120,20 +127,27 @@ describe('open preview (CMS-F10-S01)', () => {
     },
   )
 
-  it('should answer 404 when the item was deleted (E3)', async () => {
+  it('should show the not-found page when the item was deleted (S06-AC02)', async () => {
     m.findByID.mockRejectedValue(new m.NotFound())
 
-    const response = await GET(request('collection=pages&id=3'))
-
-    expect(response.status).toBe(404)
+    await expect(GET(request('collection=pages&id=3'))).rejects.toThrow('NEXT_NOT_FOUND')
     expect(m.enable).not.toHaveBeenCalled()
   })
 
-  it('should rethrow an unexpected error and not turn Draft Mode on', async () => {
-    m.findByID.mockRejectedValue(new Error('database down'))
+  it('should answer 500 with a short message and no stack trace on an unexpected error (S06-AC04)', async () => {
+    m.findByID.mockRejectedValue(new Error('connection to postgres://user:secret@host failed'))
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
 
-    await expect(GET(request('collection=pages&id=3'))).rejects.toThrow('database down')
+    const response = await GET(request('collection=pages&id=3'))
+    const body = await response.text()
+
+    expect(response.status).toBe(500)
+    expect(body).toBe('The preview is not available. Please try again.')
+    expect(body).not.toMatch(/postgres|secret|\sat\s/)
     expect(m.enable).not.toHaveBeenCalled()
+    // The log names the error only, because its message may carry values from the database.
+    expect(log).toHaveBeenCalledWith('[preview] failed: Error')
+    log.mockRestore()
   })
 
   it.each([
