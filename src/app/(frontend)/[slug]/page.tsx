@@ -6,6 +6,7 @@ import { BlockRenderer } from '@/components/BlockRenderer'
 import { PageLoading } from '@/components/PageLoading'
 import { ABOUT_SLUG } from '@/lib/about'
 import { HOME_SLUG } from '@/lib/home'
+import { LANDING_SLUG } from '@/lib/landing'
 import { findPublishedPage } from '@/lib/published-pages'
 import { getEnv } from '@/lib/env'
 import { buildMetadata, resolveCanonical } from '@/lib/seo'
@@ -41,6 +42,17 @@ export default async function PublicPage({ params }: { params: Promise<{ slug: s
       <main>
         <Suspense fallback={<PageLoading />}>
           <BlockRenderer blocks={page.layout} pageSlug={slug} about={{ title: page.title }} />
+        </Suspense>
+      </main>
+    )
+  }
+
+  // The Landing page has no title above the blocks either: its hero carries the h1 (PUB-F07).
+  if (slug === LANDING_SLUG) {
+    return (
+      <main>
+        <Suspense fallback={<PageLoading />}>
+          <BlockRenderer blocks={page.layout} pageSlug={slug} landing={{ title: page.title }} />
         </Suspense>
       </main>
     )

@@ -20,6 +20,7 @@ import {
   RICH_TEXT_BAND_INNER,
   ServiceIcon,
 } from '@/components/HomeSections'
+import { LandingServices, LandingSupport } from '@/components/LandingSections'
 import { MediaImage } from '@/components/MediaImage'
 import { PAGE_BLOCK_SLUGS } from '@/blocks/page-blocks'
 import { isEmptyRichText, keepCompleteEntries, missingField } from '@/lib/blocks'
@@ -92,10 +93,14 @@ function Hero({ block }: { block: BlockOf<'hero'> }) {
 // Two equal columns from 1024 px (588 px each, gap 24, text column padded 40 on the right),
 // stacked below that. The image is 16:9 when stacked and 588 x 464 beside the text. Primary
 // button is 48 px high.
-function HomeHero({ block }: { block: BlockOf<'hero'> }) {
+// The Landing page (PUB-F07) uses the same hero on a light band, with a 588 x 440 image.
+function HomeHero({ block, landing = false }: { block: BlockOf<'hero'>; landing?: boolean }) {
   const image = usableMedia(block.image)
   return (
-    <section data-block-type="hero" className={BAND_PADDING}>
+    <section
+      data-block-type="hero"
+      className={landing ? `bg-primary-50 ${BAND_PADDING}` : BAND_PADDING}
+    >
       <div
         className={`${BAND_INNER} grid items-center gap-8 ${image ? 'desktop:grid-cols-2 desktop:gap-6' : ''}`}
       >
@@ -115,7 +120,11 @@ function HomeHero({ block }: { block: BlockOf<'hero'> }) {
           />
         </div>
         {image && (
-          <div className="aspect-video overflow-hidden rounded-card desktop:aspect-[588/464] [&_img]:size-full [&_img]:object-cover">
+          <div
+            className={`aspect-video overflow-hidden rounded-card [&_img]:size-full [&_img]:object-cover ${
+              landing ? 'desktop:aspect-[588/440]' : 'desktop:aspect-[588/464]'
+            }`}
+          >
             <MediaImage media={image} sizes="(min-width: 1024px) 588px, 100vw" />
           </div>
         )}
@@ -349,18 +358,23 @@ const HOME_CONTAINER = 'mx-auto max-w-site px-4 tablet:px-6 desktop:px-8'
 // On the Services page (`services`, PUB-F03), the first Hero is the page introduction (the page
 // title when there is no Hero), the services catalogue follows it, and the other blocks come after.
 // Services list blocks are left out, because the catalogue is that list.
+// On the Landing page (`landing`, PUB-F07), the first Hero is the campaign hero with the h1 (the page
+// title when there is no Hero), Image with text blocks are the support sections, and the Services
+// list is drawn as rows.
 export function BlockRenderer({
   blocks,
   pageSlug,
   home = false,
   about,
   services,
+  landing,
 }: {
   blocks: Page['layout']
   pageSlug?: string
   home?: boolean
   about?: { title: string }
   services?: { title: string; catalogue: ReactNode }
+  landing?: { title: string }
 }) {
   const shown = (blocks ?? [])
     .filter((block) => {
@@ -381,11 +395,15 @@ export function BlockRenderer({
   const aboutImages = about ? shown.filter((block) => block.blockType === 'imageWithText') : []
   const [aboutStory, ...aboutTeam] = aboutImages
   const servicesHero = services ? shown.find((block) => block.blockType === 'hero') : undefined
-  const wide = home || !!about || !!services
+  const landingHero = landing ? shown.find((block) => block.blockType === 'hero') : undefined
+  // Pages with their own layout of bands (About, Services, Landing).
+  const custom = !!about || !!services || !!landing
+  const wide = home || custom
 
   return (
     <>
       {about && !aboutHero && <PageIntro heading={about.title} />}
+      {landing && !landingHero && <PageIntro heading={landing.title} />}
       {services && (
         <>
           <PageIntro
@@ -403,18 +421,27 @@ export function BlockRenderer({
         if (block.blockType === 'richText' && block === firstText) {
           return <HomeIntroduction key={block.id} block={block} />
         }
+        if (block === landingHero) {
+          return <HomeHero key={block.id} block={block} landing />
+        }
+        if (landing && block.blockType === 'imageWithText') {
+          return <LandingSupport key={block.id} block={block} />
+        }
+        if (landing && block.blockType === 'servicesList') {
+          return <LandingServices key={block.id} block={block} />
+        }
         if (about && block.blockType === 'hero' && block === aboutHero) {
           return <PageIntro key={block.id} heading={block.heading} subheading={block.subheading} />
         }
         if (services && (block === servicesHero || block.blockType === 'servicesList')) return null
-        if ((about || services) && block.blockType === 'richText') {
+        if (custom && block.blockType === 'richText') {
           return (
             <PageBand key={block.id} band={!!services || block !== aboutMission}>
               <RichTextContent block={block} />
             </PageBand>
           )
         }
-        if ((about || services) && block.blockType === 'cta') {
+        if (custom && block.blockType === 'cta') {
           return (
             <CtaBand key={block.id} heading={block.heading} text={block.text}>
               <ButtonLink

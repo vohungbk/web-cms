@@ -18,7 +18,7 @@ export const BAND_PADDING = 'px-4 py-12 tablet:px-6 tablet:py-16 desktop:px-10'
 export const BAND_INNER = 'mx-auto max-w-site'
 
 // Featured services and Latest insights bands are 80 px high at the top and bottom on desktop.
-const SECTION_BAND = `${BAND_PADDING} desktop:py-20`
+export const SECTION_BAND = `${BAND_PADDING} desktop:py-20`
 
 // The latest 3 published posts (PUB-F01 Q2).
 export const FEATURED_POSTS_COUNT = 3
