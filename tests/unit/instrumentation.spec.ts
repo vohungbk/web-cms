@@ -5,10 +5,14 @@ const { getEnv, assertDatabaseReachable } = vi.hoisted(() => ({
   assertDatabaseReachable: vi.fn(),
 }))
 
-vi.mock('@/lib/env', () => ({ getEnv }))
+vi.mock('@/lib/env', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/env')>()),
+  getEnv,
+}))
 vi.mock('@/lib/database', () => ({ assertDatabaseReachable }))
 
 import { onRequestError, register } from '@/instrumentation'
+import { EnvValidationError } from '@/lib/env'
 
 const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
 
@@ -69,5 +73,25 @@ describe('database check at startup (PUB-F11-S05-AC03)', () => {
     await register()
 
     expect(consoleError).not.toHaveBeenCalled()
+  })
+})
+
+describe('secrets at startup (CMS-F13-S03-AC02, AC05)', () => {
+  it('should fail with the name of the missing secret and no value', async () => {
+    getEnv.mockImplementation(() => {
+      throw new EnvValidationError(['PAYLOAD_SECRET'], ['PAYLOAD_SECRET is required'])
+    })
+
+    const failure = await register().catch((error: Error) => error)
+
+    expect(failure).toBeInstanceOf(EnvValidationError)
+    expect(String((failure as Error).message)).toContain('PAYLOAD_SECRET is required')
+    expect(assertDatabaseReachable).not.toHaveBeenCalled()
+  })
+
+  it('should start normally when the secrets are set', async () => {
+    await expect(register()).resolves.toBeUndefined()
+
+    expect(assertDatabaseReachable).toHaveBeenCalledWith('postgresql://x')
   })
 })

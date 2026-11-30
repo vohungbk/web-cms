@@ -1,4 +1,4 @@
-# CI and staging
+# CI, release and deployment
 
 ## Continuous integration
 
@@ -13,7 +13,21 @@ Workflow: `.github/workflows/ci.yml`. It runs on every pull request and on every
 - `pnpm audit` fails the job only on critical findings. High findings are tracked in the README.
 - Action versions are updated by Dependabot.
 
-### Block the merge when a check fails
+### Release gate
+
+One command runs every gate in order and stops at the first failure:
+
+```bash
+pnpm release:check   # typecheck, lint, format check, tests, build
+```
+
+- A release is built only when this passes. If any gate fails, do not deploy.
+- Vercel enforces part of it by itself: the build command is `pnpm typecheck && pnpm lint && pnpm migrate && pnpm build`. When type check or lint fails, the build fails, the new version is not served and the previous deployment keeps running.
+- Tests and the audit run in CI on every pull request. Merge only when `Checks` and `E2E` are green.
+- GitHub branch protection cannot be turned on for this repository on the current plan (GitHub asks for Pro), so the merge rule above is a team rule, not a technical block.
+- The build runs on the pinned Node and pnpm versions (`.nvmrc`, `engines`, `packageManager`) and installs from the lockfile, the same as Vercel.
+
+### Block the merge when a check fails (needs GitHub Pro or a public repository)
 
 The checks only block a merge when they are required on `main`. Set this once, after the workflow has run at least once so the check names exist:
 
@@ -45,9 +59,9 @@ Goal: `main` deploys to staging automatically, and every pull request gets a pre
 2. In Vercel, choose Add New Project and import `vohungbk/web-cms`.
 3. Framework preset: Next.js. The build settings come from `vercel.json`:
    - Install: `pnpm install --frozen-lockfile`
-   - Build: `pnpm migrate && pnpm build` (runs pending migrations, then builds)
+   - Build: `pnpm typecheck && pnpm lint && pnpm migrate && pnpm build` (checks, runs pending migrations, then builds)
 4. Project settings, General: set Node.js Version to `24.x`.
-5. Project settings, Git: Production Branch is `main`. Until a real production site exists (feature CMS-F13), this Vercel "Production" environment is our staging.
+5. Project settings, Git: Production Branch is `main`. The Vercel "Production" environment of this project is staging. The real production site is a second project (see Production below).
 6. Add environment variables (Settings, Environment Variables). Names and rules are in `docs/environments.md`.
 
 | Variable         | Production scope (staging site) | Preview scope (pull requests)      |
@@ -70,3 +84,53 @@ Generate each secret with `openssl rand -hex 32`. Paste it into Vercel only. Do 
 
 - Open the staging URL. It must load over `https://`, show the home page, and `/admin` must show the sign-in page.
 - Open a pull request. A preview URL must appear and load.
+
+## Production
+
+Production is a second Vercel project from the same repository, with its own Neon database. Staging keeps deploying from `main`. Production deploys only from the `production` branch, so nothing reaches it by accident.
+
+### One-time setup
+
+1. Neon: create a separate production database. Never reuse the staging or preview database.
+2. Vercel: create a second project from `vohungbk/web-cms`. The build settings come from `vercel.json`. Set Node.js Version to `24.x` and Production Branch to `production`.
+3. Add a production domain to that project. Vercel serves it over HTTPS and renews the certificate.
+4. Vercel, Environment Variables: set the values below for the Production scope. Generate `PAYLOAD_SECRET` with `openssl rand -hex 32` and paste it into Vercel only.
+
+| Variable                | Production value                                   |
+| ----------------------- | -------------------------------------------------- |
+| `APP_ENV`               | `production`                                       |
+| `DATABASE_URL`          | Neon production database                           |
+| `PAYLOAD_SECRET`        | a unique random value, different from staging      |
+| `BLOB_READ_WRITE_TOKEN` | token of the production Vercel Blob store          |
+| `SERVER_URL`            | the production address, starting with `https://`   |
+| Contact email variables | see `docs/environments.md`, production values only |
+
+5. If a required variable is missing or invalid, the server stops at startup and the log names the variable, never the value.
+
+### Release to production
+
+1. Merge the pull request into `main`. Staging deploys.
+2. Run `pnpm release:check` on `main`, then the smoke test on staging.
+3. Move the `production` branch to that commit (`git push origin main:production`). Ask the owner first: this is the release.
+4. Run the smoke test on the production address.
+
+## Smoke test after a deploy
+
+The smoke test checks a site that is already deployed. It starts no server and does not touch the database directly.
+
+What it checks:
+
+- The home page loads and the sitemap is served (which reads the database).
+- The sign-in form shows at `/admin/login` and an administrator can sign in.
+- An administrator publishes a page, a visitor opens it, then the page is deleted.
+
+Run it after every deploy:
+
+```bash
+SMOKE_BASE_URL=https://<site> SMOKE_ADMIN_EMAIL=<admin email> SMOKE_ADMIN_PASSWORD=<password> pnpm smoke
+```
+
+- Use one dedicated administrator account for the smoke test on each environment. Create it yourself in the admin. Remove it, or change its password, when it is no longer needed.
+- Put the values in your shell or local `.env`. Never write them in a file that is committed, and never paste them in chat.
+- The run records no trace, video or screenshot, so the sign-in form values are never saved.
+- If any check fails, treat the deploy as failed: redeploy the previous deployment in Vercel and fix the problem before you try again.
