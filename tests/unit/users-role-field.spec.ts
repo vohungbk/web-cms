@@ -2,7 +2,7 @@ import type { SelectField } from 'payload'
 import { describe, expect, it } from 'vitest'
 
 import { Users } from '@/collections/Users'
-import { DEFAULT_USER_ROLE, USER_ROLES } from '@/lib/roles'
+import { USER_ROLES } from '@/lib/roles'
 
 const roleField = Users.fields.find(
   (field): field is SelectField => 'name' in field && field.name === 'role',
@@ -21,9 +21,8 @@ describe('users collection role field (CMS-F12-S01-AC01)', () => {
     ])
   })
 
-  it('should default a new user to the Administrator role', () => {
-    expect(DEFAULT_USER_ROLE).toBe('administrator')
-    expect(roleField?.defaultValue).toBe(DEFAULT_USER_ROLE)
+  it('should have no default so a role must always be chosen (CMS-F12-S02-AC04)', () => {
+    expect(roleField?.defaultValue).toBeUndefined()
   })
 
   it('should keep every offered role in the shared role list', () => {
