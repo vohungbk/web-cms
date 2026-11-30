@@ -5,6 +5,7 @@ import { Suspense } from 'react'
 import { PageLoading } from '@/components/PageLoading'
 import { PostDetail } from '@/components/PostDetail'
 import { getEnv } from '@/lib/env'
+import { requireSection } from '@/lib/require-section'
 import { findPublishedPost } from '@/lib/published-posts'
 import { buildMetadata, postSeo } from '@/lib/seo'
 
@@ -26,6 +27,7 @@ export async function generateMetadata({
 // Post page (PUB-F05). A draft, an unpublished post or an unknown address is a 404. The check runs
 // before the placeholder, so the status is 404 and not 200 (see PageLoading).
 export default async function PostPage({ params }: { params: Promise<{ slug: string }> }) {
+  await requireSection('blog')
   const { slug } = await params
   const post = await findPublishedPost(slug)
   if (!post) notFound()

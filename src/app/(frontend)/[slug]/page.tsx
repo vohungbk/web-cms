@@ -10,6 +10,7 @@ import { LANDING_SLUG } from '@/lib/landing'
 import { findPublishedPage } from '@/lib/published-pages'
 import { getEnv } from '@/lib/env'
 import { buildMetadata, pageSeo } from '@/lib/seo'
+import { getSiteSettings } from '@/lib/site-settings'
 
 // Safety net. Publishing also revalidates the path at once (src/hooks/revalidate-page.ts).
 export const revalidate = 60
@@ -30,13 +31,19 @@ export default async function PublicPage({ params }: { params: Promise<{ slug: s
   const page = await findPublishedPage(slug)
   // Home is served at the site root only, so /home is not a second copy of it (PUB-F01 R7).
   if (!page || slug === HOME_SLUG) notFound()
+  const { sections } = await getSiteSettings()
 
   // About has no title above the blocks: its introduction carries the h1 (PUB-F02).
   if (slug === ABOUT_SLUG) {
     return (
       <main>
         <Suspense fallback={<PageLoading />}>
-          <BlockRenderer blocks={page.layout} pageSlug={slug} about={{ title: page.title }} />
+          <BlockRenderer
+            blocks={page.layout}
+            pageSlug={slug}
+            about={{ title: page.title }}
+            sections={sections}
+          />
         </Suspense>
       </main>
     )
@@ -47,7 +54,12 @@ export default async function PublicPage({ params }: { params: Promise<{ slug: s
     return (
       <main>
         <Suspense fallback={<PageLoading />}>
-          <BlockRenderer blocks={page.layout} pageSlug={slug} landing={{ title: page.title }} />
+          <BlockRenderer
+            blocks={page.layout}
+            pageSlug={slug}
+            landing={{ title: page.title }}
+            sections={sections}
+          />
         </Suspense>
       </main>
     )
@@ -57,7 +69,7 @@ export default async function PublicPage({ params }: { params: Promise<{ slug: s
     <main className="mx-auto max-w-site px-4 py-12 tablet:px-6 desktop:px-8">
       <h1 className="text-[2rem] leading-tight font-bold tablet:text-[2.75rem]">{page.title}</h1>
       <Suspense fallback={<PageLoading />}>
-        <BlockRenderer blocks={page.layout} pageSlug={slug} />
+        <BlockRenderer blocks={page.layout} pageSlug={slug} sections={sections} />
       </Suspense>
     </main>
   )

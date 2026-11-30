@@ -8,6 +8,8 @@ const { findPublishedPage, buildMetadata } = vi.hoisted(() => ({
 
 // The page lookup and the SEO defaults read the database. Their queries are covered by the
 // end-to-end specs.
+// The sections of the site do not matter here: none is switched off.
+vi.mock('@/lib/site-settings', () => ({ getSiteSettings: vi.fn().mockResolvedValue({}) }))
 vi.mock('@/lib/published-pages', () => ({ findPublishedPage }))
 vi.mock('@/lib/seo', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/seo')>()),

@@ -1,5 +1,6 @@
 import { getPayload } from 'payload'
 
+import { resolveSections } from '@/lib/sections'
 import { isSafeUrl } from '@/lib/safe-link-converter'
 import { usableMedia } from '@/lib/usable-media'
 import config from '@/payload.config'
@@ -17,6 +18,8 @@ export async function getSiteSettings() {
 
   return {
     siteName: settings.siteName || DEFAULT_SITE_NAME,
+    // Sections that are switched on (PRT-F06). Unsaved values follow the template defaults.
+    sections: resolveSections(settings.siteTemplate, settings.sections),
     logo,
     contactEmail: settings.contactEmail?.trim() || null,
     contactPhone: settings.contactPhone?.trim() || null,

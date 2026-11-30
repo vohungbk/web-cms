@@ -5,6 +5,8 @@ import { publicPath } from '@/lib/home'
 import { findPublishedPages } from '@/lib/published-pages'
 import { findPublishedPosts } from '@/lib/published-posts'
 import { findServiceUrls } from '@/lib/services'
+import { SERVICES_PAGE_SLUG } from '@/lib/services-page'
+import { getSiteSettings } from '@/lib/site-settings'
 
 export const revalidate = 60
 
@@ -22,23 +24,31 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // A failed read must not send database details to the crawler. The cause stays on the server
   // (PUB-F09-S11-AC02).
-  const [pages, posts, services] = await Promise.all([
+  const [pages, posts, services, { sections }] = await Promise.all([
     findPublishedPages(),
     findPublishedPosts(),
     findServiceUrls(),
+    getSiteSettings(),
   ]).catch((cause) => {
     throw new Error('The sitemap could not be built.', { cause })
   })
 
   return [
-    ...pages.map((page) => ({
-      url: `${origin}${publicPath(page.slug)}`,
-      lastModified: page.updatedAt,
-    })),
-    ...posts.map((post) => ({ url: `${origin}/blog/${post.slug}`, lastModified: post.updatedAt })),
-    ...services.map((service) => ({
-      url: `${origin}/services/${service.slug}`,
-      lastModified: service.updatedAt,
-    })),
+    // A section that is off leaves the sitemap with all of its addresses (PRT-F06-S04-AC03).
+    ...pages
+      .filter((page) => sections?.services !== false || page.slug !== SERVICES_PAGE_SLUG)
+      .map((page) => ({
+        url: `${origin}${publicPath(page.slug)}`,
+        lastModified: page.updatedAt,
+      })),
+    ...(sections?.blog !== false
+      ? posts.map((post) => ({ url: `${origin}/blog/${post.slug}`, lastModified: post.updatedAt }))
+      : []),
+    ...(sections?.services !== false
+      ? services.map((service) => ({
+          url: `${origin}/services/${service.slug}`,
+          lastModified: service.updatedAt,
+        }))
+      : []),
   ].slice(0, SITEMAP_MAX_URLS)
 }

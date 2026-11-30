@@ -23,6 +23,7 @@ import * as migration_20261125_065240_add_contact_submissions from './20261125_0
 import * as migration_20261130_073326_post_seo_canonical_url from './20261130_073326_post_seo_canonical_url';
 import * as migration_20261130_102229_add_user_role from './20261130_102229_add_user_role';
 import * as migration_20261130_120605_remove_user_role_default from './20261130_120605_remove_user_role_default';
+import * as migration_20261130_122049_add_site_sections from './20261130_122049_add_site_sections';
 
 export const migrations = [
   {
@@ -148,6 +149,11 @@ export const migrations = [
   {
     up: migration_20261130_120605_remove_user_role_default.up,
     down: migration_20261130_120605_remove_user_role_default.down,
-    name: '20261130_120605_remove_user_role_default'
+    name: '20261130_120605_remove_user_role_default',
+  },
+  {
+    up: migration_20261130_122049_add_site_sections.up,
+    down: migration_20261130_122049_add_site_sections.down,
+    name: '20261130_122049_add_site_sections'
   },
 ];

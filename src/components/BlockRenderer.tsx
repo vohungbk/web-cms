@@ -28,6 +28,7 @@ import { formatPublishedDate } from '@/lib/format-date'
 import { LINK } from '@/lib/link-styles'
 import { headingConverters } from '@/lib/rich-text-headings'
 import { findPublishedPosts } from '@/lib/published-posts'
+import type { SectionKey, Sections } from '@/lib/sections'
 import { findAllServices, findFeaturedServices } from '@/lib/services'
 import { getSiteSettings } from '@/lib/site-settings'
 import { isSafeUrl, safeLinkConverters } from '@/lib/safe-link-converter'
@@ -361,6 +362,13 @@ const HOME_CONTAINER = 'mx-auto max-w-site px-4 tablet:px-6 desktop:px-8'
 // On the Landing page (`landing`, PUB-F07), the first Hero is the campaign hero with the h1 (the page
 // title when there is no Hero), Image with text blocks are the support sections, and the Services
 // list is drawn as rows.
+// Blocks that show the content of a section, left out when that section is off (PRT-F06-S04-AC01).
+const BLOCK_SECTION: Partial<Record<Block['blockType'], SectionKey>> = {
+  servicesList: 'services',
+  featuredPosts: 'blog',
+  testimonials: 'testimonials',
+}
+
 export function BlockRenderer({
   blocks,
   pageSlug,
@@ -368,6 +376,7 @@ export function BlockRenderer({
   about,
   services,
   landing,
+  sections,
 }: {
   blocks: Page['layout']
   pageSlug?: string
@@ -375,8 +384,14 @@ export function BlockRenderer({
   about?: { title: string }
   services?: { title: string; catalogue: ReactNode }
   landing?: { title: string }
+  sections?: Sections
 }) {
   const shown = (blocks ?? [])
+    // A block of a section that is off is hidden without an error (PRT-F06-S04-AC04).
+    .filter((block) => {
+      const section = BLOCK_SECTION[block.blockType]
+      return !section || sections?.[section] !== false
+    })
     .filter((block) => {
       const reason = skipReason(block)
       if (reason) {

@@ -6,6 +6,7 @@ import { BlogPosts } from '@/components/BlogPosts'
 import { BlogEmpty, BlogSkeleton } from '@/components/BlogStates'
 import { BAND_INNER } from '@/components/HomeSections'
 import { parseBlogPage } from '@/lib/blog-page'
+import { requireSection } from '@/lib/require-section'
 import { countPublishedPostPages } from '@/lib/published-posts'
 
 // Texts of the Figma Blog frame. The CMS has no field for them.
@@ -25,6 +26,7 @@ export default async function BlogPage({
 }: {
   searchParams: Promise<{ page?: string | string[] }>
 }) {
+  await requireSection('blog')
   const page = parseBlogPage((await searchParams).page)
   if (page === null) notFound()
   const totalPages = await countPublishedPostPages()

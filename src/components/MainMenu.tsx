@@ -5,15 +5,10 @@ import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 
 import { TOUCH_TARGET } from '@/lib/link-styles'
+import { MENU_ITEMS, type MenuItem } from '@/lib/menu-items'
 
-// Items of the Figma Site header. It moves to the CMS when a navigation feature exists.
-export const MENU_ITEMS = [
-  { label: 'Home', href: '/' },
-  { label: 'About', href: '/about' },
-  { label: 'Services', href: '/services' },
-  { label: 'Blog', href: '/blog' },
-  { label: 'Contact', href: '/contact', button: true },
-]
+// The items live in src/lib/menu-items.ts so the server can filter them by section.
+export { MENU_ITEMS }
 
 const isCurrent = (pathname: string, href: string) =>
   href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`)
@@ -46,7 +41,7 @@ const CLOSE = 'M6 6l12 12M18 6L6 18'
 // stays mounted between pages. While the drawer is open, focus stays inside it: it moves to the
 // close button, Tab wraps around, Escape closes it and focus returns to the hamburger
 // (PUB-F10-S03-AC02, PUB-F10-S04-AC03).
-export function MainMenu() {
+export function MainMenu({ items = MENU_ITEMS }: { items?: MenuItem[] }) {
   const pathname = usePathname()
   const [openOn, setOpenOn] = useState<string | null>(null)
   const [closing, setClosing] = useState(false)
@@ -90,7 +85,7 @@ export function MainMenu() {
   return (
     <nav aria-label="Main" className="ml-auto">
       <ul className="hidden desktop:flex desktop:items-center desktop:gap-2">
-        {MENU_ITEMS.map(({ label, href, button }) => {
+        {items.map(({ label, href, button }) => {
           const current = isCurrent(pathname, href)
           return (
             <li key={href}>
@@ -161,7 +156,7 @@ export function MainMenu() {
               </button>
             </div>
             <ul className="flex flex-col px-2 py-2">
-              {MENU_ITEMS.map(({ label, href, button }) => {
+              {items.map(({ label, href, button }) => {
                 const current = isCurrent(pathname, href)
                 return (
                   <li key={href} className={button ? 'mt-4 px-2' : ''}>

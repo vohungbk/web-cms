@@ -4,6 +4,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 const { countPublishedPostPages } = vi.hoisted(() => ({ countPublishedPostPages: vi.fn() }))
 
 // The data helper reads the database. Its query is covered by the end-to-end specs.
+// The sections of the site do not matter here: none is switched off.
+vi.mock('@/lib/site-settings', () => ({ getSiteSettings: vi.fn().mockResolvedValue({}) }))
 vi.mock('@/lib/published-posts', () => ({ countPublishedPostPages }))
 // The list reads the database too, and its own spec covers it. Here only the page is looked at.
 vi.mock('@/components/BlogPosts', () => ({
