@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { buildMetadata, resolveCanonical } from '@/lib/seo'
+import { buildMetadata, resolveCanonical, serviceSeo } from '@/lib/seo'
 
 const getSiteSettings = vi.hoisted(() => vi.fn())
 vi.mock('@/lib/site-settings', () => ({ getSiteSettings }))
@@ -101,19 +101,19 @@ describe('canonical URL (CMS-F08-S07-AC04)', () => {
   })
 
   it('should resolve to the own public URL when the page has none', () => {
-    expect(resolveCanonical('', 'about', 'https://cms.example.com')).toBe(
+    expect(resolveCanonical('', '/about', 'https://cms.example.com')).toBe(
       'https://cms.example.com/about',
     )
   })
 
   it('should keep the canonical of the page over the own public URL', () => {
-    expect(resolveCanonical('https://other.com/x', 'about', 'https://cms.example.com')).toBe(
+    expect(resolveCanonical('https://other.com/x', '/about', 'https://cms.example.com')).toBe(
       'https://other.com/x',
     )
   })
 
   it('should resolve to nothing when the page has none and the site address is not set', () => {
-    expect(resolveCanonical(null, 'about', undefined)).toBeUndefined()
+    expect(resolveCanonical(null, '/about', undefined)).toBeUndefined()
   })
 })
 
@@ -125,5 +125,51 @@ describe('page SEO values (CMS-F08-S04-AC05, S05-AC05)', () => {
       title: 'Our work',
       description: 'See it.',
     })
+  })
+})
+
+describe('Open Graph URL (PUB-F09-S02-AC01)', () => {
+  it('should set the Open Graph URL to the canonical URL of the page', async () => {
+    getSiteSettings.mockResolvedValue(base)
+
+    const metadata = await buildMetadata({
+      title: 'About',
+      canonicalUrl: 'https://cms.example.com/about',
+    })
+
+    expect(metadata.openGraph).toMatchObject({ url: 'https://cms.example.com/about' })
+  })
+
+  it('should send no Open Graph URL when the page has no canonical URL', async () => {
+    getSiteSettings.mockResolvedValue(base)
+
+    expect((await buildMetadata({ title: 'About' })).openGraph).toMatchObject({ url: undefined })
+  })
+})
+
+describe('service SEO values (PUB-F09-S01, S03)', () => {
+  const service = { title: 'Audit', slug: 'audit', summary: 'We check the books.' }
+
+  it('should use the title, the summary and the image of the service', () => {
+    const image = {
+      id: 1,
+      alt: 'x',
+      url: '/media/audit.png',
+      width: 10,
+      height: 10,
+      createdAt: '2026-11-01T00:00:00.000Z',
+      updatedAt: '2026-11-01T00:00:00.000Z',
+    }
+
+    expect(serviceSeo({ ...service, image }, 'https://cms.example.com')).toEqual({
+      title: 'Audit',
+      description: 'We check the books.',
+      image,
+      canonicalUrl: 'https://cms.example.com/services/audit',
+    })
+  })
+
+  it('should leave the canonical URL out when the site address is not set', () => {
+    expect(serviceSeo(service).canonicalUrl).toBeUndefined()
   })
 })

@@ -9,6 +9,7 @@ const { findPublishedPost, getSiteSettings } = vi.hoisted(() => ({
 // The lookup and the settings read the database. Their queries are covered by the E2E specs.
 vi.mock('@/lib/published-posts', () => ({ findPublishedPost }))
 vi.mock('@/lib/site-settings', () => ({ getSiteSettings }))
+vi.mock('@/lib/env', () => ({ getEnv: () => ({ SERVER_URL: 'https://cms.example.com' }) }))
 vi.mock('next/navigation', () => ({
   notFound: () => {
     throw new Error('NEXT_NOT_FOUND')
@@ -26,6 +27,7 @@ const photo = (url: string) => ({ id: 1, alt: 'A photo', url, width: 100, height
 const post = (extra: Record<string, unknown> = {}) => ({
   id: 1,
   title: 'A clearer plan',
+  slug: 'a-clearer-plan',
   excerpt: 'How a clear plan helps.',
   publishedAt: '2026-10-21T00:00:00.000Z',
   author: null,
@@ -77,6 +79,27 @@ describe('post page metadata (PUB-F05-S07-AC01, AC02, AC03)', () => {
       description: 'Short and clear.',
       openGraph: { title: 'Plan better', description: 'Short and clear.' },
     })
+  })
+
+  it('should use the public address of the post as the canonical and Open Graph URL (PUB-F09-S03-AC03)', async () => {
+    findPublishedPost.mockResolvedValue(post())
+
+    const metadata = await generateMetadata(params('a-clearer-plan'))
+
+    expect(metadata.alternates).toEqual({
+      canonical: 'https://cms.example.com/blog/a-clearer-plan',
+    })
+    expect(metadata.openGraph).toMatchObject({ url: 'https://cms.example.com/blog/a-clearer-plan' })
+  })
+
+  it('should use the canonical URL typed by the administrator (PUB-F09-S03-AC02)', async () => {
+    findPublishedPost.mockResolvedValue(
+      post({ seo: { canonicalUrl: 'https://example.com/original' } }),
+    )
+
+    const metadata = await generateMetadata(params('a-clearer-plan'))
+
+    expect(metadata.alternates).toEqual({ canonical: 'https://example.com/original' })
   })
 
   it('should use the SEO image of the post as the Open Graph image', async () => {

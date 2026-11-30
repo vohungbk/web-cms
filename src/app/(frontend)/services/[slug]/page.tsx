@@ -4,6 +4,8 @@ import { Suspense } from 'react'
 
 import { PageLoading } from '@/components/PageLoading'
 import { ServiceDetail } from '@/components/ServiceDetail'
+import { getEnv } from '@/lib/env'
+import { buildMetadata, serviceSeo } from '@/lib/seo'
 import { findService } from '@/lib/services'
 
 // Safety net. Changing or deleting a service also refreshes the public pages at once
@@ -17,7 +19,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params
   const service = await findService(slug)
-  return service ? { title: service.title, description: service.summary } : {}
+  return service ? buildMetadata(serviceSeo(service, getEnv().SERVER_URL)) : {}
 }
 
 // The detail address is /services/{slug} (PUB-F03 Q3). An unknown or deleted slug is not found (E2).

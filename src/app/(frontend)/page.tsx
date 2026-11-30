@@ -7,7 +7,7 @@ import { PageLoading } from '@/components/PageLoading'
 import { getEnv } from '@/lib/env'
 import { HOME_SLUG } from '@/lib/home'
 import { findPublishedPage } from '@/lib/published-pages'
-import { buildMetadata, resolveCanonical } from '@/lib/seo'
+import { buildMetadata, pageSeo } from '@/lib/seo'
 
 // Safety net. Saving Site Settings also refreshes this page at once (CMS-F07 R4), and publishing
 // the Home page refreshes it too (src/hooks/revalidate-page.ts).
@@ -17,12 +17,7 @@ export const revalidate = 60
 // The canonical address is the site root, never /home (PUB-F01 R7).
 export async function generateMetadata(): Promise<Metadata> {
   const page = await findPublishedPage(HOME_SLUG)
-  return buildMetadata({
-    title: page?.seo?.title,
-    description: page?.seo?.description,
-    image: page?.seo?.image,
-    canonicalUrl: resolveCanonical(page?.seo?.canonicalUrl, '', getEnv().SERVER_URL),
-  })
+  return buildMetadata(pageSeo(page, '/', getEnv().SERVER_URL))
 }
 
 // Home is a block-based CMS page (PUB-F01 Q1). Its hero is the first block and carries the h1, so

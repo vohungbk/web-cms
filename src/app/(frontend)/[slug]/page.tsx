@@ -5,11 +5,11 @@ import { Suspense } from 'react'
 import { BlockRenderer } from '@/components/BlockRenderer'
 import { PageLoading } from '@/components/PageLoading'
 import { ABOUT_SLUG } from '@/lib/about'
-import { HOME_SLUG } from '@/lib/home'
+import { HOME_SLUG, publicPath } from '@/lib/home'
 import { LANDING_SLUG } from '@/lib/landing'
 import { findPublishedPage } from '@/lib/published-pages'
 import { getEnv } from '@/lib/env'
-import { buildMetadata, resolveCanonical } from '@/lib/seo'
+import { buildMetadata, pageSeo } from '@/lib/seo'
 
 // Safety net. Publishing also revalidates the path at once (src/hooks/revalidate-page.ts).
 export const revalidate = 60
@@ -22,12 +22,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params
   const page = await findPublishedPage(slug)
-  return buildMetadata({
-    title: page?.seo?.title,
-    description: page?.seo?.description,
-    image: page?.seo?.image,
-    canonicalUrl: resolveCanonical(page?.seo?.canonicalUrl, slug, getEnv().SERVER_URL),
-  })
+  return buildMetadata(pageSeo(page, publicPath(slug), getEnv().SERVER_URL))
 }
 
 export default async function PublicPage({ params }: { params: Promise<{ slug: string }> }) {

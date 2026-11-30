@@ -378,6 +378,10 @@ export interface Post {
     title?: string | null;
     description?: string | null;
     image?: (number | null) | Media;
+    /**
+     * Leave empty to use the public address of the post.
+     */
+    canonicalUrl?: string | null;
   };
   updatedAt: string;
   createdAt: string;
@@ -688,6 +692,7 @@ export interface PostsSelect<T extends boolean = true> {
         title?: T;
         description?: T;
         image?: T;
+        canonicalUrl?: T;
       };
   updatedAt?: T;
   createdAt?: T;
