@@ -4,6 +4,7 @@ import { isAuthenticated } from '@/access/is-authenticated'
 import { PAGE_BLOCKS } from '@/blocks/page-blocks'
 import { revalidateAfterChange, revalidateAfterDelete } from '@/hooks/revalidate-page'
 import { MAX_BLOCKS } from '@/lib/blocks'
+import { previewFor } from '@/lib/preview-item'
 import { normalizeSlug } from '@/lib/slug'
 import {
   SLUG_IN_USE,
@@ -38,6 +39,8 @@ export const Pages: CollectionConfig = {
     defaultColumns: ['title', 'slug', '_status', 'updatedAt'],
     // Search box in the list searches the title only (CMS-F02 Q3).
     listSearchableFields: ['title'],
+    // CMS-F10: the Preview button of the editor opens the last saved draft in the public layout.
+    preview: previewFor('pages'),
     components: {
       edit: { beforeDocumentControls: ['/components/CancelButton#CancelButton'] },
     },

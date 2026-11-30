@@ -4,6 +4,8 @@ const { find } = vi.hoisted(() => ({ find: vi.fn() }))
 
 vi.mock('payload', () => ({ getPayload: async () => ({ find }) }))
 vi.mock('@/payload.config', () => ({ default: {} }))
+// These tests read as a visitor. Previewing is covered by draft-preview.spec.ts.
+vi.mock('@/lib/preview', () => ({ isPreviewing: async () => false }))
 
 import { findPublishedPage, findPublishedPages } from '@/lib/published-pages'
 
