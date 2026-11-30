@@ -25,6 +25,7 @@ import * as migration_20261130_102229_add_user_role from './20261130_102229_add_
 import * as migration_20261130_120605_remove_user_role_default from './20261130_120605_remove_user_role_default';
 import * as migration_20261130_122049_add_site_sections from './20261130_122049_add_site_sections';
 import * as migration_20261130_134836_add_projects from './20261130_134836_add_projects';
+import * as migration_20261130_141443_add_profile_blocks from './20261130_141443_add_profile_blocks';
 
 export const migrations = [
   {
@@ -160,6 +161,11 @@ export const migrations = [
   {
     up: migration_20261130_134836_add_projects.up,
     down: migration_20261130_134836_add_projects.down,
-    name: '20261130_134836_add_projects'
+    name: '20261130_134836_add_projects',
+  },
+  {
+    up: migration_20261130_141443_add_profile_blocks.up,
+    down: migration_20261130_141443_add_profile_blocks.down,
+    name: '20261130_141443_add_profile_blocks'
   },
 ];

@@ -29,3 +29,10 @@ export function formatPublishedDate(value: string) {
     timeZone: 'UTC',
   })
 }
+
+// "Mar 2022" of an experience entry (PRT-F02-S02). Month and year only, in UTC, with the same fixed
+// month names as the other short dates.
+export function formatMonthYear(value: string) {
+  const date = new Date(value)
+  return `${SHORT_MONTHS[date.getUTCMonth()]} ${date.getUTCFullYear()}`
+}

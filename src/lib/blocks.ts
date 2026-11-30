@@ -38,7 +38,6 @@ type RenderableBlock = WithBlockType & {
   text?: Filled
   buttonLabel?: Filled
   buttonLink?: Filled
-  entries?: Array<{ quote?: Filled; name?: Filled }> | null
 }
 
 // Fields a block cannot be shown without (PUB-F08-S12-AC02). A deleted image is not here: the block

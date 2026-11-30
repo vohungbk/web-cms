@@ -27,6 +27,8 @@ import { isEmptyRichText, keepCompleteEntries, missingField } from '@/lib/blocks
 import { formatPublishedDate } from '@/lib/format-date'
 import { LINK } from '@/lib/link-styles'
 import { headingConverters } from '@/lib/rich-text-headings'
+import { Experience, Skills } from '@/components/ProfileSections'
+import { keepCompleteGroups, sortExperience } from '@/lib/profile-blocks'
 import { findPublishedPosts } from '@/lib/published-posts'
 import type { SectionKey, Sections } from '@/lib/sections'
 import { findAllServices, findFeaturedServices } from '@/lib/services'
@@ -331,6 +333,10 @@ function BlockContent({ block }: { block: Block }) {
       return <Testimonials block={block} />
     case 'contactDetails':
       return <ContactDetails />
+    case 'skills':
+      return <Skills block={block} />
+    case 'experience':
+      return <Experience block={block} />
     default:
       return null
   }
@@ -342,6 +348,8 @@ const OWN_SECTION: Array<Block['blockType']> = [
   'featuredPosts',
   'testimonials',
   'contactDetails',
+  'skills',
+  'experience',
 ]
 
 // Blocks of the Home page that are not bands sit in the same container as the other pages.
@@ -367,6 +375,8 @@ const BLOCK_SECTION: Partial<Record<Block['blockType'], SectionKey>> = {
   servicesList: 'services',
   featuredPosts: 'blog',
   testimonials: 'testimonials',
+  skills: 'profile',
+  experience: 'profile',
 }
 
 export function BlockRenderer({
@@ -401,8 +411,11 @@ export function BlockRenderer({
       }
       return !reason
     })
-    // An empty Rich text block leaves no blank area (PUB-F08-S02-AC03).
+    // An empty Rich text block leaves no blank area (PUB-F08-S02-AC03). The same goes for a Skills or
+    // Experience block with nothing to show (PRT-F02-S03-AC04).
     .filter((block) => block.blockType !== 'richText' || !isEmptyRichText(block.content))
+    .filter((block) => block.blockType !== 'skills' || keepCompleteGroups(block.groups).length > 0)
+    .filter((block) => block.blockType !== 'experience' || sortExperience(block.entries).length > 0)
   const firstHero = home ? shown.find((block) => block.blockType === 'hero') : undefined
   const firstText = home ? shown.find((block) => block.blockType === 'richText') : undefined
   const aboutHero = about ? shown.find((block) => block.blockType === 'hero') : undefined
@@ -454,6 +467,16 @@ export function BlockRenderer({
             <PageBand key={block.id} band={!!services || block !== aboutMission}>
               <RichTextContent block={block} />
             </PageBand>
+          )
+        }
+        // On a page with its own bands, Skills and Experience line up with the other bands.
+        if (custom && (block.blockType === 'skills' || block.blockType === 'experience')) {
+          return (
+            <div key={block.id} className="px-4 tablet:px-6 desktop:px-10">
+              <div className={BAND_INNER}>
+                <BlockContent block={block} />
+              </div>
+            </div>
           )
         }
         if (custom && block.blockType === 'cta') {

@@ -7,6 +7,8 @@ import { PageLoading } from '@/components/PageLoading'
 import { ABOUT_SLUG } from '@/lib/about'
 import { HOME_SLUG, publicPath } from '@/lib/home'
 import { LANDING_SLUG } from '@/lib/landing'
+import { PROFILE_SLUG } from '@/lib/profile'
+import { requireSection } from '@/lib/require-section'
 import { findPublishedPage } from '@/lib/published-pages'
 import { getEnv } from '@/lib/env'
 import { buildMetadata, pageSeo } from '@/lib/seo'
@@ -31,6 +33,8 @@ export default async function PublicPage({ params }: { params: Promise<{ slug: s
   const page = await findPublishedPage(slug)
   // Home is served at the site root only, so /home is not a second copy of it (PUB-F01 R7).
   if (!page || slug === HOME_SLUG) notFound()
+  // The Profile page is hidden, even by its address, while its section is off (PRT-F06).
+  if (slug === PROFILE_SLUG) await requireSection('profile')
   const { sections } = await getSiteSettings()
 
   // About has no title above the blocks: its introduction carries the h1 (PUB-F02).
@@ -49,8 +53,9 @@ export default async function PublicPage({ params }: { params: Promise<{ slug: s
     )
   }
 
-  // The Landing page has no title above the blocks either: its hero carries the h1 (PUB-F07).
-  if (slug === LANDING_SLUG) {
+  // The Landing page has no title above the blocks either: its hero carries the h1 (PUB-F07). The
+  // Profile page has no design of its own yet and uses the same layout (PRT-F01).
+  if (slug === LANDING_SLUG || slug === PROFILE_SLUG) {
     return (
       <main>
         <Suspense fallback={<PageLoading />}>

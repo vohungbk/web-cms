@@ -5,6 +5,7 @@ import { publicPath } from '@/lib/home'
 import { findPublishedPages } from '@/lib/published-pages'
 import { findPublishedPosts } from '@/lib/published-posts'
 import { findServiceUrls } from '@/lib/services'
+import { PROFILE_SLUG } from '@/lib/profile'
 import { SERVICES_PAGE_SLUG } from '@/lib/services-page'
 import { getSiteSettings } from '@/lib/site-settings'
 
@@ -47,6 +48,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // A section that is off leaves the sitemap with all of its addresses (PRT-F06-S04-AC03).
     ...pages
       .filter((page) => sections?.services !== false || page.slug !== SERVICES_PAGE_SLUG)
+      .filter((page) => sections?.profile !== false || page.slug !== PROFILE_SLUG)
       .map((page) => ({
         url: `${origin}${publicPath(page.slug)}`,
         lastModified: page.updatedAt,
