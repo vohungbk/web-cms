@@ -2,6 +2,22 @@ import type { Block } from 'payload'
 
 import { customLinkEditor } from '@/lib/rich-text-editor'
 import {
+  EXPERIENCE_DESCRIPTION_MAX,
+  EXPERIENCE_ORGANIZATION_MAX,
+  EXPERIENCE_REQUIRED,
+  EXPERIENCE_ROLE_MAX,
+  SKILLS_REQUIRED,
+  SKILL_GROUP_NAME_MAX,
+  SKILL_NAME_MAX,
+  validateExperienceDescription,
+  validateExperienceEnd,
+  validateExperienceOrganization,
+  validateExperienceRole,
+  validateExperienceStart,
+  validateSkillGroupName,
+  validateSkillName,
+} from '@/lib/validation/profile-blocks'
+import {
   CTA_TEXT_MAX,
   HERO_BUTTON_LABEL_MAX,
   HERO_HEADING_MAX,
@@ -222,6 +238,121 @@ export const PAGE_BLOCKS: Block[] = [
             label: 'Role or company',
             validate: validateTestimonialRole,
             admin: { description: `Optional. Up to ${TESTIMONIAL_ROLE_MAX} characters.` },
+          },
+        ],
+      },
+    ],
+  },
+  // PRT-F02: skills in named groups and work experience, for the Profile page.
+  {
+    slug: 'skills',
+    labels: { singular: 'Skills', plural: 'Skills' },
+    fields: [
+      {
+        name: 'heading',
+        type: 'text',
+        validate: validateOptionalBlockHeading,
+        admin: { description: `Optional. Up to ${HERO_HEADING_MAX} characters.` },
+      },
+      {
+        name: 'groups',
+        type: 'array',
+        labels: { singular: 'Group', plural: 'Groups' },
+        // Optional in the form: a block with no group or no skill is simply left out of the page.
+        admin: { description: SKILLS_REQUIRED },
+        fields: [
+          {
+            name: 'name',
+            type: 'text',
+            required: true,
+            validate: validateSkillGroupName,
+            admin: { description: `Up to ${SKILL_GROUP_NAME_MAX} characters.` },
+          },
+          {
+            name: 'skills',
+            type: 'array',
+            required: true,
+            minRows: 1,
+            labels: { singular: 'Skill', plural: 'Skills' },
+            fields: [
+              {
+                name: 'name',
+                type: 'text',
+                required: true,
+                validate: validateSkillName,
+                admin: { description: `Up to ${SKILL_NAME_MAX} characters.` },
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'experience',
+    labels: { singular: 'Experience', plural: 'Experience' },
+    fields: [
+      {
+        name: 'heading',
+        type: 'text',
+        validate: validateOptionalBlockHeading,
+        admin: { description: `Optional. Up to ${HERO_HEADING_MAX} characters.` },
+      },
+      {
+        name: 'entries',
+        type: 'array',
+        labels: { singular: 'Entry', plural: 'Entries' },
+        admin: { description: `${EXPERIENCE_REQUIRED} The newest entry is shown first.` },
+        fields: [
+          {
+            name: 'role',
+            type: 'text',
+            required: true,
+            validate: validateExperienceRole,
+            admin: { description: `Up to ${EXPERIENCE_ROLE_MAX} characters.` },
+          },
+          {
+            name: 'organization',
+            type: 'text',
+            required: true,
+            validate: validateExperienceOrganization,
+            admin: { description: `Up to ${EXPERIENCE_ORGANIZATION_MAX} characters.` },
+          },
+          {
+            name: 'startDate',
+            type: 'date',
+            label: 'Start date',
+            required: true,
+            validate: validateExperienceStart,
+            admin: { date: { pickerAppearance: 'monthOnly', displayFormat: 'MMM yyyy' } },
+          },
+          {
+            name: 'current',
+            type: 'checkbox',
+            label: 'Present',
+            defaultValue: false,
+            admin: { description: 'Tick when the role is still going on. No end date is needed.' },
+          },
+          {
+            name: 'endDate',
+            type: 'date',
+            label: 'End date',
+            validate: (value: unknown, { siblingData }: { siblingData: unknown }) =>
+              validateExperienceEnd(
+                value,
+                siblingData as Parameters<typeof validateExperienceEnd>[1],
+              ),
+            admin: {
+              date: { pickerAppearance: 'monthOnly', displayFormat: 'MMM yyyy' },
+              condition: (_data: unknown, sibling: { current?: boolean }) => !sibling?.current,
+            },
+          },
+          {
+            name: 'description',
+            type: 'textarea',
+            required: true,
+            validate: validateExperienceDescription,
+            admin: { description: `Up to ${EXPERIENCE_DESCRIPTION_MAX} characters.` },
           },
         ],
       },

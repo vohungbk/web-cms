@@ -288,6 +288,69 @@ export interface Page {
             blockType: 'testimonials';
           }
         | {
+            /**
+             * Optional. Up to 100 characters.
+             */
+            heading?: string | null;
+            /**
+             * Add at least one group with at least one skill.
+             */
+            groups?:
+              | {
+                  /**
+                   * Up to 60 characters.
+                   */
+                  name: string;
+                  skills: {
+                    /**
+                     * Up to 40 characters.
+                     */
+                    name: string;
+                    id?: string | null;
+                  }[];
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'skills';
+          }
+        | {
+            /**
+             * Optional. Up to 100 characters.
+             */
+            heading?: string | null;
+            /**
+             * Add at least one experience entry. The newest entry is shown first.
+             */
+            entries?:
+              | {
+                  /**
+                   * Up to 100 characters.
+                   */
+                  role: string;
+                  /**
+                   * Up to 100 characters.
+                   */
+                  organization: string;
+                  startDate: string;
+                  /**
+                   * Tick when the role is still going on. No end date is needed.
+                   */
+                  current?: boolean | null;
+                  endDate?: string | null;
+                  /**
+                   * Up to 1000 characters.
+                   */
+                  description: string;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'experience';
+          }
+        | {
             id?: string | null;
             blockName?: string | null;
             blockType: 'contactDetails';
@@ -776,6 +839,43 @@ export interface PagesSelect<T extends boolean = true> {
               id?: T;
               blockName?: T;
             };
+        skills?:
+          | T
+          | {
+              heading?: T;
+              groups?:
+                | T
+                | {
+                    name?: T;
+                    skills?:
+                      | T
+                      | {
+                          name?: T;
+                          id?: T;
+                        };
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        experience?:
+          | T
+          | {
+              heading?: T;
+              entries?:
+                | T
+                | {
+                    role?: T;
+                    organization?: T;
+                    startDate?: T;
+                    current?: T;
+                    endDate?: T;
+                    description?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
         contactDetails?:
           | T
           | {
@@ -995,6 +1095,7 @@ export interface SiteSetting {
     projects?: boolean | null;
     testimonials?: boolean | null;
     blog?: boolean | null;
+    profile?: boolean | null;
   };
   siteName: string;
   tagline?: string | null;
@@ -1042,6 +1143,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         projects?: T;
         testimonials?: T;
         blog?: T;
+        profile?: T;
       };
   siteName?: T;
   tagline?: T;
