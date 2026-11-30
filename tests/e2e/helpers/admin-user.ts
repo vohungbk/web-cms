@@ -18,7 +18,11 @@ export async function ensureSignInScreen(): Promise<() => Promise<void>> {
 
   const user = await payload.create({
     collection: 'users',
-    data: { email: 'e2e-admin@example.test', password: randomBytes(24).toString('hex') },
+    data: {
+      email: 'e2e-admin@example.test',
+      password: randomBytes(24).toString('hex'),
+      role: 'administrator',
+    },
   })
 
   return async () => {
@@ -42,7 +46,10 @@ export async function createTestAdmin(
 ): Promise<TestAdmin> {
   const payload = await getPayload({ config })
   const email = `e2e-signin-${randomBytes(4).toString('hex')}@example.test`
-  const user = await payload.create({ collection: 'users', data: { email, password } })
+  const user = await payload.create({
+    collection: 'users',
+    data: { email, password, role: 'administrator' },
+  })
 
   return {
     id: user.id,
