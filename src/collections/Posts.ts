@@ -52,7 +52,11 @@ export const Posts: CollectionConfig = {
     // CMS-F10: the Preview button of the editor opens the last saved draft in the public layout.
     preview: previewFor('posts'),
     components: {
-      edit: { beforeDocumentControls: ['/components/CancelButton#CancelButton'] },
+      edit: {
+        beforeDocumentControls: ['/components/CancelButton#CancelButton'],
+        // CMS-F10-S06: tells the administrator to save first when there are unsaved edits.
+        PreviewButton: '/components/PreviewButtonWithHint#PreviewButtonWithHint',
+      },
     },
   },
   access: {
