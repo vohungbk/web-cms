@@ -16,6 +16,13 @@ const LOCAL_ORIGIN = 'http://localhost:3000'
 // address /sitemap.xml that robots.txt points to (PUB-F09-S08-AC06).
 const SITEMAP_MAX_URLS = 50_000
 
+async function readProjectUrls() {
+  const { findProjectUrls } = await import('@/lib/published-projects')
+  return findProjectUrls().catch((cause) => {
+    throw new Error('The sitemap could not be built.', { cause })
+  })
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const { APP_ENV, SERVER_URL } = getEnv()
   // A sitemap with localhost links would mislead crawlers, so only local runs may fall back.
@@ -32,6 +39,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]).catch((cause) => {
     throw new Error('The sitemap could not be built.', { cause })
   })
+
+  // Projects are read only when the section is switched on, so a site without them never loads them.
+  const projects = sections?.projects === true ? await readProjectUrls() : []
 
   return [
     // A section that is off leaves the sitemap with all of its addresses (PRT-F06-S04-AC03).
@@ -50,5 +60,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           lastModified: service.updatedAt,
         }))
       : []),
+    ...projects.map((project) => ({
+      url: `${origin}/projects/${project.slug}`,
+      lastModified: project.updatedAt,
+    })),
   ].slice(0, SITEMAP_MAX_URLS)
 }

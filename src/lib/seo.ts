@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 
 import { getSiteSettings } from '@/lib/site-settings'
 import { usableMedia } from '@/lib/usable-media'
-import type { Media, Page, Post, Service } from '@/payload-types'
+import type { Media, Page, Post, Project, Service } from '@/payload-types'
 
 type PageSeo = {
   title?: string | null
@@ -42,6 +42,21 @@ export const postSeo = (
   description: post.seo?.description?.trim() || post.excerpt,
   image: usableMedia(post.seo?.image) ?? post.featuredImage,
   canonicalUrl: resolveCanonical(post.seo?.canonicalUrl, `/blog/${post.slug}`, siteUrl),
+})
+
+// The SEO values of a project (PRT-F04-S08). An empty one falls back to the title, the summary and
+// the cover image of the project. buildMetadata then falls back to the Site Settings defaults.
+export const projectSeo = (
+  project: Pick<Project, 'title' | 'slug' | 'summary'> & {
+    coverImage?: PageSeo['image']
+    seo?: Project['seo'] | null
+  },
+  siteUrl?: string,
+): PageSeo => ({
+  title: project.seo?.title?.trim() || project.title,
+  description: project.seo?.description?.trim() || project.summary,
+  image: usableMedia(project.seo?.image) ?? project.coverImage,
+  canonicalUrl: resolveCanonical(project.seo?.canonicalUrl, `/projects/${project.slug}`, siteUrl),
 })
 
 // The SEO values of a service (PUB-F03-S05). Services have no SEO fields, so the title, the summary

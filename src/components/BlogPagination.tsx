@@ -50,13 +50,22 @@ function Step({
   )
 }
 
-export function BlogPagination({ page, totalPages }: { page: number; totalPages: number }) {
+// `hrefFor` gives the address of a page. It defaults to the Blog, and the project list passes its own.
+export function BlogPagination({
+  page,
+  totalPages,
+  hrefFor = blogPageHref,
+}: {
+  page: number
+  totalPages: number
+  hrefFor?: (page: number) => string
+}) {
   if (totalPages <= 1) return null
 
   return (
     <nav aria-label="Pagination" className="flex flex-col items-center gap-3">
       <div className="flex flex-col items-center gap-2 tablet:flex-row tablet:gap-1">
-        <Step href={page > 1 ? blogPageHref(page - 1) : null} rel="prev">
+        <Step href={page > 1 ? hrefFor(page - 1) : null} rel="prev">
           <Chevron direction="left" />
           Previous
         </Step>
@@ -70,7 +79,7 @@ export function BlogPagination({ page, totalPages }: { page: number; totalPages:
                 </span>
               ) : (
                 <Link
-                  href={blogPageHref(number)}
+                  href={hrefFor(number)}
                   aria-label={`Page ${number}`}
                   className={`${PAGE} text-text-600 hover:text-primary-700`}
                 >
@@ -80,7 +89,7 @@ export function BlogPagination({ page, totalPages }: { page: number; totalPages:
             </li>
           ))}
         </ol>
-        <Step href={page < totalPages ? blogPageHref(page + 1) : null} rel="next">
+        <Step href={page < totalPages ? hrefFor(page + 1) : null} rel="next">
           Next
           <Chevron direction="right" />
         </Step>
