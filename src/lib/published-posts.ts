@@ -2,6 +2,7 @@ import { cache } from 'react'
 import { getPayload } from 'payload'
 
 import { usableMedia } from '@/lib/usable-media'
+import { isPreviewing } from '@/lib/preview'
 import config from '@/payload.config'
 
 const PUBLISHED = { _status: { equals: 'published' } } as const
@@ -61,12 +62,14 @@ export async function countPublishedPostPages() {
   return Math.ceil(totalDocs / POSTS_PER_PAGE)
 }
 
-// Cached per request: the page and its metadata both read the same post.
+// Cached per request: the page and its metadata both read the same post. While an administrator
+// previews a draft (CMS-F10), it is the last saved draft instead, whatever its publication state.
 export const findPublishedPost = cache(async (slug: string) => {
+  const preview = await isPreviewing()
   const payload = await getPayload({ config })
   const { docs } = await payload.find({
     collection: 'posts',
-    draft: false,
+    draft: preview,
     // depth 1 loads the file of the featured image.
     depth: 1,
     limit: 1,
@@ -79,7 +82,7 @@ export const findPublishedPost = cache(async (slug: string) => {
       featuredImage: true,
       seo: true,
     },
-    where: { ...PUBLISHED, slug: { equals: slug } },
+    where: { ...(preview ? {} : PUBLISHED), slug: { equals: slug } },
   })
   const post = docs[0]
   // A deleted or incomplete file counts as no image (CMS-F04 E2).

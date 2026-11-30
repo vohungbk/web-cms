@@ -3,6 +3,7 @@ import type { CollectionConfig, TextFieldSingleValidation } from 'payload'
 import { isAuthenticated } from '@/access/is-authenticated'
 import { revalidateAfterPostChange, revalidateAfterPostDelete } from '@/hooks/revalidate-post'
 import { setPublishedDate } from '@/hooks/set-published-date'
+import { previewFor } from '@/lib/preview-item'
 import { normalizeSlug } from '@/lib/slug'
 import {
   validateSeoDescription,
@@ -48,6 +49,8 @@ export const Posts: CollectionConfig = {
     defaultColumns: ['title', 'slug', '_status', 'publishedAt'],
     // Search box in the list searches the title only (Q3).
     listSearchableFields: ['title'],
+    // CMS-F10: the Preview button of the editor opens the last saved draft in the public layout.
+    preview: previewFor('posts'),
     components: {
       edit: { beforeDocumentControls: ['/components/CancelButton#CancelButton'] },
     },
