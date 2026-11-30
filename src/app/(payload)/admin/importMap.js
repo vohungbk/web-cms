@@ -25,6 +25,7 @@ import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0
 import { DeletedImageWarning as DeletedImageWarning_8dd3835cafc8911a1b5f6c2bb3bd7cf5 } from '../../../components/DeletedImageWarning'
 import { LayoutField as LayoutField_7f18502c3353778624648fcd50df6af1 } from '../../../components/LayoutField'
 import { CancelButton as CancelButton_13e825ebc1ea6405d39805c8f4d9fd82 } from '../../../components/CancelButton'
+import { PreviewButtonWithHint as PreviewButtonWithHint_9bf1161c0c4165f79c8307af2375aac0 } from '../../../components/PreviewButtonWithHint'
 import { MediaSaveRedirect as MediaSaveRedirect_20bf135cb3337f08b8c9955c86a0f913 } from '../../../components/MediaSaveRedirect'
 import { MediaUpload as MediaUpload_8a0118137468f878fda1716b6811eefa } from '../../../components/MediaUpload'
 import { DiscardChangesButton as DiscardChangesButton_ae9e459db8fdc348ba8fd6bf6bff8ec0 } from '../../../components/DiscardChangesButton'
@@ -60,6 +61,7 @@ export const importMap = {
   "/components/DeletedImageWarning#DeletedImageWarning": DeletedImageWarning_8dd3835cafc8911a1b5f6c2bb3bd7cf5,
   "/components/LayoutField#LayoutField": LayoutField_7f18502c3353778624648fcd50df6af1,
   "/components/CancelButton#CancelButton": CancelButton_13e825ebc1ea6405d39805c8f4d9fd82,
+  "/components/PreviewButtonWithHint#PreviewButtonWithHint": PreviewButtonWithHint_9bf1161c0c4165f79c8307af2375aac0,
   "/components/MediaSaveRedirect#MediaSaveRedirect": MediaSaveRedirect_20bf135cb3337f08b8c9955c86a0f913,
   "/components/MediaUpload#MediaUpload": MediaUpload_8a0118137468f878fda1716b6811eefa,
   "/components/DiscardChangesButton#DiscardChangesButton": DiscardChangesButton_ae9e459db8fdc348ba8fd6bf6bff8ec0,
