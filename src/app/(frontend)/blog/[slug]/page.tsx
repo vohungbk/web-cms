@@ -4,6 +4,7 @@ import { Suspense } from 'react'
 
 import { PageLoading } from '@/components/PageLoading'
 import { PostDetail } from '@/components/PostDetail'
+import { getEnv } from '@/lib/env'
 import { findPublishedPost } from '@/lib/published-posts'
 import { buildMetadata, postSeo } from '@/lib/seo'
 
@@ -19,7 +20,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params
   const post = await findPublishedPost(slug)
-  return post ? buildMetadata(postSeo(post)) : {}
+  return post ? buildMetadata(postSeo(post, getEnv().SERVER_URL)) : {}
 }
 
 // Post page (PUB-F05). A draft, an unpublished post or an unknown address is a 404. The check runs

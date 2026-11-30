@@ -6,6 +6,7 @@ import { setPublishedDate } from '@/hooks/set-published-date'
 import { previewFor } from '@/lib/preview-item'
 import { normalizeSlug } from '@/lib/slug'
 import {
+  validateCanonicalUrl,
   validateSeoDescription,
   validateSeoTitle,
   validateSlugPattern,
@@ -153,6 +154,13 @@ export const Posts: CollectionConfig = {
         },
         // If the image is deleted from Media, the link clears itself and the next fallback is used.
         { name: 'image', type: 'upload', relationTo: 'media', label: 'SEO image' },
+        {
+          name: 'canonicalUrl',
+          type: 'text',
+          label: 'Canonical URL',
+          validate: validateCanonicalUrl,
+          admin: { description: 'Leave empty to use the public address of the post.' },
+        },
       ],
     },
   ],

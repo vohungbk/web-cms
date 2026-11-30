@@ -43,7 +43,7 @@ export const findService = cache(async (slug: string) => {
     // depth 1 loads the file of the image.
     depth: 1,
     limit: 1,
-    select: { title: true, summary: true, description: true, image: true },
+    select: { title: true, slug: true, summary: true, description: true, image: true },
     where: { slug: { equals: slug } },
   })
   const service = docs[0]

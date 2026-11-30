@@ -75,6 +75,7 @@ export const findPublishedPost = cache(async (slug: string) => {
     limit: 1,
     select: {
       title: true,
+      slug: true,
       excerpt: true,
       content: true,
       author: true,
