@@ -13,6 +13,8 @@ const nextConfig: NextConfig = {
         pathname: '/api/media/file/**',
       },
     ],
+    // AVIF first, WebP for browsers that cannot show AVIF (PUB-F12-S04-AC02).
+    formats: ['image/avif', 'image/webp'],
     // Media stored in Vercel Blob has a public URL on this host (CMS-F06-S11).
     remotePatterns: [{ protocol: 'https', hostname: '*.public.blob.vercel-storage.com' }],
   },
