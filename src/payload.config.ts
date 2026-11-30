@@ -1,7 +1,7 @@
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
 import path from 'path'
-import { buildConfig } from 'payload'
+import { buildConfig, defaultLoggerOptions } from 'payload'
 import { fileURLToPath } from 'url'
 import sharp from 'sharp'
 
@@ -16,6 +16,7 @@ import { Services } from './collections/Services'
 import { Users } from './collections/Users'
 import { emailFor } from './lib/email'
 import { getEnv } from './lib/env'
+import { serializeLogError } from './lib/log-redaction'
 import { defaultRichTextEditor } from './lib/rich-text-editor'
 
 const filename = fileURLToPath(import.meta.url)
@@ -41,6 +42,11 @@ export default buildConfig({
   ],
   globals: [SiteSettings],
   editor: defaultRichTextEditor,
+  // Same output as Payload's default logger, with database values removed from errors (CMS-F13-S11).
+  logger: {
+    options: { serializers: { err: serializeLogError } },
+    destination: defaultLoggerOptions,
+  },
   secret: env.PAYLOAD_SECRET,
   serverURL: env.SERVER_URL ?? '',
   email: emailFor(env.APP_ENV),

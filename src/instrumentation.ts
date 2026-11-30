@@ -1,9 +1,13 @@
 import type { Instrumentation } from 'next'
 
+import { installSafeConsole } from './lib/log-redaction'
 import { describeRequestError } from './lib/request-error'
 
 export async function register() {
   if (process.env.NEXT_RUNTIME !== 'nodejs') return
+
+  // Next.js prints unhandled errors itself, so clean what console.error prints (CMS-F13-S11).
+  installSafeConsole()
 
   const { getEnv } = await import('./lib/env')
   const { assertDatabaseReachable } = await import('./lib/database')
