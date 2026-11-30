@@ -41,7 +41,7 @@ export const CARD_TITLE = 'text-2xl leading-[1.9375rem] font-semibold'
 const SECTION_LINK = `${TOUCH_TARGET} text-lg leading-6 font-semibold text-primary-600 hover:underline`
 
 // Heading and "view all" link. The link sits on the right from 1024 px and under the heading below.
-function SectionHeader({
+export function SectionHeader({
   heading,
   linkLabel,
   href,

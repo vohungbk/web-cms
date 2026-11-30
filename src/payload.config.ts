@@ -12,6 +12,7 @@ import { Media } from './collections/Media'
 import { SiteSettings } from './globals/SiteSettings'
 import { Pages } from './collections/Pages'
 import { Posts } from './collections/Posts'
+import { Projects } from './collections/Projects'
 import { Services } from './collections/Services'
 import { Users } from './collections/Users'
 import { emailFor } from './lib/email'
@@ -37,6 +38,7 @@ export default buildConfig({
     Services,
     Categories,
     Media,
+    Projects,
     ContactSubmissions,
     ContactRateLimits,
   ],

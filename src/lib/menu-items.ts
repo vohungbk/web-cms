@@ -17,8 +17,18 @@ const SECTION_OF_ITEM: Partial<Record<string, SectionKey>> = {
   '/blog': 'blog',
 }
 
-export const menuItemsFor = (sections: Sections): MenuItem[] =>
-  MENU_ITEMS.filter(({ href }) => {
+// Projects has no place in the default menu, which is the business site. It joins the menu, before
+// Contact, when its section is on (PRT-F06, PRT-F03).
+const PROJECTS_ITEM: MenuItem = { label: 'Projects', href: '/projects' }
+
+export const menuItemsFor = (sections: Sections): MenuItem[] => {
+  const items = MENU_ITEMS.filter(({ href }) => {
     const section = SECTION_OF_ITEM[href]
     return !section || sections[section]
   })
+  if (!sections.projects) return items
+  const contact = items.findIndex(({ href }) => href === '/contact')
+  return contact === -1
+    ? [...items, PROJECTS_ITEM]
+    : [...items.slice(0, contact), PROJECTS_ITEM, ...items.slice(contact)]
+}

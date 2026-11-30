@@ -3,6 +3,7 @@ import { Suspense } from 'react'
 
 import { BlockRenderer } from '@/components/BlockRenderer'
 import { HomeFallback } from '@/components/HomeFallback'
+import { HomeFeaturedProjects } from '@/components/ProjectCards'
 import { PageLoading } from '@/components/PageLoading'
 import { getEnv } from '@/lib/env'
 import { HOME_SLUG } from '@/lib/home'
@@ -32,6 +33,8 @@ export default async function HomePage() {
     <main>
       <Suspense fallback={<PageLoading />}>
         <BlockRenderer blocks={page.layout} pageSlug={HOME_SLUG} home sections={sections} />
+        {/* Featured projects follow the blocks. The section is left out unless Projects is on. */}
+        {sections?.projects === true && <HomeFeaturedProjects />}
       </Suspense>
     </main>
   )
