@@ -1,6 +1,6 @@
 import type { CollectionConfig, TextFieldSingleValidation } from 'payload'
 
-import { isAuthenticated } from '@/access/is-authenticated'
+import { canManageContent } from '@/access/can-manage-content'
 import { normalizeSlug } from '@/lib/slug'
 import { CATEGORY_SLUG_IN_USE, validateCategoryName } from '@/lib/validation/category'
 import { validateSlugPattern } from '@/lib/validation/page'
@@ -34,10 +34,10 @@ export const Categories: CollectionConfig = {
   },
   defaultSort: 'name',
   access: {
-    create: isAuthenticated,
-    read: isAuthenticated,
-    update: isAuthenticated,
-    delete: isAuthenticated,
+    create: canManageContent,
+    read: canManageContent,
+    update: canManageContent,
+    delete: canManageContent,
   },
   fields: [
     { name: 'name', type: 'text', required: true, validate: validateCategoryName },

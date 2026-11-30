@@ -1,6 +1,6 @@
 import type { CollectionConfig, TextFieldSingleValidation } from 'payload'
 
-import { isAuthenticated } from '@/access/is-authenticated'
+import { canManageContent } from '@/access/can-manage-content'
 import { revalidateAfterPostChange, revalidateAfterPostDelete } from '@/hooks/revalidate-post'
 import { setPublishedDate } from '@/hooks/set-published-date'
 import { previewFor } from '@/lib/preview-item'
@@ -61,10 +61,10 @@ export const Posts: CollectionConfig = {
     },
   },
   access: {
-    create: isAuthenticated,
-    read: isAuthenticated,
-    update: isAuthenticated,
-    delete: isAuthenticated,
+    create: canManageContent,
+    read: canManageContent,
+    update: canManageContent,
+    delete: canManageContent,
   },
   lockDocuments: { duration: POST_LOCK_SECONDS },
   hooks: {

@@ -9,8 +9,8 @@ const check = (user: unknown, url?: string) =>
 const ORIGIN = 'https://example.test'
 
 describe('media read access (CMS-F07 logo on the public site)', () => {
-  it('should let a signed-in administrator read anything', () => {
-    expect(check({ id: 1 }, `${ORIGIN}/api/media`)).toBe(true)
+  it('should let a signed-in administrator or editor read anything', () => {
+    expect(check({ id: 1, role: 'editor' }, `${ORIGIN}/api/media`)).toBe(true)
   })
 
   it('should let a visitor open one image file', () => {

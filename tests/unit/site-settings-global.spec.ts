@@ -1,7 +1,7 @@
 import type { Access, Field } from 'payload'
 import { describe, expect, it, vi } from 'vitest'
 
-import { isAuthenticated } from '@/access/is-authenticated'
+import { isAdministrator } from '@/access/is-administrator'
 import { revalidateAfterSettingsChange } from '@/hooks/revalidate-site-settings'
 import {
   validateContactEmail,
@@ -79,9 +79,9 @@ describe('site settings global (CMS-F07)', () => {
   })
 
   it.each(['read', 'update'] as const)('should require a signed-in user to %s (S01-AC04)', (op) => {
-    expect(SiteSettings.access?.[op]).toBe(isAuthenticated)
+    expect(SiteSettings.access?.[op]).toBe(isAdministrator)
     expect(check(SiteSettings.access![op] as Access, null)).toBe(false)
-    expect(check(SiteSettings.access![op] as Access, { id: 1 })).toBe(true)
+    expect(check(SiteSettings.access![op] as Access, { id: 1, role: 'administrator' })).toBe(true)
   })
 
   it('should lock settings for 5 minutes while an administrator edits (S10-AC03)', () => {

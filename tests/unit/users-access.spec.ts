@@ -1,27 +1,27 @@
 import type { Access, SanitizedConfig } from 'payload'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
-import { isAuthenticated } from '@/access/is-authenticated'
+import { isAdministrator } from '@/access/is-administrator'
+import { readOwnUser } from '@/access/own-user'
 import { Users } from '@/collections/Users'
 
 const OPERATIONS = ['create', 'read', 'update', 'delete'] as const
 
 const check = (access: Access, user: unknown) => access({ req: { user } } as Parameters<Access>[0])
 
-describe('isAuthenticated (CMS-F01-S07 R5)', () => {
-  it('should deny the request when there is no user', () => {
-    expect(check(isAuthenticated, null)).toBe(false)
-    expect(check(isAuthenticated, undefined)).toBe(false)
+describe('users collection access (CMS-F12-S03)', () => {
+  it.each(['create', 'delete'] as const)('should limit %s to an administrator', (operation) => {
+    expect(Users.access?.[operation]).toBe(isAdministrator)
+    expect(check(Users.access![operation]!, null)).toBe(false)
+    expect(check(Users.access![operation]!, { id: 1, role: 'editor' })).toBe(false)
+    expect(check(Users.access![operation]!, { id: 1, role: 'administrator' })).toBe(true)
   })
 
-  it('should allow the request when a user is signed in', () => {
-    expect(check(isAuthenticated, { id: 1, email: 'admin@example.test' })).toBe(true)
-  })
-})
-
-describe('users collection access (CMS-F01-S07-AC04, AC06)', () => {
-  it.each(OPERATIONS)('should require a signed-in user to %s', (operation) => {
-    expect(Users.access?.[operation]).toBe(isAuthenticated)
+  it.each(['read', 'update'] as const)('should limit %s to the own record for an editor', (op) => {
+    expect(Users.access?.[op]).toBe(readOwnUser)
+    expect(check(Users.access![op]!, null)).toBe(false)
+    expect(check(Users.access![op]!, { id: 7, role: 'editor' })).toEqual({ id: { equals: 7 } })
+    expect(check(Users.access![op]!, { id: 1, role: 'administrator' })).toBe(true)
   })
 })
 

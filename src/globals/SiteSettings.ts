@@ -1,6 +1,6 @@
 import type { GlobalConfig } from 'payload'
 
-import { isAuthenticated } from '@/access/is-authenticated'
+import { isAdministrator, roleOf } from '@/access/is-administrator'
 import { rejectWhenLockedByAnother } from '@/hooks/reject-locked-settings'
 import { revalidateAfterSettingsChange } from '@/hooks/revalidate-site-settings'
 import { customLinkEditor } from '@/lib/rich-text-editor'
@@ -25,10 +25,12 @@ export const SiteSettings: GlobalConfig = {
   slug: 'siteSettings',
   label: 'Site Settings',
   access: {
-    read: isAuthenticated,
-    update: isAuthenticated,
+    read: isAdministrator,
+    update: isAdministrator,
   },
   admin: {
+    // Editors do not manage settings: the menu entry and the screen are hidden for them.
+    hidden: ({ user }) => roleOf(user) !== 'administrator',
     components: {
       elements: {
         beforeDocumentControls: ['/components/DiscardChangesButton#DiscardChangesButton'],

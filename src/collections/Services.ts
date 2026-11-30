@@ -1,6 +1,6 @@
 import type { CollectionConfig, TextFieldSingleValidation } from 'payload'
 
-import { isAuthenticated } from '@/access/is-authenticated'
+import { canManageContent } from '@/access/can-manage-content'
 import {
   revalidateAfterServiceChange,
   revalidateAfterServiceDelete,
@@ -44,10 +44,10 @@ export const Services: CollectionConfig = {
   // Lowest sort order first. Services with the same number follow the title (Q3, E2).
   defaultSort: ['sortOrder', 'title'],
   access: {
-    create: isAuthenticated,
-    read: isAuthenticated,
-    update: isAuthenticated,
-    delete: isAuthenticated,
+    create: canManageContent,
+    read: canManageContent,
+    update: canManageContent,
+    delete: canManageContent,
   },
   hooks: {
     afterChange: [revalidateAfterServiceChange],

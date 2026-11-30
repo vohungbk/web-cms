@@ -33,9 +33,11 @@ Each secret is used by one service, with the smallest permission that works.
 
 What the application itself allows (set in code, with tests):
 
-- Every collection and the Site Settings need a signed-in administrator for every operation. A rule in `src/access` is required, so a new collection cannot go live without a decision.
+- Every collection and the Site Settings need a signed-in user with a role for every operation. A rule in `src/access` is required, so a new collection cannot go live without a decision. A user with no known role can do nothing.
+- Two CMS roles exist. An Administrator can do everything. An Editor manages pages, posts, services, categories and media. An Editor cannot open Site Settings, contact messages or the user list, cannot create or delete users, and cannot change a role. An Editor can read and update only their own account (for example the password). The server checks this on every request, and a role change applies on the next request.
+- The last Administrator cannot be deleted or demoted in the CMS. Server scripts that run without a user are not limited by this rule.
 - A visitor cannot create or change content. The contact form is the one public action. It reaches the database through the server, and nobody can create a contact message through the API.
-- Only the image files of the media library are readable without signing in. The records (alt text, caption, other files) need a signed-in administrator.
+- Only the image files of the media library are readable without signing in. The records (alt text, caption, other files) need a signed-in Administrator or Editor.
 - Secrets are read only on the server through `getEnv()`. No secret has a public prefix.
 
 ### Database role

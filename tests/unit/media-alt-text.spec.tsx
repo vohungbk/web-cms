@@ -27,7 +27,7 @@ describe('media alt text and caption fields (CMS-F06-S05)', () => {
 
   describe('AC02: an administrator can save changes', () => {
     it('should allow a signed-in administrator to update media', () => {
-      expect(check(Media.access!.update!, { id: 1 })).toBe(true)
+      expect(check(Media.access!.update!, { id: 1, role: 'administrator' })).toBe(true)
     })
 
     it('should deny a visitor with no session from updating media', () => {

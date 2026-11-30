@@ -1,7 +1,7 @@
 import type { Access, CollectionConfig, Field } from 'payload'
 import { describe, expect, it } from 'vitest'
 
-import { isAuthenticated } from '@/access/is-authenticated'
+import { canManageContent } from '@/access/can-manage-content'
 import { PAGE_LOCK_SECONDS, Pages } from '@/collections/Pages'
 import {
   validateCanonicalUrl,
@@ -87,7 +87,7 @@ describe('pages SEO fields (CMS-F08-S04, S05, S07)', () => {
 
 describe('pages collection access (CMS-F02-S01-AC02)', () => {
   it.each(OPERATIONS)('should require a signed-in user to %s', (operation) => {
-    expect(Pages.access?.[operation]).toBe(isAuthenticated)
+    expect(Pages.access?.[operation]).toBe(canManageContent)
   })
 
   it.each(OPERATIONS)('should deny %s when there is no user', (operation) => {
@@ -95,6 +95,12 @@ describe('pages collection access (CMS-F02-S01-AC02)', () => {
   })
 
   it('should allow a signed-in administrator to read', () => {
-    expect(check(Pages.access!.read as Access, { id: 1, email: 'admin@example.test' })).toBe(true)
+    expect(
+      check(Pages.access!.read as Access, {
+        id: 1,
+        email: 'admin@example.test',
+        role: 'administrator',
+      }),
+    ).toBe(true)
   })
 })

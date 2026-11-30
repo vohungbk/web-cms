@@ -13,7 +13,7 @@ const getEnv = vi.hoisted(() => vi.fn())
 vi.mock('@/lib/env', () => ({ getEnv }))
 
 const check = (access: Access, user: unknown) => access({ req: { user } } as Parameters<Access>[0])
-const admin = { id: 1 }
+const admin = { id: 1, role: 'administrator' }
 
 describe('contact submissions collection (CMS-F09-S07)', () => {
   it('should keep only the name, the email, the message and the created time (AC02, AC03)', () => {

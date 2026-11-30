@@ -1,7 +1,7 @@
 import type { Access, CollectionConfig, Field } from 'payload'
 import { describe, expect, it, vi } from 'vitest'
 
-import { isAuthenticated } from '@/access/is-authenticated'
+import { canManageContent } from '@/access/can-manage-content'
 import { Categories, validateCategorySlug } from '@/collections/Categories'
 import {
   CATEGORY_NAME_MAX,
@@ -44,7 +44,7 @@ describe('categories collection (CMS-F11-S01, S02)', () => {
 
 describe('categories access (CMS-F11-S01-AC02)', () => {
   it.each(OPERATIONS)('should require a signed-in user to %s', (operation) => {
-    expect(Categories.access?.[operation]).toBe(isAuthenticated)
+    expect(Categories.access?.[operation]).toBe(canManageContent)
   })
 
   it.each(OPERATIONS)('should deny %s when there is no user', (operation) => {
@@ -52,7 +52,9 @@ describe('categories access (CMS-F11-S01-AC02)', () => {
   })
 
   it.each(OPERATIONS)('should allow a signed-in administrator to %s', (operation) => {
-    expect(check(Categories.access![operation] as Access, { id: 1 })).toBe(true)
+    expect(check(Categories.access![operation] as Access, { id: 1, role: 'administrator' })).toBe(
+      true,
+    )
   })
 })
 

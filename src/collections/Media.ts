@@ -2,7 +2,7 @@ import path from 'path'
 import type { CollectionConfig } from 'payload'
 
 import { canReadMedia } from '@/access/can-read-media'
-import { isAuthenticated } from '@/access/is-authenticated'
+import { canManageContent } from '@/access/can-manage-content'
 import { rejectDisallowedFileType } from '@/hooks/reject-disallowed-file-type'
 import { rejectOversizedFile } from '@/hooks/reject-oversized-file'
 import { validateAltText } from '@/lib/validation/media-alt-text'
@@ -29,12 +29,12 @@ export const Media: CollectionConfig = {
     },
   },
   access: {
-    create: isAuthenticated,
+    create: canManageContent,
     // Only the image file is public (CMS-F07 logo); records stay for signed-in administrators.
     read: canReadMedia,
-    update: isAuthenticated,
+    update: canManageContent,
     // S07: Payload asks for a confirmation before it deletes.
-    delete: isAuthenticated,
+    delete: canManageContent,
   },
   upload: {
     // Local disk, used only when no Vercel Blob token is set (see payload.config.ts).

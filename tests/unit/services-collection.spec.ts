@@ -5,7 +5,7 @@ const { revalidatePath } = vi.hoisted(() => ({ revalidatePath: vi.fn() }))
 
 vi.mock('next/cache', () => ({ revalidatePath }))
 
-import { isAuthenticated } from '@/access/is-authenticated'
+import { canManageContent } from '@/access/can-manage-content'
 import { Services, validateServiceSlug } from '@/collections/Services'
 import {
   revalidateAfterServiceChange,
@@ -69,7 +69,7 @@ describe('services collection (CMS-F05-S01, S02)', () => {
 
 describe('services access (CMS-F05-S10)', () => {
   it.each(OPERATIONS)('should require a signed-in user to %s', (operation) => {
-    expect(Services.access?.[operation]).toBe(isAuthenticated)
+    expect(Services.access?.[operation]).toBe(canManageContent)
   })
 
   it.each(OPERATIONS)('should deny %s when there is no user (S10-AC01)', (operation) => {
@@ -77,9 +77,13 @@ describe('services access (CMS-F05-S10)', () => {
   })
 
   it.each(OPERATIONS)('should allow a signed-in administrator to %s (S10-AC02)', (operation) => {
-    expect(check(Services.access![operation] as Access, { id: 1, email: 'a@example.test' })).toBe(
-      true,
-    )
+    expect(
+      check(Services.access![operation] as Access, {
+        id: 1,
+        email: 'a@example.test',
+        role: 'administrator',
+      }),
+    ).toBe(true)
   })
 })
 
