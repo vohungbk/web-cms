@@ -4,6 +4,7 @@ import { Suspense } from 'react'
 
 import { PageLoading } from '@/components/PageLoading'
 import { ServiceDetail } from '@/components/ServiceDetail'
+import { SiteContactCta } from '@/components/SiteContactCta'
 import { getEnv } from '@/lib/env'
 import { requireSection } from '@/lib/require-section'
 import { buildMetadata, serviceSeo } from '@/lib/seo'
@@ -35,6 +36,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
       <Suspense fallback={<PageLoading />}>
         <ServiceDetail service={service} />
       </Suspense>
+      <SiteContactCta />
     </main>
   )
 }

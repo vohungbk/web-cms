@@ -8,6 +8,9 @@ import { customLinkEditor } from '@/lib/rich-text-editor'
 import { SECTION_LABELS, SECTION_KEYS, SITE_TEMPLATES, TEMPLATE_DEFAULTS } from '@/lib/sections'
 import { SOCIAL_PLATFORMS } from '@/lib/social-platforms'
 import {
+  validateContactCtaHeading,
+  validateContactCtaLabel,
+  validateContactCtaText,
   validateContactEmail,
   validateContactPhone,
   validateDefaultSeoDescription,
@@ -73,6 +76,34 @@ export const SiteSettings: GlobalConfig = {
         label: SECTION_LABELS[key],
         defaultValue: TEMPLATE_DEFAULTS.business[key],
       })),
+    },
+    // PRT-F05-S02: the call to action at the bottom of the pages of a Portfolio site. The button
+    // always opens the Contact page. Without a button label the whole band is left out.
+    {
+      name: 'contactCta',
+      type: 'group',
+      label: 'Contact call to action',
+      admin: {
+        description:
+          'Shown at the bottom of the pages of a Portfolio site, except the Contact page. Leave the button label empty to hide it.',
+      },
+      fields: [
+        {
+          name: 'heading',
+          type: 'text',
+          label: 'Heading',
+          defaultValue: "Let's work together",
+          validate: validateContactCtaHeading,
+        },
+        { name: 'text', type: 'textarea', label: 'Text', validate: validateContactCtaText },
+        {
+          name: 'buttonLabel',
+          type: 'text',
+          label: 'Button label',
+          defaultValue: 'Contact me',
+          validate: validateContactCtaLabel,
+        },
+      ],
     },
     {
       name: 'siteName',

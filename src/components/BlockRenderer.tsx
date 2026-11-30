@@ -13,6 +13,7 @@ import {
 import {
   BAND_INNER,
   BAND_PADDING,
+  CARD,
   FEATURED_POSTS_COUNT,
   HomeLatestPosts,
   HomeServices,
@@ -44,7 +45,7 @@ type BlockOf<T extends Block['blockType']> = Extract<Block, { blockType: T }>
 
 // A button without a label, or with a link that is not safe, is left out.
 // Primary button of the Figma design: 44 px high, Label/Button 16/24.
-const BUTTON =
+export const BUTTON =
   'inline-flex min-h-11 items-center self-start rounded-control bg-primary-600 px-6 text-base leading-6 font-semibold text-white hover:bg-primary-700'
 
 function ButtonLink({
@@ -269,22 +270,41 @@ function Cta({ block }: { block: BlockOf<'cta'> }) {
   )
 }
 
-// A block with no entries is hidden (PUB-F08-S07-AC03).
+// A block with no entries is hidden (PUB-F08-S07-AC03). A testimonial has a quote and a name, and
+// optionally a role or company and a photo (PRT-F05-S01). Without a photo the card keeps its layout.
 function Testimonials({ block }: { block: BlockOf<'testimonials'> }) {
   const entries = keepCompleteEntries(block.entries)
   if (entries.length === 0) return null
   return (
-    <BlockSection type="testimonials">
-      <ul className="flex flex-col gap-6">
-        {entries.map((entry) => (
-          <li key={entry.id}>
-            <blockquote>{entry.quote}</blockquote>
-            <p className="font-semibold">{entry.name}</p>
-            {entry.roleOrCompany && <p className="text-text-600">{entry.roleOrCompany}</p>}
-          </li>
-        ))}
+    <section data-block-type="testimonials" aria-label="Testimonials" className="py-8">
+      <ul className="grid gap-6 tablet:grid-cols-2 desktop:grid-cols-3">
+        {entries.map((entry) => {
+          const photo = usableMedia(entry.photo)
+          return (
+            <li key={entry.id} className={`${CARD} flex flex-col gap-4 p-6`}>
+              <blockquote className="text-base leading-[1.625rem] text-text-900 [overflow-wrap:anywhere]">
+                {entry.quote}
+              </blockquote>
+              <div className="flex items-center gap-3">
+                {photo && (
+                  <span className="block size-12 shrink-0 overflow-hidden rounded-full [&_img]:size-full [&_img]:object-cover">
+                    <MediaImage media={{ ...photo, caption: null }} sizes="48px" decorative />
+                  </span>
+                )}
+                <div className="flex flex-col [overflow-wrap:anywhere]">
+                  <p className="text-base leading-6 font-semibold">{entry.name}</p>
+                  {entry.roleOrCompany && (
+                    <p className="text-sm leading-[1.3125rem] text-text-600">
+                      {entry.roleOrCompany}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </li>
+          )
+        })}
       </ul>
-    </BlockSection>
+    </section>
   )
 }
 

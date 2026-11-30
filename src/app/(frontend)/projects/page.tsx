@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import { PageIntro } from '@/components/AboutSections'
 import { BlogPagination } from '@/components/BlogPagination'
 import { BAND_INNER, CARD_LIST } from '@/components/HomeSections'
+import { SiteContactCta } from '@/components/SiteContactCta'
 import {
   ProjectCard,
   ProjectFilterBar,
@@ -77,6 +78,7 @@ export default async function ProjectsPage({
           )}
         </div>
       </section>
+      <SiteContactCta />
     </main>
   )
 }

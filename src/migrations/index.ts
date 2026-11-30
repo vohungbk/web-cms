@@ -26,6 +26,7 @@ import * as migration_20261130_120605_remove_user_role_default from './20261130_
 import * as migration_20261130_122049_add_site_sections from './20261130_122049_add_site_sections';
 import * as migration_20261130_134836_add_projects from './20261130_134836_add_projects';
 import * as migration_20261130_141443_add_profile_blocks from './20261130_141443_add_profile_blocks';
+import * as migration_20261130_143252_add_testimonial_photo_and_contact_cta from './20261130_143252_add_testimonial_photo_and_contact_cta';
 
 export const migrations = [
   {
@@ -166,6 +167,11 @@ export const migrations = [
   {
     up: migration_20261130_141443_add_profile_blocks.up,
     down: migration_20261130_141443_add_profile_blocks.down,
-    name: '20261130_141443_add_profile_blocks'
+    name: '20261130_141443_add_profile_blocks',
+  },
+  {
+    up: migration_20261130_143252_add_testimonial_photo_and_contact_cta.up,
+    down: migration_20261130_143252_add_testimonial_photo_and_contact_cta.down,
+    name: '20261130_143252_add_testimonial_photo_and_contact_cta'
   },
 ];

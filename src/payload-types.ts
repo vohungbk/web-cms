@@ -281,6 +281,10 @@ export interface Page {
                * Optional. Up to 100 characters.
                */
               roleOrCompany?: string | null;
+              /**
+               * Optional. Shown next to the name.
+               */
+              photo?: (number | null) | Media;
               id?: string | null;
             }[];
             id?: string | null;
@@ -834,6 +838,7 @@ export interface PagesSelect<T extends boolean = true> {
                     quote?: T;
                     name?: T;
                     roleOrCompany?: T;
+                    photo?: T;
                     id?: T;
                   };
               id?: T;
@@ -1097,6 +1102,14 @@ export interface SiteSetting {
     blog?: boolean | null;
     profile?: boolean | null;
   };
+  /**
+   * Shown at the bottom of the pages of a Portfolio site, except the Contact page. Leave the button label empty to hide it.
+   */
+  contactCta?: {
+    heading?: string | null;
+    text?: string | null;
+    buttonLabel?: string | null;
+  };
   siteName: string;
   tagline?: string | null;
   logo?: (number | null) | Media;
@@ -1144,6 +1157,13 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         testimonials?: T;
         blog?: T;
         profile?: T;
+      };
+  contactCta?:
+    | T
+    | {
+        heading?: T;
+        text?: T;
+        buttonLabel?: T;
       };
   siteName?: T;
   tagline?: T;

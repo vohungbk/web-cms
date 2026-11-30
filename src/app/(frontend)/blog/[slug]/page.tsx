@@ -4,6 +4,7 @@ import { Suspense } from 'react'
 
 import { PageLoading } from '@/components/PageLoading'
 import { PostDetail } from '@/components/PostDetail'
+import { SiteContactCta } from '@/components/SiteContactCta'
 import { getEnv } from '@/lib/env'
 import { requireSection } from '@/lib/require-section'
 import { findPublishedPost } from '@/lib/published-posts'
@@ -37,6 +38,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
       <Suspense fallback={<PageLoading />}>
         <PostDetail post={post} />
       </Suspense>
+      <SiteContactCta />
     </main>
   )
 }
