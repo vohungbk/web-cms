@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { Media } from '@/collections/Media'
 
 const check = (access: Access, user: unknown) => access({ req: { user } } as Parameters<Access>[0])
-const admin = { id: 1, email: 'admin@example.test' }
+const admin = { id: 1, email: 'admin@example.test', role: 'administrator' }
 
 describe('media collection (CMS-F06-S01)', () => {
   it('should show the file name and a thumbnail in the library (AC01)', () => {

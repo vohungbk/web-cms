@@ -1,7 +1,7 @@
 import type { Access, CollectionConfig, Field } from 'payload'
 import { describe, expect, it } from 'vitest'
 
-import { isAuthenticated } from '@/access/is-authenticated'
+import { canManageContent } from '@/access/can-manage-content'
 import { POST_LOCK_SECONDS, Posts } from '@/collections/Posts'
 import { validateSeoDescription, validateSeoTitle, validateTitle } from '@/lib/validation/page'
 import { validatePostAuthor, validatePostExcerpt } from '@/lib/validation/post'
@@ -107,8 +107,8 @@ describe('posts categories (CMS-F11-S04)', () => {
 
 describe('posts access and locking (CMS-F04-S10, S11, S12)', () => {
   it.each(OPERATIONS)('should allow %s for a signed-in administrator (S11-AC03)', (operation) => {
-    expect(Posts.access?.[operation]).toBe(isAuthenticated)
-    expect(check(Posts.access![operation]!, { id: 1 })).toBe(true)
+    expect(Posts.access?.[operation]).toBe(canManageContent)
+    expect(check(Posts.access![operation]!, { id: 1, role: 'administrator' })).toBe(true)
   })
 
   it.each(OPERATIONS)('should deny %s without a session (S11-AC01, AC02)', (operation) => {

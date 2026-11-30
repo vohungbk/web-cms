@@ -38,18 +38,16 @@ export type TestAdmin = {
 }
 
 /**
- * Creates a throwaway administrator with a random password so a test can sign in,
- * even when real users already exist. Only this user is removed afterwards.
+ * Creates a throwaway user with a random password so a test can sign in, even when real users
+ * already exist. Only this user is removed afterwards.
  */
-export async function createTestAdmin(
+export async function createTestUser(
+  role: 'administrator' | 'editor',
   password = randomBytes(24).toString('hex'),
 ): Promise<TestAdmin> {
   const payload = await getPayload({ config })
   const email = `e2e-signin-${randomBytes(4).toString('hex')}@example.test`
-  const user = await payload.create({
-    collection: 'users',
-    data: { email, password, role: 'administrator' },
-  })
+  const user = await payload.create({ collection: 'users', data: { email, password, role } })
 
   return {
     id: user.id,
@@ -60,3 +58,6 @@ export async function createTestAdmin(
     },
   }
 }
+
+export const createTestAdmin = (password?: string) => createTestUser('administrator', password)
+export const createTestEditor = (password?: string) => createTestUser('editor', password)
