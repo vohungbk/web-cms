@@ -111,8 +111,9 @@ Production is a second Vercel project from the same repository, with its own Neo
 
 1. Merge the pull request into `main`. Staging deploys.
 2. Run `pnpm release:check` on `main`, then the smoke test on staging.
-3. Move the `production` branch to that commit (`git push origin main:production`). Ask the owner first: this is the release.
-4. Run the smoke test on the production address.
+3. Review access with the checklist in `docs/access.md`.
+4. Move the `production` branch to that commit (`git push origin main:production`). Ask the owner first: this is the release.
+5. Run the smoke test on the production address.
 
 ## Smoke test after a deploy
 
