@@ -2,7 +2,7 @@ import type { CollectionBeforeOperationHook, CollectionConfig } from 'payload'
 import { ValidationError } from 'payload'
 
 import { isAuthenticated } from '@/access/is-authenticated'
-import { DEFAULT_USER_ROLE, USER_ROLES } from '@/lib/roles'
+import { USER_ROLES } from '@/lib/roles'
 import { SESSION_LIFETIME_SECONDS } from '@/lib/session'
 import { MAX_FAILED_SIGN_INS, SIGN_IN_LOCK_MS } from '@/lib/sign-in-limits'
 import { validateSignIn } from '@/lib/validation/sign-in'
@@ -47,13 +47,13 @@ export const Users: CollectionConfig = {
     beforeOperation: [validateLoginInput],
   },
   fields: [
-    // CMS-F12-S01: shown in the Users list. What each role may do comes with CMS-F12-S03.
+    // CMS-F12-S01: shown in the Users list. There is no default, so a user is never created with
+    // a role nobody chose (CMS-F12-S02-AC04). What each role may do comes with CMS-F12-S03.
     {
       name: 'role',
       type: 'select',
       label: 'Role',
       required: true,
-      defaultValue: DEFAULT_USER_ROLE,
       options: [...USER_ROLES],
     },
   ],

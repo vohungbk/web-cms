@@ -6,6 +6,3 @@ export const USER_ROLES = [
 ] as const
 
 export type UserRole = (typeof USER_ROLES)[number]['value']
-
-// Users created before roles existed were all administrators, so they keep that role.
-export const DEFAULT_USER_ROLE: UserRole = 'administrator'
