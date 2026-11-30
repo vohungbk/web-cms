@@ -22,7 +22,7 @@ pnpm release:check   # typecheck, lint, format check, tests, build
 ```
 
 - A release is built only when this passes. If any gate fails, do not deploy.
-- Vercel enforces part of it by itself: the build command is `pnpm typecheck && pnpm lint && pnpm migrate && pnpm build`. When type check or lint fails, the build fails, the new version is not served and the previous deployment keeps running.
+- Vercel enforces part of it by itself: the build command is `pnpm typecheck && pnpm lint && pnpm migrate && pnpm build`. When type check or lint fails, the build fails and the deployment is marked as failed. If a bad version still reaches production, roll back (see Roll back below).
 - Tests and the audit run in CI on every pull request. Merge only when `Checks` and `E2E` are green.
 - GitHub branch protection cannot be turned on for this repository on the current plan (GitHub asks for Pro), so the merge rule above is a team rule, not a technical block.
 - The build runs on the pinned Node and pnpm versions (`.nvmrc`, `engines`, `packageManager`) and installs from the lockfile, the same as Vercel.
@@ -134,3 +134,33 @@ SMOKE_BASE_URL=https://<site> SMOKE_ADMIN_EMAIL=<admin email> SMOKE_ADMIN_PASSWO
 - Put the values in your shell or local `.env`. Never write them in a file that is committed, and never paste them in chat.
 - The run records no trace, video or screenshot, so the sign-in form values are never saved.
 - If any check fails, treat the deploy as failed: redeploy the previous deployment in Vercel and fix the problem before you try again.
+
+## Deploy
+
+1. Merge the pull request into `main`. Both `Checks` and `E2E` must be green.
+2. Vercel builds `main` for staging. The build runs `pnpm typecheck`, `pnpm lint`, `pnpm migrate` and `pnpm build`, in that order.
+3. Open the staging address and run the smoke test (see Smoke test after a deploy).
+4. Release to production as described in Release to production.
+5. Run the smoke test on the production address.
+
+The build runs `pnpm migrate` against the database of that environment before it builds. The migration therefore changes the database even if a later step of the build fails.
+
+## Roll back
+
+Rolling back means serving an earlier deployment again. Use it when a deployment is bad: the smoke test fails, pages break, or sign-in fails.
+
+1. Open the project in Vercel. In the Production Deployment tile, click Instant Rollback. (Or open Deployments, click the menu of the deployment row and choose Instant Rollback.)
+2. Choose the deployment to go back to and click Continue. On the Hobby plan only the previous deployment is available. On Pro and Enterprise you can choose another one with Choose another deployment.
+3. Check the listed domains and click Confirm Rollback.
+4. Run the smoke test on the address.
+
+What a rollback does and does not do:
+
+- It serves the earlier deployment again. It does not rebuild.
+- It does not change environment variables or the database. Migrations that already ran stay in place.
+- Until you undo it, new pushes to the production branch do not go live. To go forward again, click Manage in the Production Deployment tile, select a deployment and confirm. Or run `vercel promote <deployment url>`.
+- A deployment that was deleted cannot be rolled back to.
+
+Write migrations so that the earlier version of the app still works with the new schema: add columns and tables first, remove old ones in a later release. If a migration itself must be undone, run `pnpm migrate:down` against that database by hand, and only after you have a recovery point (see `docs/backup-recovery.md`).
+
+After a failed deployment, look at the Production Deployment tile in Vercel. If it still shows the version you expect, nothing needs to be rolled back. If it shows the failed one, roll back.

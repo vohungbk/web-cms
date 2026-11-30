@@ -12,7 +12,7 @@ Rules:
 
 - Do not share a database or a `PAYLOAD_SECRET` between environments.
 - `.env.example` lists names and purpose only. Update it in the same pull request that adds a variable.
-- The schema in `src/lib/env.ts` is the source of truth. A test keeps `.env.example` in step with it.
+- The schema in `src/lib/env.ts` is the source of truth. A test (`tests/unit/docs.spec.ts`) keeps `.env.example` and the table below in step with it.
 - Secrets are server only. Never prefix a secret with `NEXT_PUBLIC_`.
 
 ## Variables

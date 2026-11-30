@@ -6,8 +6,8 @@ This repository holds the application code. Product and feature docs live in [vo
 
 ## Status
 
-- Foundation phase (PLT-F01). The app skeleton, database, CI and tooling are added step by step.
-- Today the app has a static home page and the Payload admin. Content features come later.
+- The public site (home, about, services, blog, contact and landing pages) and the Payload admin are built.
+- Guides: [local setup](#getting-started), [content editing](docs/content-editing.md), [environments and variables](docs/environments.md), [CI, release and deployment](docs/deployment.md), [backup and recovery](docs/backup-recovery.md).
 
 ## Stack
 
@@ -24,20 +24,42 @@ Prerequisites:
 
 - Node.js `24.22.1` (see `.nvmrc`). With nvm: `nvm use`.
 - pnpm `12.15.0`. It is pinned in `packageManager`, so pnpm 10 and newer switch to it by themselves.
-- A PostgreSQL database that you can reach from your machine.
+- `jq` and Git (the git hooks use `jq`).
+- An empty PostgreSQL database that you can reach from your machine. Use one of:
+  - A local PostgreSQL server. Create the database with `createdb web_cms`.
+  - A personal Neon branch. Never use the staging or production database.
 
 Steps:
 
 1. Clone the repository.
-2. Copy `.env.example` to `.env` and fill in the values. Never commit `.env`.
+2. Run `make setup`. It enables the git hooks and installs dependencies.
+3. Copy `.env.example` to `.env` and fill in the values. Never commit `.env`.
    - `APP_ENV`: `local`.
-   - `DATABASE_URL`: your PostgreSQL connection string.
+   - `DATABASE_URL`: your PostgreSQL connection string, for example `postgresql://<user>@localhost:5432/web_cms`.
    - `PAYLOAD_SECRET`: a long random string. Create one with `openssl rand -hex 32`.
-3. Run `pnpm install`.
+   - The other variables are optional locally. See [docs/environments.md](docs/environments.md).
 4. Run `pnpm migrate` to create the database tables.
 5. Run `pnpm dev`.
-6. Open `http://localhost:3000` for the site and `http://localhost:3000/admin` for the admin sign-in page.
-   The first visit to the admin asks you to create the first user.
+6. Open `http://localhost:3000` for the site and `http://localhost:3000/admin` for the admin.
+   The first visit to the admin asks you to create the first user. Use a fake email and a strong password.
+
+You are done when the home page loads and you can sign in at `/admin`.
+
+Run the checks and tests:
+
+- `pnpm typecheck`, `pnpm lint` and `pnpm format:check` check the code.
+- `pnpm test` runs the unit tests. Integration tests need `TEST_DATABASE_URL` set to a separate empty database.
+- For the first end-to-end run, install the browsers with `pnpm exec playwright install chromium firefox webkit`, then run `pnpm test:e2e`.
+
+Common problems:
+
+| Problem                                                                  | What to do                                                                                            |
+| ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| The server stops with `Invalid environment variables: ... is required`   | The message names the variable. Add it to `.env`. See [docs/environments.md](docs/environments.md).   |
+| The server stops with `Cannot connect to the database at host:5432/name` | Start PostgreSQL, check `DATABASE_URL`, and run `pnpm migrate`. The message never shows the password. |
+| Pages fail with an error about missing tables                            | Run `pnpm migrate`.                                                                                   |
+| Port 3000 is busy                                                        | Run `pnpm dev --port 3100`. For end-to-end tests set `PORT=3100`.                                     |
+| The build fails with a `Turbopack` error that mentions a source map      | Delete the `.next` folder and build again.                                                            |
 
 ## Commands
 
