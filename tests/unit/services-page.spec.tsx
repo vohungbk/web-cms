@@ -4,6 +4,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 const { findPublishedPage } = vi.hoisted(() => ({ findPublishedPage: vi.fn() }))
 
 // The data helpers read the database. Their queries are covered by the end-to-end specs.
+// The sections of the site do not matter here: none is switched off.
+vi.mock('@/lib/site-settings', () => ({ getSiteSettings: vi.fn().mockResolvedValue({}) }))
 vi.mock('@/lib/published-pages', () => ({ findPublishedPage }))
 vi.mock('@/lib/services', () => ({ findAllServices: vi.fn(), findFeaturedServices: vi.fn() }))
 

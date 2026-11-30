@@ -6,6 +6,8 @@ const { findPublishedPages } = vi.hoisted(() => ({ findPublishedPages: vi.fn() }
 const { findPublishedPosts } = vi.hoisted(() => ({ findPublishedPosts: vi.fn() }))
 const { getEnv } = vi.hoisted(() => ({ getEnv: vi.fn() }))
 
+// The sections of the site do not matter here: none is switched off.
+vi.mock('@/lib/site-settings', () => ({ getSiteSettings: vi.fn().mockResolvedValue({}) }))
 vi.mock('next/cache', () => ({ revalidatePath }))
 vi.mock('@/lib/published-pages', () => ({ findPublishedPages }))
 vi.mock('@/lib/published-posts', () => ({ findPublishedPosts }))
