@@ -39,16 +39,18 @@ Changing the slug of a published page changes its address. The old address shows
 
 Click Add Block, pick a type, fill it in. Drag the handle to reorder. A page can have up to 30 blocks.
 
-| Block               | Use it for                                                                                 |
-| ------------------- | ------------------------------------------------------------------------------------------ |
-| Hero                | Page heading (up to 100 characters), subheading (up to 250) and a button (label up to 50). |
-| Rich text           | Formatted text.                                                                            |
-| Image with text     | A picture next to a heading and text. The image is required.                               |
-| Services list       | Your services, in sort order. Choose All services or Featured services.                    |
-| Featured blog posts | The latest 3 published posts.                                                              |
-| Call to action      | A short message and a button.                                                              |
-| Testimonials        | Customer quotes with name and role.                                                        |
-| Contact details     | The email and phone from Site Settings. It has no fields of its own.                       |
+| Block               | Use it for                                                                                                               |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Hero                | Page heading (up to 100 characters), subheading (up to 250) and a button (label up to 50).                               |
+| Rich text           | Formatted text.                                                                                                          |
+| Image with text     | A picture next to a heading and text. The image is required.                                                             |
+| Services list       | Your services, in sort order. Choose All services or Featured services.                                                  |
+| Featured blog posts | The latest 3 published posts.                                                                                            |
+| Call to action      | A short message and a button.                                                                                            |
+| Testimonials        | Customer quotes with name and role.                                                                                      |
+| Skills              | Skills in named groups, for the Profile page. Each group has a name and a list of skills.                                |
+| Experience          | Work history for the Profile page: role, organization, dates (or Present), description. The newest entry is shown first. |
+| Contact details     | The email and phone from Site Settings. It has no fields of its own.                                                     |
 
 Required fields in a block must be filled before you can publish. The form shows what is missing.
 
@@ -85,6 +87,10 @@ Open Services, then Create New.
 | Icon or image | Optional. Pick from Media.                                                               |
 | Sort order    | A number. The lowest number shows first. Services with the same number follow the title. |
 | Featured      | Tick to mark a service as featured.                                                      |
+
+## Profile page
+
+The Profile page is a normal page with the slug `profile`, shown at `/profile`. It is only public while the Profile section is on (Site Settings, Sections). Build it with a Hero (name as the heading, headline as the subheading, photo as the image and the contact button), a Rich text block for the biography, and the Skills and Experience blocks. The Skills and Experience blocks are hidden while the Profile section is off.
 
 ## Projects
 
