@@ -20,6 +20,14 @@ export async function getSiteSettings() {
     siteName: settings.siteName || DEFAULT_SITE_NAME,
     // Sections that are switched on (PRT-F06). Unsaved values follow the template defaults.
     sections: resolveSections(settings.siteTemplate, settings.sections),
+    siteTemplate:
+      settings.siteTemplate === 'portfolio' ? ('portfolio' as const) : ('business' as const),
+    // The call to action at the bottom of Portfolio pages (PRT-F05-S02). No label means no band.
+    contactCta: {
+      heading: settings.contactCta?.heading?.trim() || null,
+      text: settings.contactCta?.text?.trim() || null,
+      buttonLabel: settings.contactCta?.buttonLabel?.trim() || null,
+    },
     logo,
     contactEmail: settings.contactEmail?.trim() || null,
     contactPhone: settings.contactPhone?.trim() || null,

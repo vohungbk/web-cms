@@ -5,6 +5,7 @@ import { PageIntro } from '@/components/AboutSections'
 import { BlogPosts } from '@/components/BlogPosts'
 import { BlogEmpty, BlogSkeleton } from '@/components/BlogStates'
 import { BAND_INNER } from '@/components/HomeSections'
+import { SiteContactCta } from '@/components/SiteContactCta'
 import { parseBlogPage } from '@/lib/blog-page'
 import { requireSection } from '@/lib/require-section'
 import { countPublishedPostPages } from '@/lib/published-posts'
@@ -46,6 +47,7 @@ export default async function BlogPage({
           )}
         </div>
       </section>
+      <SiteContactCta />
     </main>
   )
 }

@@ -5,6 +5,7 @@ import { BlockRenderer } from '@/components/BlockRenderer'
 import { HomeFallback } from '@/components/HomeFallback'
 import { HomeFeaturedProjects } from '@/components/ProjectCards'
 import { PageLoading } from '@/components/PageLoading'
+import { SiteContactCta } from '@/components/SiteContactCta'
 import { getEnv } from '@/lib/env'
 import { HOME_SLUG } from '@/lib/home'
 import { findPublishedPage } from '@/lib/published-pages'
@@ -36,6 +37,7 @@ export default async function HomePage() {
         {/* Featured projects follow the blocks. The section is left out unless Projects is on. */}
         {sections?.projects === true && <HomeFeaturedProjects />}
       </Suspense>
+      <SiteContactCta />
     </main>
   )
 }

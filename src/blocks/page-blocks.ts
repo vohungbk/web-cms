@@ -239,6 +239,15 @@ export const PAGE_BLOCKS: Block[] = [
             validate: validateTestimonialRole,
             admin: { description: `Optional. Up to ${TESTIMONIAL_ROLE_MAX} characters.` },
           },
+          // PRT-F05 Q1: optional. If the file is deleted from Media, the link clears itself and the
+          // testimonial shows without a photo.
+          {
+            name: 'photo',
+            type: 'upload',
+            relationTo: 'media',
+            label: 'Photo',
+            admin: { description: 'Optional. Shown next to the name.' },
+          },
         ],
       },
     ],

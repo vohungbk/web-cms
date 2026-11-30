@@ -4,6 +4,7 @@ import { Suspense } from 'react'
 import { BlockRenderer } from '@/components/BlockRenderer'
 import { PageLoading } from '@/components/PageLoading'
 import { ServicesCatalogue } from '@/components/ServicesCatalogue'
+import { SiteContactCta } from '@/components/SiteContactCta'
 import { getEnv } from '@/lib/env'
 import { requireSection } from '@/lib/require-section'
 import { findPublishedPage } from '@/lib/published-pages'
@@ -37,6 +38,7 @@ export default async function ServicesPage() {
           services={{ title: page?.title ?? 'Services', catalogue: <ServicesCatalogue /> }}
         />
       </Suspense>
+      <SiteContactCta />
     </main>
   )
 }

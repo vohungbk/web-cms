@@ -4,6 +4,7 @@ import { Suspense } from 'react'
 
 import { BlockRenderer } from '@/components/BlockRenderer'
 import { PageLoading } from '@/components/PageLoading'
+import { SiteContactCta } from '@/components/SiteContactCta'
 import { ABOUT_SLUG } from '@/lib/about'
 import { HOME_SLUG, publicPath } from '@/lib/home'
 import { LANDING_SLUG } from '@/lib/landing'
@@ -49,6 +50,7 @@ export default async function PublicPage({ params }: { params: Promise<{ slug: s
             sections={sections}
           />
         </Suspense>
+        <SiteContactCta />
       </main>
     )
   }
@@ -66,16 +68,21 @@ export default async function PublicPage({ params }: { params: Promise<{ slug: s
             sections={sections}
           />
         </Suspense>
+        <SiteContactCta />
       </main>
     )
   }
 
+  // The call to action is a full-width band, so it sits outside the padded column of this page.
   return (
-    <main className="mx-auto max-w-site px-4 py-12 tablet:px-6 desktop:px-8">
-      <h1 className="text-[2rem] leading-tight font-bold tablet:text-[2.75rem]">{page.title}</h1>
-      <Suspense fallback={<PageLoading />}>
-        <BlockRenderer blocks={page.layout} pageSlug={slug} sections={sections} />
-      </Suspense>
-    </main>
+    <>
+      <main className="mx-auto max-w-site px-4 py-12 tablet:px-6 desktop:px-8">
+        <h1 className="text-[2rem] leading-tight font-bold tablet:text-[2.75rem]">{page.title}</h1>
+        <Suspense fallback={<PageLoading />}>
+          <BlockRenderer blocks={page.layout} pageSlug={slug} sections={sections} />
+        </Suspense>
+      </main>
+      <SiteContactCta />
+    </>
   )
 }

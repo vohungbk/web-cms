@@ -4,6 +4,7 @@ import { Suspense } from 'react'
 
 import { PageLoading } from '@/components/PageLoading'
 import { ProjectDetail } from '@/components/ProjectDetail'
+import { SiteContactCta } from '@/components/SiteContactCta'
 import { getEnv } from '@/lib/env'
 import { findPublishedProject } from '@/lib/published-projects'
 import { requireSection } from '@/lib/require-section'
@@ -33,6 +34,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
       <Suspense fallback={<PageLoading />}>
         <ProjectDetail project={project} />
       </Suspense>
+      <SiteContactCta />
     </main>
   )
 }

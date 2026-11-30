@@ -47,7 +47,7 @@ Click Add Block, pick a type, fill it in. Drag the handle to reorder. A page can
 | Services list       | Your services, in sort order. Choose All services or Featured services.                                                  |
 | Featured blog posts | The latest 3 published posts.                                                                                            |
 | Call to action      | A short message and a button.                                                                                            |
-| Testimonials        | Customer quotes with name and role.                                                                                      |
+| Testimonials        | Customer quotes with name, an optional role or company and an optional photo.                                            |
 | Skills              | Skills in named groups, for the Profile page. Each group has a name and a list of skills.                                |
 | Experience          | Work history for the Profile page: role, organization, dates (or Present), description. The newest entry is shown first. |
 | Contact details     | The email and phone from Site Settings. It has no fields of its own.                                                     |
@@ -128,15 +128,16 @@ Open Media to browse, upload, edit or delete files.
 
 Open Site Settings (one record, it cannot be created or deleted).
 
-| Field                                                   | Rule                                                                                              |
-| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| Site name                                               | Required. Up to 80 characters.                                                                    |
-| Tagline                                                 | Optional. Up to 120 characters.                                                                   |
-| Logo                                                    | Optional. Pick from Media.                                                                        |
-| Contact email and phone                                 | Optional. Shown in the footer and by the Contact details block. The phone is up to 30 characters. |
-| Footer content                                          | Formatted text and links. Links are web addresses only.                                           |
-| Social links                                            | Add a row for each network: platform and URL. Both are required.                                  |
-| Default social image, default SEO title and description | Used by pages without their own SEO values.                                                       |
+| Field                                                   | Rule                                                                                                                                            |
+| ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Site name                                               | Required. Up to 80 characters.                                                                                                                  |
+| Tagline                                                 | Optional. Up to 120 characters.                                                                                                                 |
+| Logo                                                    | Optional. Pick from Media.                                                                                                                      |
+| Contact call to action (Portfolio site)                 | Heading, text and button label of the band at the bottom of every page except Contact. The button opens Contact. An empty label hides the band. |
+| Contact email and phone                                 | Optional. Shown in the footer and by the Contact details block. The phone is up to 30 characters.                                               |
+| Footer content                                          | Formatted text and links. Links are web addresses only.                                                                                         |
+| Social links                                            | Add a row for each network: platform and URL. Both are required.                                                                                |
+| Default social image, default SEO title and description | Used by pages without their own SEO values.                                                                                                     |
 
 Click Save. Another administrator who is editing Site Settings blocks your save until they are idle for 5 minutes.
 

@@ -83,3 +83,28 @@ export const validateDefaultSeoTitle = (value: unknown) => check(seoTitleSchema,
 
 /** Returns true when the default SEO description is empty or short enough, otherwise the message. */
 export const validateDefaultSeoDescription = (value: unknown) => check(seoDescriptionSchema, value)
+
+export const CONTACT_CTA_HEADING_MAX = 100
+export const CONTACT_CTA_TEXT_MAX = 250
+export const CONTACT_CTA_LABEL_MAX = 50
+
+export const CONTACT_CTA_HEADING_TOO_LONG = `Heading can have at most ${CONTACT_CTA_HEADING_MAX} characters.`
+export const CONTACT_CTA_TEXT_TOO_LONG = `Text can have at most ${CONTACT_CTA_TEXT_MAX} characters.`
+export const CONTACT_CTA_LABEL_TOO_LONG = `Button label can have at most ${CONTACT_CTA_LABEL_MAX} characters.`
+
+// The contact call to action is optional (PRT-F05-S02), so an empty or missing value is valid.
+const ctaHeadingSchema = z
+  .string()
+  .max(CONTACT_CTA_HEADING_MAX, CONTACT_CTA_HEADING_TOO_LONG)
+  .nullish()
+const ctaTextSchema = z.string().max(CONTACT_CTA_TEXT_MAX, CONTACT_CTA_TEXT_TOO_LONG).nullish()
+const ctaLabelSchema = z.string().max(CONTACT_CTA_LABEL_MAX, CONTACT_CTA_LABEL_TOO_LONG).nullish()
+
+/** Returns true when the heading is empty or short enough, otherwise the message to show. */
+export const validateContactCtaHeading = (value: unknown) => check(ctaHeadingSchema, value)
+
+/** Returns true when the text is empty or short enough, otherwise the message to show. */
+export const validateContactCtaText = (value: unknown) => check(ctaTextSchema, value)
+
+/** Returns true when the button label is empty or short enough, otherwise the message to show. */
+export const validateContactCtaLabel = (value: unknown) => check(ctaLabelSchema, value)
