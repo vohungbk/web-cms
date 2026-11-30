@@ -86,6 +86,27 @@ Open Services, then Create New.
 | Sort order    | A number. The lowest number shows first. Services with the same number follow the title. |
 | Featured      | Tick to mark a service as featured.                                                      |
 
+## Projects
+
+Projects show on the site only when the Projects section is on (Site Settings, Sections). Open Projects, then Create New. A project has a draft state like a post: only published projects are public.
+
+| Field               | Rule                                                                      |
+| ------------------- | ------------------------------------------------------------------------- |
+| Title               | Required.                                                                 |
+| Slug                | Required and unique among projects. The project is at `/projects/<slug>`. |
+| Summary             | Required. Up to 300 characters. Shown on the card.                        |
+| Cover image         | Optional. Pick from Media. A card without one keeps its layout.           |
+| Featured            | Featured projects come first in the list and show on the Home page.       |
+| Categories          | Optional. Visitors can filter the list by category.                       |
+| Technologies        | Optional. Shown as tags. Visitors can filter the list by technology.      |
+| Challenge, Solution | Formatted text. Required to publish.                                      |
+| Outcome             | Optional formatted text. Left out of the page when empty.                 |
+| Gallery             | Optional images from Media. The alt text comes from Media.                |
+| Live demo, Source   | Optional web links. They open in a new tab.                               |
+| SEO                 | Optional. Empty values use the title, the summary and the cover image.    |
+
+The address `/projects` belongs to the project list. Do not give a page the slug `projects`: the list is shown instead of that page.
+
 ## Media
 
 Open Media to browse, upload, edit or delete files.
