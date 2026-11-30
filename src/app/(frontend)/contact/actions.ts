@@ -28,6 +28,8 @@ export async function sendContact(
       return { status: 'success', errors: {}, values: EMPTY_CONTACT_VALUES }
     case 'invalid':
       return { status: 'invalid', errors: outcome.errors, values }
+    case 'limited':
+      return { status: 'limited', errors: {}, values }
     default:
       return { status: 'failed', errors: {}, values }
   }

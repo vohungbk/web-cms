@@ -7,7 +7,7 @@ import { sendContact } from '@/app/(frontend)/contact/actions'
 import { FormField, TextAreaField } from '@/components/FormField'
 import { CONTACT_FORM_COPY as COPY, PRIVACY_PATH } from '@/lib/contact-page'
 import { INITIAL_CONTACT_STATE, readContactValues, type ContactFormState } from '@/lib/contact-form'
-import { validateContact } from '@/lib/validation/contact'
+import { CONTACT_HONEYPOT_FIELD, validateContact } from '@/lib/validation/contact'
 
 const PLACEHOLDER = 'placeholder:text-text-400'
 
@@ -93,7 +93,11 @@ export function ContactForm() {
     if (result.status === 'success') setFormKey((key) => key + 1)
   }
 
-  const label = sending ? COPY.sending : state.status === 'failed' ? COPY.retry : COPY.send
+  const label = sending
+    ? COPY.sending
+    : state.status === 'failed' || state.status === 'limited'
+      ? COPY.retry
+      : COPY.send
 
   return (
     <form
@@ -111,6 +115,7 @@ export function ContactForm() {
         <p className="text-sm leading-[1.3125rem] text-text-600">{COPY.required}</p>
       </div>
       {!sending && state.status === 'success' && <Alert tone="success">{COPY.success}</Alert>}
+      {!sending && state.status === 'limited' && <Alert tone="failure">{COPY.limited}</Alert>}
       {!sending && state.status === 'failed' && <Alert tone="failure">{COPY.failure}</Alert>}
       <FormField
         name="name"
@@ -143,6 +148,17 @@ export function ContactForm() {
         required
         className={PLACEHOLDER}
       />
+      {/* Honeypot (PUB-F06-S08): zero size, out of the tab order and hidden from assistive tech.
+          People never fill it, bots often do, and the server then rejects the message silently. */}
+      <div aria-hidden="true" className="absolute h-0 w-0 overflow-hidden opacity-0">
+        <input
+          type="text"
+          name={CONTACT_HONEYPOT_FIELD}
+          tabIndex={-1}
+          autoComplete="off"
+          className="h-0 w-0"
+        />
+      </div>
       <p className="text-sm leading-[1.3125rem] text-text-600">
         {COPY.privacyBefore}
         <Link href={PRIVACY_PATH} className="text-primary-600 underline">

@@ -194,3 +194,14 @@ describe('contact submission with a failed delivery path (CMS-F09-S06-AC03, S08)
     expect(await submit(valid, 'both')).toEqual({ status: 'accepted' })
   })
 })
+
+describe('contact submission failure shows no secret (PUB-F06-S11 AC03)', () => {
+  it('should answer failed and log a fixed text when the email provider error holds a key', async () => {
+    email.mockRejectedValue(new Error('Bearer re_fake_key_123 refused'))
+
+    const outcome = await submit(valid, 'email')
+
+    expect(outcome).toEqual({ status: 'failed' })
+    expect(JSON.stringify(log.mock.calls)).not.toContain('re_fake_key_123')
+  })
+})

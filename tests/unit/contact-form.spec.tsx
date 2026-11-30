@@ -280,3 +280,55 @@ describe('contact form when the send fails (PUB-F06-S07)', () => {
     expect(text).not.toMatch(/ECONNRESET|10\.0\.0\.5|secret|Error/)
   })
 })
+
+const limited = { status: 'limited', errors: {}, values: valid }
+const honeypot = () => document.querySelector('input[name="website"]') as HTMLInputElement
+
+describe('contact form honeypot (PUB-F06-S08 AC01, AC02, AC05)', () => {
+  it('should hide the honeypot from people and assistive technology (AC01)', () => {
+    expect(honeypot().closest('[aria-hidden="true"]')).toBeTruthy()
+    expect(honeypot().closest('[aria-hidden="true"]')?.className).toContain('h-0 w-0')
+  })
+
+  it('should keep the honeypot out of the keyboard order and away from autofill (AC02)', () => {
+    expect(honeypot().tabIndex).toBe(-1)
+    expect(honeypot().autocomplete).toBe('off')
+  })
+
+  it('should send an empty honeypot with a valid form (AC05)', async () => {
+    fill(valid)
+    await send()
+
+    const sent = sendContact.mock.calls.at(-1)?.[1] as FormData
+    expect(sent.get('website')).toBe('')
+  })
+
+  it('should send the honeypot value when a bot fills it (AC03)', async () => {
+    fill(valid)
+    fireEvent.change(honeypot(), { target: { value: 'https://spam.example' } })
+    await send()
+
+    const sent = sendContact.mock.calls.at(-1)?.[1] as FormData
+    expect(sent.get('website')).toBe('https://spam.example')
+  })
+
+  it('should show the same error as any failure when the submission is rejected (AC04)', async () => {
+    sendContact.mockResolvedValue(failed)
+    fill(valid)
+    await send()
+
+    expect(screen.getByRole('alert').textContent).toBe(CONTACT_FORM_COPY.failure)
+  })
+})
+
+describe('contact form when the rate limit is used up (PUB-F06-S09 AC02)', () => {
+  it('should show a try-again-later message and keep the values', async () => {
+    sendContact.mockResolvedValue(limited)
+    fill(valid)
+    await send()
+
+    expect(screen.getByRole('alert').textContent).toBe(CONTACT_FORM_COPY.limited)
+    expect(field('Message').value).toBe(valid.message)
+    expect(sendButton().textContent).toBe(CONTACT_FORM_COPY.retry)
+  })
+})
