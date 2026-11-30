@@ -162,6 +162,12 @@ describe('service revalidate hooks (CMS-F05-S09, R9)', () => {
     expect(revalidatePath).toHaveBeenCalledWith('/', 'layout')
   })
 
+  it('should refresh the sitemap when a service is created, edited or deleted (PUB-F09-S08-AC04, AC05)', () => {
+    revalidateAfterServiceChange({ doc: { slug: 'seo' } } as unknown as ChangeArgs)
+    revalidateAfterServiceDelete({ doc: { slug: 'seo' } } as unknown as DeleteArgs)
+    expect(revalidatePath.mock.calls.filter(([path]) => path === '/sitemap.xml')).toHaveLength(2)
+  })
+
   it('should refresh every public page when a service is deleted (AC01 to AC03)', () => {
     revalidateAfterServiceDelete({ doc: { slug: 'seo' } } as unknown as DeleteArgs)
     expect(revalidatePath).toHaveBeenCalledWith('/', 'layout')
