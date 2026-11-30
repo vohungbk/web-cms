@@ -155,9 +155,11 @@ describe('page states (PUB-F08-S14-AC01, AC02, AC03)', () => {
   it('should show a friendly error without the error details', () => {
     const error = new Error('connection string leaked')
     render(<ErrorPage error={error} retry={() => {}} />)
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Something went wrong')
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
+      'Something didn’t go as planned.',
+    )
     expect(document.body.textContent).not.toContain('connection string leaked')
-    expect(screen.getByRole('link', { name: 'Go to home page' }).getAttribute('href')).toBe('/')
+    expect(screen.getByRole('link', { name: 'Go home' }).getAttribute('href')).toBe('/')
   })
 
   it('should try again when the visitor clicks Try again', () => {

@@ -315,6 +315,6 @@ test.describe('Home states (PUB-F01-S10)', () => {
     await expect(page.getByRole('main')).toBeVisible()
     await expect(page.getByRole('status')).toHaveCount(0)
     const text = await page.locator('body').innerText()
-    expect(text).not.toMatch(/Something went wrong|Unhandled|\sat\s.+:\d+:\d+/)
+    expect(text).not.toMatch(/Something didn’t go as planned|Unhandled|\sat\s.+:\d+:\d+/)
   })
 })

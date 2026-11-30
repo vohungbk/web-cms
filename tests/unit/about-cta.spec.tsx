@@ -119,7 +119,9 @@ describe('About error state (PUB-F02-S05-AC03)', () => {
   it('should show a friendly message without the error details', () => {
     render(<ErrorPage error={new Error('secret database detail')} retry={() => {}} />)
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Something went wrong' })).toBeTruthy()
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Something didn’t go as planned.' }),
+    ).toBeTruthy()
     expect(screen.queryByText(/secret database detail/)).toBeNull()
   })
 })

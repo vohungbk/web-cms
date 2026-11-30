@@ -138,7 +138,9 @@ describe('Blog error state (PUB-F04-S03-AC03, S07-AC02)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
 
     expect(retry).toHaveBeenCalledTimes(1)
-    expect(screen.getByRole('heading', { level: 1, name: 'Something went wrong' })).toBeTruthy()
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Something didn’t go as planned.' }),
+    ).toBeTruthy()
     expect(screen.queryByText(/database down/)).toBeNull()
   })
 })

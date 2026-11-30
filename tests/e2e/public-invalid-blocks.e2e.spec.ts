@@ -174,7 +174,7 @@ test.describe('page states (PUB-F08-S14)', () => {
     await expect(page.getByRole('heading', { level: 1, name: `${tag} ${slug}` })).toBeVisible()
     await expect(page.getByRole('banner')).toBeVisible()
     await expect(page.locator('main section')).toHaveCount(0)
-    await expect(page.getByText('Something went wrong')).toHaveCount(0)
+    await expect(page.getByText('Something didn’t go as planned.')).toHaveCount(0)
   })
 
   test('should show the full page when it loads without problems (AC04)', async ({ page }) => {
@@ -186,6 +186,6 @@ test.describe('page states (PUB-F08-S14)', () => {
     expect(response?.status()).toBe(200)
     expect(await blockTypes(page)).toEqual(['hero', 'richText'])
     await expect(page.getByText(`${tag} body text`)).toBeVisible()
-    await expect(page.getByText('Something went wrong')).toHaveCount(0)
+    await expect(page.getByText('Something didn’t go as planned.')).toHaveCount(0)
   })
 })
