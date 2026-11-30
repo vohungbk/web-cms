@@ -7,7 +7,7 @@ This repository holds the application code. Product and feature docs live in [vo
 ## Status
 
 - The public site (home, about, services, blog, contact and landing pages) and the Payload admin are built.
-- Guides: [local setup](#getting-started), [content editing](docs/content-editing.md), [environments and variables](docs/environments.md), [CI, release and deployment](docs/deployment.md), [backup and recovery](docs/backup-recovery.md), [access](docs/access.md), [logs and alerts](docs/monitoring.md).
+- Guides: [local setup](#getting-started), [content editing](docs/content-editing.md), [environments and variables](docs/environments.md), [CI, release and deployment](docs/deployment.md), [backup and recovery](docs/backup-recovery.md), [access](docs/access.md), [demo content](docs/demo-seed.md), [logs and alerts](docs/monitoring.md).
 
 ## Stack
 
@@ -75,6 +75,7 @@ Common problems:
 | `pnpm test`           | Unit tests (Vitest)                          |
 | `pnpm test:e2e`       | End-to-end tests (Playwright)                |
 | `pnpm generate:types` | Generate `src/payload-types.ts` from the CMS |
+| `pnpm seed:demo`      | Fill an empty site with the demo content     |
 
 ## Claude Code harness
 
