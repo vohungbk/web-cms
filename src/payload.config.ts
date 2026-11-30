@@ -68,6 +68,9 @@ export default buildConfig({
     // Media goes to Vercel Blob when a token is set. Without one (local only), it stays on disk.
     vercelBlobStorage({
       enabled: Boolean(env.BLOB_READ_WRITE_TOKEN),
+      // Add the storage fields (such as _objectKey) even when the plugin is off, so the schema and
+      // the migrations are the same locally and where the token is set.
+      alwaysInsertFields: true,
       collections: { media: true },
       // The plugin needs a string. '' is safe: with no token the plugin is disabled.
       token: env.BLOB_READ_WRITE_TOKEN ?? '',

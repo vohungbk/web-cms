@@ -269,7 +269,8 @@ async function seedSiteSettings(payload: Payload) {
   // blocks of every page, after the featured projects of the Home page.
   await payload.updateGlobal({
     slug: 'siteSettings',
-    data: { siteTemplate: 'portfolio' },
+    // The site name is required, so an empty database needs it in this first save too.
+    data: { siteTemplate: 'portfolio', siteName: SETTINGS.siteName },
     depth: 0,
   })
   await payload.updateGlobal({
