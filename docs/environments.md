@@ -30,6 +30,8 @@ Rules:
 | `CONTACT_TO_EMAIL`      | no                  | Email address that receives contact messages. Server only                                      |
 | `CONTACT_FROM_EMAIL`    | no                  | Sender address of contact emails, from a domain verified in Resend. Server only                |
 
+The three `SMOKE_*` names in `.env.example` belong to the post-deploy smoke test (`pnpm smoke`, see `docs/deployment.md`). The app never reads them, so they are not in the schema. Put them in your local `.env` or in your shell only.
+
 `RESEND_API_KEY` and `CONTACT_TO_EMAIL` are needed to send contact emails (CMS-F09-S06). Without them the app starts and the message is still stored, but each email fails and is logged without the message. `CONTACT_FROM_EMAIL` is the sender and must belong to a domain verified in Resend. Empty uses the shared test sender of Resend, which only reaches the owner of the Resend account.
 
 `SERVER_URL` is an address with no path, such as `https://cms.example.com`, and it must use `https://` in production. Without it, the link in a password reset email is a relative path that does not work from an inbox. It becomes required when email sending is set up for real.

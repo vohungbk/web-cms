@@ -2,5 +2,5 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
   "installCommand": "pnpm install --frozen-lockfile",
-  "buildCommand": "pnpm migrate && pnpm build"
+  "buildCommand": "pnpm typecheck && pnpm lint && pnpm migrate && pnpm build"
 }
