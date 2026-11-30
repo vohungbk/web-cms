@@ -4,22 +4,41 @@ import { getEnv } from '@/lib/env'
 import { publicPath } from '@/lib/home'
 import { findPublishedPages } from '@/lib/published-pages'
 import { findPublishedPosts } from '@/lib/published-posts'
+import { findServiceUrls } from '@/lib/services'
 
 export const revalidate = 60
 
 const LOCAL_ORIGIN = 'http://localhost:3000'
+
+// One sitemap file may hold 50,000 URLs at most. Keeping to it keeps the file valid, and the one
+// address /sitemap.xml that robots.txt points to (PUB-F09-S08-AC06).
+const SITEMAP_MAX_URLS = 50_000
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const { APP_ENV, SERVER_URL } = getEnv()
   // A sitemap with localhost links would mislead crawlers, so only local runs may fall back.
   if (!SERVER_URL && APP_ENV !== 'local') throw new Error('SERVER_URL is required for the sitemap')
   const origin = SERVER_URL ?? LOCAL_ORIGIN
-  const [pages, posts] = await Promise.all([findPublishedPages(), findPublishedPosts()])
+
+  // A failed read must not send database details to the crawler. The cause stays on the server
+  // (PUB-F09-S11-AC02).
+  const [pages, posts, services] = await Promise.all([
+    findPublishedPages(),
+    findPublishedPosts(),
+    findServiceUrls(),
+  ]).catch((cause) => {
+    throw new Error('The sitemap could not be built.', { cause })
+  })
+
   return [
     ...pages.map((page) => ({
       url: `${origin}${publicPath(page.slug)}`,
       lastModified: page.updatedAt,
     })),
     ...posts.map((post) => ({ url: `${origin}/blog/${post.slug}`, lastModified: post.updatedAt })),
-  ]
+    ...services.map((service) => ({
+      url: `${origin}/services/${service.slug}`,
+      lastModified: service.updatedAt,
+    })),
+  ].slice(0, SITEMAP_MAX_URLS)
 }
