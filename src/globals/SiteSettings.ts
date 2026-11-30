@@ -1,9 +1,11 @@
 import type { GlobalConfig } from 'payload'
 
 import { isAdministrator, roleOf } from '@/access/is-administrator'
+import { applyTemplateDefaults } from '@/hooks/apply-template-defaults'
 import { rejectWhenLockedByAnother } from '@/hooks/reject-locked-settings'
 import { revalidateAfterSettingsChange } from '@/hooks/revalidate-site-settings'
 import { customLinkEditor } from '@/lib/rich-text-editor'
+import { SECTION_LABELS, SECTION_KEYS, SITE_TEMPLATES, TEMPLATE_DEFAULTS } from '@/lib/sections'
 import { SOCIAL_PLATFORMS } from '@/lib/social-platforms'
 import {
   validateContactEmail,
@@ -40,9 +42,38 @@ export const SiteSettings: GlobalConfig = {
   lockDocuments: { duration: SETTINGS_LOCK_SECONDS },
   hooks: {
     beforeOperation: [rejectWhenLockedByAnother(SETTINGS_LOCK_SECONDS)],
+    beforeChange: [applyTemplateDefaults],
     afterChange: [revalidateAfterSettingsChange],
   },
   fields: [
+    // PRT-F06: the site type and the sections that show on the site (Q1: a Sections group here).
+    {
+      name: 'siteTemplate',
+      type: 'select',
+      label: 'Site template',
+      required: true,
+      defaultValue: 'business',
+      options: [...SITE_TEMPLATES],
+      admin: {
+        description:
+          'Choosing another template resets the section switches below to its defaults, unless you change them in the same save.',
+      },
+    },
+    {
+      name: 'sections',
+      type: 'group',
+      label: 'Sections',
+      admin: {
+        description:
+          'A section that is off is hidden from pages, menu and sitemap. Its content is kept.',
+      },
+      fields: SECTION_KEYS.map((key) => ({
+        name: key,
+        type: 'checkbox' as const,
+        label: SECTION_LABELS[key],
+        defaultValue: TEMPLATE_DEFAULTS.business[key],
+      })),
+    },
     {
       name: 'siteName',
       type: 'text',

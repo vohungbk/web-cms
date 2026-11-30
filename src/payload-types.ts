@@ -823,6 +823,19 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
  */
 export interface SiteSetting {
   id: number;
+  /**
+   * Choosing another template resets the section switches below to its defaults, unless you change them in the same save.
+   */
+  siteTemplate: 'business' | 'portfolio';
+  /**
+   * A section that is off is hidden from pages, menu and sitemap. Its content is kept.
+   */
+  sections?: {
+    services?: boolean | null;
+    projects?: boolean | null;
+    testimonials?: boolean | null;
+    blog?: boolean | null;
+  };
   siteName: string;
   tagline?: string | null;
   logo?: (number | null) | Media;
@@ -861,6 +874,15 @@ export interface SiteSetting {
  * via the `definition` "siteSettings_select".
  */
 export interface SiteSettingsSelect<T extends boolean = true> {
+  siteTemplate?: T;
+  sections?:
+    | T
+    | {
+        services?: T;
+        projects?: T;
+        testimonials?: T;
+        blog?: T;
+      };
   siteName?: T;
   tagline?: T;
   logo?: T;

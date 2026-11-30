@@ -3,12 +3,15 @@ import Link from 'next/link'
 import { MainMenu } from '@/components/MainMenu'
 import { MediaImage } from '@/components/MediaImage'
 import { TOUCH_TARGET } from '@/lib/link-styles'
+import { MENU_ITEMS, menuItemsFor } from '@/lib/menu-items'
 import { getSiteSettings } from '@/lib/site-settings'
 
 // Brand area of every public page (CMS-F07 R3). The logo shows when there is one. Without a logo,
 // or once the logo is deleted from Media, the site name is shown as text (E1).
 export async function SiteHeader() {
-  const { siteName, logo } = await getSiteSettings()
+  const { siteName, logo, sections } = await getSiteSettings()
+  // A site with no section information shows the full menu.
+  const items = sections ? menuItemsFor(sections) : MENU_ITEMS
 
   return (
     <header className="relative border-b border-border-200">
@@ -33,7 +36,7 @@ export async function SiteHeader() {
           )}
           <span>{siteName}</span>
         </Link>
-        <MainMenu />
+        <MainMenu items={items} />
       </div>
     </header>
   )

@@ -5,6 +5,7 @@ import { Suspense } from 'react'
 import { PageLoading } from '@/components/PageLoading'
 import { ServiceDetail } from '@/components/ServiceDetail'
 import { getEnv } from '@/lib/env'
+import { requireSection } from '@/lib/require-section'
 import { buildMetadata, serviceSeo } from '@/lib/seo'
 import { findService } from '@/lib/services'
 
@@ -24,6 +25,7 @@ export async function generateMetadata({
 
 // The detail address is /services/{slug} (PUB-F03 Q3). An unknown or deleted slug is not found (E2).
 export default async function ServicePage({ params }: { params: Promise<{ slug: string }> }) {
+  await requireSection('services')
   const { slug } = await params
   const service = await findService(slug)
   if (!service) notFound()

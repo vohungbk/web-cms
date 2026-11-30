@@ -8,6 +8,7 @@ import { getEnv } from '@/lib/env'
 import { HOME_SLUG } from '@/lib/home'
 import { findPublishedPage } from '@/lib/published-pages'
 import { buildMetadata, pageSeo } from '@/lib/seo'
+import { getSiteSettings } from '@/lib/site-settings'
 
 // Safety net. Saving Site Settings also refreshes this page at once (CMS-F07 R4), and publishing
 // the Home page refreshes it too (src/hooks/revalidate-page.ts).
@@ -25,11 +26,12 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function HomePage() {
   const page = await findPublishedPage(HOME_SLUG)
   if (!page) return <HomeFallback />
+  const { sections } = await getSiteSettings()
 
   return (
     <main>
       <Suspense fallback={<PageLoading />}>
-        <BlockRenderer blocks={page.layout} pageSlug={HOME_SLUG} home />
+        <BlockRenderer blocks={page.layout} pageSlug={HOME_SLUG} home sections={sections} />
       </Suspense>
     </main>
   )

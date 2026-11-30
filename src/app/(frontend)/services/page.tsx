@@ -5,6 +5,7 @@ import { BlockRenderer } from '@/components/BlockRenderer'
 import { PageLoading } from '@/components/PageLoading'
 import { ServicesCatalogue } from '@/components/ServicesCatalogue'
 import { getEnv } from '@/lib/env'
+import { requireSection } from '@/lib/require-section'
 import { findPublishedPage } from '@/lib/published-pages'
 import { buildMetadata, pageSeo } from '@/lib/seo'
 import { SERVICES_PAGE_SLUG } from '@/lib/services-page'
@@ -24,6 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
 // CMS page with the slug services adds the introduction, the extra text and the call to action
 // (PUB-F03 R3, R4). Only its published copy is read.
 export default async function ServicesPage() {
+  await requireSection('services')
   const page = await findPublishedPage(SERVICES_PAGE_SLUG)
 
   return (
