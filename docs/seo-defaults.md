@@ -23,6 +23,14 @@ default. If there is no default either, the fallback below applies (CMS-F08 R2).
 - Its canonical address is the site root (`SERVER_URL` + `/`) unless the page sets its own.
 - Social data is sent as Open Graph tags: `og:title`, `og:description` and `og:image`.
 
+## Robots and indexing
+
+- `/robots.txt` is built from `APP_ENV`. In `production` it allows crawling, disallows the admin
+  (`/admin/` and `/admin$`) and gives the sitemap address `SERVER_URL` + `/sitemap.xml`.
+- In `local` and `staging` it disallows all crawling, and every public page carries a `noindex`
+  robots directive, like a draft preview does.
+- Without `SERVER_URL` the Sitemap line is left out. The file is still served.
+
 ## Posts and services
 
 - A post has its own Canonical URL field. Empty means `SERVER_URL` + `/blog/{slug}`.

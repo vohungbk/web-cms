@@ -56,6 +56,13 @@ export const serviceSeo = (
   canonicalUrl: siteUrl ? `${siteUrl}/services/${service.slug}` : undefined,
 })
 
+// Outside production, and in a draft preview, no page is indexed (PUB-F09-S09-AC04, CMS-F10 R5).
+export const robotsMeta = (
+  appEnv: 'local' | 'staging' | 'production',
+  previewing: boolean,
+): Metadata['robots'] =>
+  previewing || appEnv !== 'production' ? { index: false, follow: false } : undefined
+
 // A page's own SEO value wins. An empty one falls back to the Site Settings default (CMS-F07-S08
 // AC04, CMS-F08 R2).
 export async function buildMetadata(page: PageSeo = {}): Promise<Metadata> {
