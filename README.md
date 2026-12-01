@@ -98,7 +98,13 @@ _Contact page with the contact form._
 
 ### CMS administration
 
-The two admin screenshots are still needed, because `/admin` needs a signed-in session. They will be added as `docs/screenshots/cms-dashboard.png` (Payload dashboard) and `docs/screenshots/cms-page-builder.png` (page editor with blocks). See [docs/screenshots/README.md](docs/screenshots/README.md).
+![Payload CMS dashboard](docs/screenshots/cms-dashboard.png)
+
+_Payload admin dashboard: collections (Users, Pages, Posts, Services, Categories, Media, Projects, Contact submissions) and the Site Settings global._
+
+![Page builder in the Payload admin](docs/screenshots/cms-page-builder.png)
+
+_The Home page in the editor: its layout is a list of blocks (hero, rich text, services list, image with text, testimonials, featured blog posts) that editors reorder and edit, with SEO fields below._
 
 ## Architecture
 
